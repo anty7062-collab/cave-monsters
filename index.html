@@ -1184,7 +1184,7 @@ function alive(){return G.party.findIndex(m=>m.hp>0)}
 async function startBattle(foe,tr,legend){
   mode='trans';busy=true;sfx('encounter');const fl=$('#flash');for(let i=0;i<3;i++){fl.style.opacity=.9;await wait(90);fl.style.opacity=0;await wait(90)}
   if(!G.seen.includes(foe.sp))G.seen.push(foe.sp);
-  B={foe,tr,legend,mi:alive(),t:0,anim:null,hit:null,orb:null};mode='battle';$('#owCtl').hidden=true;$('#foeCard').hidden=$('#meCard').hidden=false;cards();
+  B={foe,tr,legend,mi:alive(),t:0,anim:null,hit:null,orb:null,part:new Set()};B.part.add(B.mi);mode='battle';$('#owCtl').hidden=true;$('#foeCard').hidden=$('#meCard').hidden=false;cards();
   if(tr)await say(TRAINERS[tr.id].n+'派出了'+SP[foe.sp].n+'(Lv'+foe.lv+')!');
   else if(legend)await say('傳說的'+SP[foe.sp].n+'(Lv'+foe.lv+')擋住了去路!',2200);
   else{if(foe.shiny){jingle('evolve');await say('咦?!這隻'+SP[foe.sp].n+'閃閃發光!是稀有的閃光怪獸!',2600)}await say('野生的'+SP[foe.sp].n+'(Lv'+foe.lv+')跳出來了!'+(G.caught.includes(foe.sp)?'':'(還沒抓過)'))}
@@ -1274,10 +1274,10 @@ async function foeOnly(){const me=G.party[B.mi];await attack(B.foe,ai(B.foe,me),
 async function after(){
   const fo=B.foe,me=G.party[B.mi];
   if(fo.hp>0&&me.hp>0)await eot([[me,nm(me)],[fo,(B.tr?'對手的':'野生的')+SP[fo.sp].n]]);
-  if(fo.hp<=0){await say((B.tr?'對手的':'野生的')+SP[fo.sp].n+'倒下了!');await gainXp(me,Math.round(SP[fo.sp].xp*fo.lv/5*(B.tr?1.5:1)));
+  if(fo.hp<=0){await say((B.tr?'對手的':'野生的')+SP[fo.sp].n+'倒下了!');await shareXp(Math.round(SP[fo.sp].xp*fo.lv/5*(B.tr?1.5:1)));
     if(!B.tr&&!G.tmap&&Math.random()<.04)setTimeout(()=>newTmap('野生怪獸掉了一張舊地圖'),1500);
     if(!B.tr){const c=Math.round((5+fo.lv*3)*(heldOf(me)==='charm'?1.5:1));G.coins+=c;bump('wins');bump('tbattle');await say('得到了 '+c+' 金幣!',1200)}
-    if(B.tr){const t=TRAINERS[B.tr.id];if(++B.tr.i<t.team.length){B.foe=mkMon(...t.team[B.tr.i]);B.t=0;if(!G.seen.includes(B.foe.sp))G.seen.push(B.foe.sp);cards();await say(t.n+'派出了'+SP[B.foe.sp].n+'(Lv'+B.foe.lv+')!');busy=false;return menu()}
+    if(B.tr){const t=TRAINERS[B.tr.id];if(++B.tr.i<t.team.length){B.foe=mkMon(...t.team[B.tr.i]);B.part=new Set([B.mi]);B.t=0;if(!G.seen.includes(B.foe.sp))G.seen.push(B.foe.sp);cards();await say(t.n+'派出了'+SP[B.foe.sp].n+'(Lv'+B.foe.lv+')!');busy=false;return menu()}
       if(t.story){return storyWin(t)}
       if(B.tr.re){await rematchWin(t);return end()}
       if(t.tower){await towerWin();return end()}
@@ -1288,6 +1288,7 @@ async function after(){
     await say('隊伍全部倒下了…');if(B.tr&&B.tr.re&&TRAINERS[B.tr.id].team0)TRAINERS[B.tr.id].team=TRAINERS[B.tr.id].team0;if(B.tr&&TRAINERS[B.tr.id]&&TRAINERS[B.tr.id].tower){const f=G.tw&&G.tw.f||1;G.tw={f:0};await say('對戰塔挑戰結束!這次突破了 '+(f-1)+' 層。',2200)}await say(WORLD==='dungeon'?'你抱著怪獸們逃出了地下城…(最深到 B'+DFLOOR+')':WORLD==='sea'||WORLD==='beach'?'你抱著怪獸們急忙逃回海邊。':WORLD==='snow'?'你抱著怪獸們急忙逃回溫泉旁。':WORLD==='desert'?'你抱著怪獸們急忙逃回綠洲。':WORLD==='sky'?'你抱著怪獸們急忙逃回熱氣球旁。':WORLD==='forest'?'你抱著怪獸們急忙逃回洞窟入口。':'你抱著怪獸們急忙逃回營火。',2200);for(const m of G.party){m.hp=stat(m,'hp');m.st=null}if(WORLD==='dungeon'||WORLD==='sea'){setWorld(WORLD==='sea'?'beach':'cave');G.world=WORLD}if(WORLD==='forest'){P.x=FX;P.y=FY}else if(WORLD==='snow'){P.x=SX;P.y=SY}else if(WORLD==='desert'){P.x=DX;P.y=DY}else if(WORLD==='sky'){P.x=KX;P.y=KY}else if(WORLD==='beach'){P.x=BX;P.y=BY}else{P.x=CX;P.y=CY+2}P.fx=P.x+.5;P.fy=P.y+.5;P.dir='down';G.x=P.x;G.y=P.y;return end()}
   busy=false;menu();
 }
+async function shareXp(total){const ids=[...(B.part||[B.mi])].filter(i=>G.party[i]&&G.party[i].hp>0);if(!ids.includes(B.mi)&&G.party[B.mi]&&G.party[B.mi].hp>0)ids.unshift(B.mi);if(!ids.length)return;const each=Math.max(1,Math.round(total/ids.length));if(ids.length>1)await say('有 '+ids.length+' 隻怪獸參與戰鬥,經驗值平分!',1200);for(const i of ids)await gainXp(G.party[i],each)}
 async function gainXp(m,n){
   if(heldOf(m)==='learn')n=Math.round(n*1.5);if(careAvg(m)>=70)n=Math.round(n*1.1);if((m.fr|0)>=200)n=Math.round(n*1.1);m.xp+=n;await say(nm(m)+'得到了 '+n+' 經驗值!',1100);cards();
   while(m.xp>=(m.lv+1)**3){const oh=stat(m,'hp');m.lv++;m.fr=Math.min(255,(m.fr|0)+2);m.hp+=stat(m,'hp')-oh;cards();await say(nm(m)+'升到了 Lv'+m.lv+'!',1300);
@@ -1323,7 +1324,7 @@ async function throwOrb(kind='orb'){
   if(B.tr||itemCount(kind)<1)return;busy=true;hideMenu();addItem(kind,-1);bump('items');hud();await say('丟出了'+ITEMS[kind].n+'!',700);B.orb={t:0};await wait(800);
   const fo=B.foe,ratio=fo.hp/stat(fo,'hp'),p=Math.min(.95,Math.max(.05,SP[fo.sp].cr*ITEMS[kind].v*(1.15-ratio*.85)));
   B.orb.shake=true;let ok=true;for(let i=0;i<3;i++){await wait(500);sfx('shake');if(Math.random()>Math.cbrt(p)){ok=false;break}}
-  if(ok){B.caught=true;B.orb.shake=false;bump('catch');if(fo.shiny)bump('shiny');await say('抓到了!'+SP[fo.sp].n+'成為你的夥伴!',2000);{const me=G.party[B.mi];if(me&&me.hp>0)await gainXp(me,Math.round(SP[fo.sp].xp*fo.lv/5))}if(!G.caught.includes(fo.sp))G.caught.push(fo.sp);
+  if(ok){B.caught=true;B.orb.shake=false;bump('catch');if(fo.shiny)bump('shiny');await say('抓到了!'+SP[fo.sp].n+'成為你的夥伴!',2000);await shareXp(Math.round(SP[fo.sp].xp*fo.lv/5));if(!G.caught.includes(fo.sp))G.caught.push(fo.sp);
     const inParty=G.party.length<6;if(inParty)G.party.push(fo);else G.box.push(fo);save();await catchCard(fo,inParty?'隊伍':'倉庫(隊伍滿了)');return end()}
   B.orb=null;await say('啊!差一點就抓到了!',1100);await foeOnly();
 }
@@ -2181,6 +2182,7 @@ function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;const tm=t/1000;if(
     moveStep(dt);
   }
   netTick(dt);
+  if(B&&B.part&&!B.pvp)B.part.add(B.mi);
   if(B){B.t+=dt;if(B.evo)B.evo.t+=dt;if(B.anim)B.anim.t+=dt;if(B.hit)B.hit.t+=dt;if(B.orb)B.orb.t+=dt}
   g.setTransform(RS,0,0,RS,0,0);g.imageSmoothingEnabled=false;
   document.documentElement.classList.toggle('inbattle',mode!=='walk');
