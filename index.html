@@ -74,6 +74,9 @@ button.mb:disabled{opacity:.4;cursor:default}
 button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 .bm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 #ov{position:fixed;inset:0;background:rgba(8,6,14,.88);display:grid;place-items:center;padding:16px;z-index:5;overflow:auto}
+.pwrap{position:relative;width:min(520px,100%)}
+#paneX{position:absolute;top:-14px;right:-10px;z-index:6;width:44px;height:44px;border-radius:50%;background:#b8432f;color:#fff;border:3px solid #efe6d8;font:700 20px/1 system-ui,sans-serif;cursor:pointer;box-shadow:0 3px 0 #6e1f14}
+#paneX:hover{background:#d0503a}
 .pane{background:var(--panel);border:3px solid #efe6d8;padding:16px;width:min(520px,100%);max-height:92vh;overflow:auto}
 .pane h2{margin:0 0 6px;font-size:26px;line-height:1.1;color:var(--amber)}
 .pane p{margin:0 0 12px;color:var(--muted)}
@@ -154,6 +157,7 @@ h3{margin:14px 0 4px;font-size:17px;color:var(--cyan)}
       <li>手機用畫面上的搖桿自由走動;電腦用方向鍵或 WASD 走路,Z 或空白鍵調查,戰鬥時按數字鍵 1、2、3… 選擇,Esc 返回。按 A(或 Z、空白鍵)調查前方。</li>
       <li>走在發光的<b>苔蘚</b>上會遇到野生怪獸。離營地越遠,怪獸越強、種類越多。</li>
       <li>戰鬥時可以攻擊、丟捕捉球、換怪或逃跑。對方血越少越好抓。</li>
+      <li>每隻怪獸有 HP、攻擊、防禦、敏捷四種能力,還有一種「性格」會讓某項能力 +10%、另一項 -10%。敏捷越高越容易先出手、閃避和打出會心一擊。在隊伍按「詳細」可以查看。抓到怪獸也會得到經驗值。</li>
       <li>有些招式會讓對手中毒、燒傷、麻痺或睡著。中毒和燒傷每回合扣血,麻痺會變慢、有時不能動。營火、泉水和萬能藥可以治好。每隻怪獸還有一個「特性」,可以在隊伍裡看到。</li>
       <li>屬性相剋:火剋草和冰、水剋火和岩、草剋水和岩、岩剋火電冰、電剋水、冰剋草、毒剋草、幽靈剋幽靈。一般招式打幽靈和岩石效果不好。</li>
       <li>森林小路的最北邊可以通往雪山。森林和雪山各有一位道館館主,打倒洞窟之主也能拿到徽章。集滿 3 個徽章,營地會出現冠軍。</li>
@@ -174,7 +178,7 @@ h3{margin:14px 0 4px;font-size:17px;color:var(--cyan)}
   </details>
   </aside>
 </div>
-<div id="ov" hidden><div class="pane" id="pane"></div></div>
+<div id="ov" hidden><div class="pwrap"><button id="paneX" aria-label="關閉">✕</button><div class="pane" id="pane"></div></div></div>
 
 <script>
 {
@@ -397,8 +401,10 @@ const badges=()=>{const b=[];for(const t of TRAINERS)if(t.gym&&G.beaten.includes
 
 /* ---------- state ---------- */
 let G;
-function stat(m,k){const b=SP[m.sp][k];return k==='hp'?Math.floor(b*2*m.lv/100)+m.lv+10:Math.floor(b*2*m.lv/100)+5}
-function mkMon(sp,lv){const mv=SP[sp].learn.filter(l=>l[0]<=lv).map(l=>l[1]);const m={sp,lv,xp:lv**3,moves:[...new Set(mv)].slice(-4)};m.hp=stat(m,'hp');return m}
+const NAT={brave:['勇敢','atk','spd'],bold:['大膽','def','atk'],timid:['膽小','spd','atk'],adamant:['固執','atk','def'],relaxed:['悠閒','def','spd'],jolly:['爽朗','spd','def'],serious:['認真',null,null],hardy:['勤奮',null,null]},NATK=Object.keys(NAT),SNAME={hp:'HP',atk:'攻擊',def:'防禦',spd:'敏捷'};
+const natOf=m=>NAT[m.nat]?m.nat:'serious';
+function stat(m,k){const b=SP[m.sp][k];if(k==='hp')return Math.floor(b*2*m.lv/100)+m.lv+10;const n=NAT[natOf(m)];return Math.floor((Math.floor(b*2*m.lv/100)+5)*(n[1]===k?1.1:n[2]===k?.9:1))}
+function mkMon(sp,lv,nat){const mv=SP[sp].learn.filter(l=>l[0]<=lv).map(l=>l[1]);const m={sp,lv,xp:lv**3,moves:[...new Set(mv)].slice(-4),nat:nat||NATK[Math.floor(Math.random()*NATK.length)]};m.hp=stat(m,'hp');return m}
 function fresh(){return{party:[],box:[],orbs:5,x:CX,y:CY+2,dir:'down',opened:[],seen:[],caught:[],steps:0,beaten:[],coins:100,items:{potion:3},ach:[],stats:{},daily:null,repel:0,furn:[],finv:{},show:[null,null,null]}}
 function save(){try{localStorage.setItem('cave-mon-1',JSON.stringify(G))}catch(e){}}
 function load(){try{const s=JSON.parse(localStorage.getItem('cave-mon-1'));if(s&&s.party&&s.party.length)return s}catch(e){}return null}
@@ -798,6 +804,9 @@ $('#bCtl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   else if(a.startsWith('mv'))turn(+a.slice(2));else if(a.startsWith('sw'))doSwap(+a.slice(2));});
 const hideMenu=()=>{$('#bCtl').innerHTML=''};
 let FORGET=null;
+function closePane(){const ok=$('#ccOk');if(ok)return ok.click();if(pane.querySelector('[data-a^=pick]'))return;ov.hidden=true;OL.view=false;if(mode==='walk'&&!busy)hint()}
+$('#paneX').addEventListener('click',closePane);
+addEventListener('keydown',e=>{if(!ov.hidden&&e.key==='Escape'&&e.target.tagName!=='INPUT'){e.preventDefault();e.stopImmediatePropagation();closePane()}},true);
 function askForget(m,k){return new Promise(res=>{box.textContent=nm(m)+'想學'+MOVES[k].n+'('+MOVES[k].t+' 威力'+MOVES[k].p+'),但已經會 4 招了。要忘記哪一招?';
   bc(m.moves.map((x,i)=>`<button class="mb" data-f="${i}">忘記 ${MOVES[x].n}<small>${tyTag(MOVES[x].t)} 威力 ${MOVES[x].p}</small></button>`).join('')+`<button class="mb" data-f="-1">不學 ${MOVES[k].n}</button>`);FORGET=v=>{FORGET=null;hideMenu();res(v)}})}
 $('#bCtl').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b&&FORGET){e.stopPropagation();FORGET(+b.dataset.f)}},true);
@@ -811,11 +820,13 @@ function canAct(a,rnd){if(a.st==='slp'){if(a.sl>0){a.sl--;return{ok:false,msg:'�
 function strike(a,mk,d,rnd){
   const M=MOVES[mk]||MOVES.tackle,A=abil(a)[2],D=abil(d)[2],notes=[];
   if(M.p&&D==='ghost'&&rnd()<.1)return{miss:1,notes:['攻擊被鬼影閃開了!']};
-  if(rnd()<.05)return{miss:1,notes:[]};
+  const sa=spdOf(a),sd=spdOf(d),dodge=Math.max(0,Math.min(.08,(sd-sa)/(sa+sd+1)*.2));
+  if(rnd()<.03+(M.p?dodge:0))return{miss:1,notes:dodge>.02&&M.p?['對手太敏捷,閃開了!']:[]};
   let dmg=0,e=1;
   if(M.p){e=(EFF[M.t]||{})[SP[d.sp].t]||1;const stab=M.t===SP[a.sp].t?1.5:1;let pw=M.p,atk=stat(a,'atk');
     if(A==='pinch'&&M.t===SP[a.sp].t&&a.hp<=stat(a,'hp')/3)pw*=1.5;if(a.st==='brn')atk*=.5;if(A==='passion')atk*=1.15;if(A==='bond'&&OL.room&&opp())atk*=1.2;
-    dmg=Math.max(1,Math.floor(((2*a.lv/5+2)*pw*atk/stat(d,'def')/50+2)*stab*e*(.85+rnd()*.15)));
+    const crit=rnd()<Math.max(.04,Math.min(.15,.0625+(sa-sd)/(sa+sd+1)*.12));
+    dmg=Math.max(1,Math.floor(((2*a.lv/5+2)*pw*atk/stat(d,'def')/50+2)*stab*e*(.85+rnd()*.15)*(crit?1.5:1)));if(crit)notes.unshift('CRIT');
     if(D==='hard')dmg=Math.max(1,Math.floor(dmg*.85));if(D==='shield')dmg=Math.max(1,Math.floor(dmg*.8));if(D==='fat'&&M.t==='火')dmg=Math.max(1,Math.floor(dmg*.5));
     const mh=d.max||stat(d,'hp');if(D==='sturdy'&&d.hp===mh&&dmg>=d.hp&&mh>1){dmg=d.hp-1;notes.push('靠著「不屈」撐住了!')}}
   let st=null;if(M.s&&!d.st&&d.hp-dmg>0&&rnd()<M.s[1])st=M.s[0];
@@ -826,7 +837,7 @@ async function applyStrike(a,mk,d,hitSide,rnd,who,dwho){
   const M=MOVES[mk]||MOVES.tackle,r=strike(a,mk,d,rnd);
   if(r.miss){await say(r.notes[0]||'沒有打中!',900);return}
   if(M.p){d.hp=Math.max(0,d.hp-r.dmg);sfx(r.e>1?'super':r.e<1?'weak':'hit');B.hit={side:hitSide,t:0};cards();await wait(500);
-    if(r.e>1)await say('效果絕佳!',900);else if(r.e<1)await say('效果不太好…',900);for(const n of r.notes)await say(dwho+n,1200)}
+    if(r.notes[0]==='CRIT'){r.notes.shift();await say('會心一擊!',900)}if(r.e>1)await say('效果絕佳!',900);else if(r.e<1)await say('效果不太好…',900);for(const n of r.notes)await say(dwho+n,1200)}
   if(r.st){setSt(d,r.st,rnd);cards();sfx('weak');await say(dwho+ST[r.st][2],1100)}
   else if(!M.p)await say(d.st?dwho+'已經有異常狀態了。':'可是沒有效果…',1000);
   if(r.rst&&a.hp>0){setSt(a,r.rst,rnd);cards();await say(who+'碰到「'+abil(d)[0]+'」,'+ST[r.rst][2],1300)}
@@ -899,7 +910,7 @@ async function throwOrb(kind='orb'){
   if(B.tr||itemCount(kind)<1)return;busy=true;hideMenu();addItem(kind,-1);bump('items');hud();await say('丟出了'+ITEMS[kind].n+'!',700);B.orb={t:0};await wait(800);
   const fo=B.foe,ratio=fo.hp/stat(fo,'hp'),p=Math.min(.95,Math.max(.05,SP[fo.sp].cr*ITEMS[kind].v*(1.15-ratio*.85)));
   B.orb.shake=true;let ok=true;for(let i=0;i<3;i++){await wait(500);sfx('shake');if(Math.random()>Math.cbrt(p)){ok=false;break}}
-  if(ok){B.caught=true;B.orb.shake=false;bump('catch');if(fo.shiny)bump('shiny');await say('抓到了!'+SP[fo.sp].n+'成為你的夥伴!',2000);if(!G.caught.includes(fo.sp))G.caught.push(fo.sp);
+  if(ok){B.caught=true;B.orb.shake=false;bump('catch');if(fo.shiny)bump('shiny');await say('抓到了!'+SP[fo.sp].n+'成為你的夥伴!',2000);{const me=G.party[B.mi];if(me&&me.hp>0)await gainXp(me,Math.round(SP[fo.sp].xp*fo.lv/5))}if(!G.caught.includes(fo.sp))G.caught.push(fo.sp);
     const inParty=G.party.length<6;if(inParty)G.party.push(fo);else G.box.push(fo);save();await catchCard(fo,inParty?'隊伍':'倉庫(隊伍滿了)');return end()}
   B.orb=null;await say('啊!差一點就抓到了!',1100);await foeOnly();
 }
@@ -907,7 +918,7 @@ function end(){if(B&&B.legend&&(B.caught||B.foe.hp<=0)){G.legend=1;for(const[k,o
 
 /* ---------- party panel ---------- */
 const ov=$('#ov'),pane=$('#pane');
-function monRow(m,i,where){const mh=stat(m,'hp');return`<div class="mon"><img src="${urlOf(m)}" alt=""><div><b>${esc(nm(m))}</b>${m.shiny?' <span style="color:#ffd54f">✦</span>':''}${m.nick?' <small>('+SP[m.sp].n+')</small>':''} ${tyTag(SP[m.sp].t)} Lv${m.lv} <button class="mb" data-a="nick${where}${i}" style="min-height:32px;font-size:12px;padding:0 8px">取名</button><div class="bar"><i style="width:${m.hp/mh*100}%"></i></div><small>${m.st?'<b style="color:'+ST[m.st][1]+'">'+ST[m.st][0]+'</b> · ':''}HP ${m.hp}/${mh} · 特性:${abil(m)[0]} · ${m.moves.map(k=>MOVES[k].n).join('、')}</small></div><div class="acts">${where==='p'?(i?`<button class="mb" data-a="lead${i}">首發</button>`:'<small>首發</small>')+(G.party.length>1?`<button class="mb" data-a="store${i}">存放</button>`:''):`<button class="mb" data-a="take${i}"${G.party.length>=6?' disabled':''}>帶走</button>`}</div></div>`}
+function monRow(m,i,where){const mh=stat(m,'hp');return`<div class="mon"><img src="${urlOf(m)}" alt=""><div><b>${esc(nm(m))}</b>${m.shiny?' <span style="color:#ffd54f">✦</span>':''}${m.nick?' <small>('+SP[m.sp].n+')</small>':''} ${tyTag(SP[m.sp].t)} Lv${m.lv} <button class="mb" data-a="nick${where}${i}" style="min-height:32px;font-size:12px;padding:0 8px">取名</button> <button class="mb" data-a="info${where}${i}" style="min-height:32px;font-size:12px;padding:0 8px">詳細</button><div class="bar"><i style="width:${m.hp/mh*100}%"></i></div><small>${m.st?'<b style="color:'+ST[m.st][1]+'">'+ST[m.st][0]+'</b> · ':''}HP ${m.hp}/${mh} · 特性:${abil(m)[0]} · ${m.moves.map(k=>MOVES[k].n).join('、')}</small></div><div class="acts">${where==='p'?(i?`<button class="mb" data-a="lead${i}">首發</button>`:'<small>首發</small>')+(G.party.length>1?`<button class="mb" data-a="store${i}">存放</button>`:''):`<button class="mb" data-a="take${i}"${G.party.length>=6?' disabled':''}>帶走</button>`}</div></div>`}
 function party(){
   if(mode!=='walk'||busy)return;
   const eg=G.egg&&!G.egg.done?`<div class="mon"><svg viewBox="0 0 20 24" width="52" height="52"><ellipse cx="10" cy="13" rx="8" ry="10" fill="#fff0f6" stroke="#140f1c" stroke-width="1.2"/><path d="M7 11a2 2 0 0 1 3-1 2 2 0 0 1 3 1c0 2-3 4-3 4s-3-2-3-4z" fill="#ff7aa8"/></svg><div><b>情侶蛋</b><div class="bar"><i style="width:${Math.min(100,(G.steps-G.egg.s0+G.egg.ps)/EGG_N*100)}%;background:#ff7aa8"></i></div><small>你 ${G.steps-G.egg.s0} 步 + 對方 ${G.egg.ps} 步 / ${EGG_N}(連線時會同步)</small></div><span></span></div>`:'';
@@ -916,8 +927,9 @@ function party(){
 }
 pane.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;if(!a)return;
   if(a==='close'){ov.hidden=true;OL.view=false;return}
-  if(a.startsWith('ol')||!/^(pick|lead|store|take|nick)/.test(a))return;
-  if(a.startsWith('pick')){const sp=a.slice(4);G=fresh();setWorld('cave');resetObjs();buildHome();G.party.push(mkMon(sp,5));G.seen.push(sp);G.caught.push(sp);P.x=G.x;P.y=G.y;P.fx=G.x+.5;P.fy=G.y+.5;P.dir='down';save();ov.hidden=true;hud();busy=true;say('你拿到了'+SP[sp].n+'!走到營火旁可以回復,去苔蘚找怪獸吧!',3500).then(()=>{busy=false;hint()});return}
+  if(a.startsWith('ol')||!/^(pick|lead|store|take|nick|info)/.test(a))return;
+  if(a.startsWith('pick')){$('#paneX').hidden=false;const sp=a.slice(4);G=fresh();setWorld('cave');resetObjs();buildHome();G.party.push(mkMon(sp,5));G.seen.push(sp);G.caught.push(sp);P.x=G.x;P.y=G.y;P.fx=G.x+.5;P.fy=G.y+.5;P.dir='down';save();ov.hidden=true;hud();busy=true;say('你拿到了'+SP[sp].n+'!走到營火旁可以回復,去苔蘚找怪獸吧!',3500).then(()=>{busy=false;hint()});return}
+  if(a.startsWith('info')){const w=a[4],m=(w==='p'?G.party:G.box)[+a.slice(5)];if(m)infoPane(m);return}
   if(a.startsWith('nick')){const w=a[4],m=(w==='p'?G.party:G.box)[+a.slice(5)];if(!m)return;
     pane.innerHTML=`<div class="ol"><h2>幫${SP[m.sp].n}取名</h2><p>最多 8 個字,留空就用原本的名字。</p><input id="nkIn" maxlength="8" value="${esc(m.nick||'')}"><div class="row2"><button class="mb" id="nkOk">確定</button><button class="mb" id="nkNo">取消</button></div></div>`;
     $('#nkOk').addEventListener('click',()=>{const v=$('#nkIn').value.trim().replace(/[<>&"']/g,'').slice(0,8);if(v)m.nick=v;else delete m.nick;save();party()});$('#nkNo').addEventListener('click',party);$('#nkIn').focus();return}
@@ -970,7 +982,7 @@ const HAB={ember:'最初的夥伴,野外很少見',moss:'最初的夥伴,野外�
 function dexPane(k){
   if(mode!=='walk'||busy)return;OL.view=false;stopInput();
   if(k&&SP[k]){const s=SP[k],seen=G.seen.includes(k)||G.caught.includes(k),ef=EVOFROM[k],to=s.evo;
-    pane.innerHTML=`<div style="text-align:center"><h2>${seen?s.n:'???'}</h2><img src="${MURL[k]}" alt="" style="width:128px;height:128px;image-rendering:pixelated;${seen?'':'filter:brightness(0);opacity:.6'}"><p>${seen?tyTag(s.t)+' '+s.d:'還沒遇到過。'}</p>${seen?`<p>出沒:${HAB[k]||(ef?'由'+SP[ef[0]].n+'進化':'岩漿深淵')}${ef?'<br>由 '+SP[ef[0]].n+' 在 Lv'+ef[1]+' 進化':''}${to?'<br>Lv'+to[1]+' 會進化成 '+(G.seen.includes(to[0])?SP[to[0]].n:'???'):''}</p><p>HP ${s.hp} · 攻擊 ${s.atk} · 防禦 ${s.def} · 速度 ${s.spd}</p><p>特性:${abil({sp:k})[0]}(${abil({sp:k})[1]})</p>`:''}<p>${G.caught.includes(k)?'<span class="done">已收集</span>':seen?'看過,還沒抓到':''}</p></div><button class="mb" data-a="dex" style="width:100%">返回圖鑑</button>`;ov.hidden=false;return}
+    pane.innerHTML=`<div style="text-align:center"><h2>${seen?s.n:'???'}</h2><img src="${MURL[k]}" alt="" style="width:128px;height:128px;image-rendering:pixelated;${seen?'':'filter:brightness(0);opacity:.6'}"><p>${seen?tyTag(s.t)+' '+s.d:'還沒遇到過。'}</p>${seen?`<p>出沒:${HAB[k]||(ef?'由'+SP[ef[0]].n+'進化':'岩漿深淵')}${ef?'<br>由 '+SP[ef[0]].n+' 在 Lv'+ef[1]+' 進化':''}${to?'<br>Lv'+to[1]+' 會進化成 '+(G.seen.includes(to[0])?SP[to[0]].n:'???'):''}</p><p>基礎能力:HP ${s.hp} · 攻擊 ${s.atk} · 防禦 ${s.def} · 敏捷 ${s.spd}</p><p>特性:${abil({sp:k})[0]}(${abil({sp:k})[1]})</p>`:''}<p>${G.caught.includes(k)?'<span class="done">已收集</span>':seen?'看過,還沒抓到':''}</p></div><button class="mb" data-a="dex" style="width:100%">返回圖鑑</button>`;ov.hidden=false;return}
   pane.innerHTML=`<h2>圖鑑 ${G.caught.length}/${IDS.length}</h2><p>點怪獸看詳細資料。黑影是還沒遇到的。</p><div class="dexgrid">${IDS.map((id,i)=>{const seen=G.seen.includes(id)||G.caught.includes(id);return`<button class="mb ${seen?'':'unk'}" data-a="dex:${id}"><img src="${MURL[id]}" alt=""><span>${String(i+1).padStart(2,'0')} ${seen?SP[id].n:'???'}</span>${G.caught.includes(id)?'<small class="done">●</small>':''}</button>`}).join('')}</div><button class="mb" data-a="close" style="width:100%">關閉</button>`;
   ov.hidden=false;
 }
@@ -1013,7 +1025,19 @@ function onGift(msg){if(!msg||msg.sameTab)return;const d=msg.data||{};if(typeof 
   try{OL.room.emit('giftok',{id:d.id}).catch(()=>{})}catch(_){}}
 function onGiftOk(msg){if(!msg||msg.sameTab)return;const g=OL.pend;if(!g||!msg.data||msg.data.id!==g.id)return;OL.pend=null;if(itemCount(g.k)>0)addItem(g.k,-1);bump('gift');save();hud();OL.msg='送出了'+ITEMS[g.k].n+'!';jingle('joy');if(OL.view==='room')olPane()}
 
+function infoPane(m){const s=SP[m.sp],n=NAT[natOf(m)],ab=abil(m),nx=(m.lv+1)**3,cur=m.lv**3;
+  const row=k=>{const v=stat(m,k),mx=k==='hp'?Math.max(60,stat({sp:m.sp,lv:m.lv,nat:'serious'},k)*1.6):Math.max(40,stat({sp:m.sp,lv:m.lv,nat:'serious'},k)*1.6);const up=n[1]===k,dn=n[2]===k;
+    return`<div class="qrow" style="grid-template-columns:4.5em minmax(0,1fr) 3.5em"><b style="color:${up?'#ff8a7a':dn?'#7ab8ff':'var(--ink)'}">${SNAME[k]}${up?' ▲':dn?' ▼':''}</b><div class="bar" style="height:10px"><i style="width:${Math.min(100,v/mx*100)}%;background:${up?'#ff8a7a':dn?'#7ab8ff':'#5ee36a'}"></i></div><span style="text-align:right">${v}</span></div>`};
+  pane.innerHTML=`<div style="text-align:center"><img src="${urlOf(m)}" alt="" style="width:112px;height:112px;image-rendering:pixelated"><h2>${esc(nm(m))}${m.shiny?' ✦':''}</h2><p>${s.n} ${tyTag(s.t)} Lv${m.lv}${m.st?' · <b style="color:'+ST[m.st][1]+'">'+ST[m.st][0]+'</b>':''}</p></div>
+  <h3>能力</h3>${['hp','atk','def','spd'].map(row).join('')}<p style="margin-top:6px"><small>敏捷越高,越容易先出手、閃開攻擊和打出會心一擊。</small></p>
+  <h3>性格:${n[0]}</h3><p>${n[1]?SNAME[n[1]]+' +10%、'+SNAME[n[2]]+' -10%':'沒有特別的加減。'}</p>
+  <h3>特性:${ab[0]}</h3><p>${ab[1]}</p>
+  <h3>經驗值</h3><div class="bar" style="height:8px"><i style="width:${Math.min(100,(m.xp-cur)/(nx-cur)*100)}%;background:var(--cyan)"></i></div><p><small>升到 Lv${m.lv+1} 還需要 ${Math.max(0,nx-m.xp)} 經驗值</small></p>
+  <h3>招式</h3>${m.moves.map(k=>{const M=MOVES[k];return`<div class="qrow"><div><b style="color:var(--ink)">${M.n}</b> ${tyTag(M.t)}<br><small>${M.p?'威力 '+M.p+(M.s?' · 有機會'+ST[M.s[0]][2].replace('了!',''):''):'變化 · '+M.d}</small></div><span></span></div>`}).join('')}
+  <button class="mb" data-a="partyBack" style="width:100%;margin-top:10px">返回隊伍</button>`;ov.hidden=false;pane.scrollTop=0}
+pane.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.a==='partyBack')party()});
 function starter(){
+  $('#paneX').hidden=true;
   pane.innerHTML=`<h2>選一隻夥伴</h2><p>你是剛來到晶洞的小礦工。先選一隻怪獸陪你冒險吧!</p><div class="pick">${['ember','moss','newt'].map(k=>`<button class="mb" data-a="pick${k}"><img src="${MURL[k]}" alt="">${SP[k].n}<small>${tyTag(SP[k].t)}</small><small>${SP[k].d}</small></button>`).join('')}</div>`;
   ov.hidden=false;
 }
@@ -1026,8 +1050,8 @@ try{if(window.claude&&typeof window.claude.use==='function')window.claude.use('r
 if(window.CAVE_NET)LOBBY=window.CAVE_NET;addEventListener('cave-net-ready',()=>{if(!LOBBY)LOBBY=window.CAVE_NET});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid=()=>Math.random().toString(36).slice(2,10);
-function cleanMon(m){if(!m||typeof m!=='object'||typeof m.sp!=='string'||!Object.prototype.hasOwnProperty.call(SP,m.sp))return null;const lv=Math.max(1,Math.min(100,Math.floor(+m.lv)||1));const mv=(Array.isArray(m.moves)?m.moves:[]).filter(k=>typeof k==='string'&&Object.prototype.hasOwnProperty.call(MOVES,k)).slice(0,4);const o={sp:m.sp,lv,xp:lv**3,moves:mv.length?mv:['tackle']};if(m.shiny)o.shiny=true;if(typeof m.nick==='string'){const n=m.nick.replace(/[<>&"']/g,'').slice(0,8).trim();if(n)o.nick=n}o.hp=stat(o,'hp');return o}
-const packMon=m=>{const o={sp:m.sp,lv:m.lv,moves:m.moves};if(m.nick)o.nick=m.nick;if(m.shiny)o.shiny=1;return o};
+function cleanMon(m){if(!m||typeof m!=='object'||typeof m.sp!=='string'||!Object.prototype.hasOwnProperty.call(SP,m.sp))return null;const lv=Math.max(1,Math.min(100,Math.floor(+m.lv)||1));const mv=(Array.isArray(m.moves)?m.moves:[]).filter(k=>typeof k==='string'&&Object.prototype.hasOwnProperty.call(MOVES,k)).slice(0,4);const o={sp:m.sp,lv,xp:lv**3,moves:mv.length?mv:['tackle']};o.nat=NAT[m.nat]?m.nat:'serious';if(m.shiny)o.shiny=true;if(typeof m.nick==='string'){const n=m.nick.replace(/[<>&"']/g,'').slice(0,8).trim();if(n)o.nick=n}o.hp=stat(o,'hp');return o}
+const packMon=m=>{const o={sp:m.sp,lv:m.lv,moves:m.moves,nat:natOf(m)};if(m.nick)o.nick=m.nick;if(m.shiny)o.shiny=1;return o};
 function opp(){if(!OL.room)return null;try{return OL.room.peers().find(p=>!p.sameTab&&p.kind==='viewer')||null}catch(e){return null}}
 function wev(d){if(!OL.room||!opp())return;for(const ms of[0,1500])setTimeout(()=>{try{OL.room.emit('wev',d).catch(()=>{})}catch(_){}},ms)}
 function onWev(msg){if(!msg||msg.sameTab)return;const d=msg.data||{},who=PP?PP.name:'朋友',id=d.id|0;
@@ -1137,7 +1161,7 @@ function startPvp(o){
   if((OL.duel.mode||'pvp')==='coop'){
     const ids=[OL.duel.id,od.id].sort().join('');let h=0;for(const c of ids)h=(h*31+c.charCodeAt(0))|0;const r=rng(h);
     const pool=['rock','magma','beetle','king','cat','cobra','lantern','abyss','moonbun','bigrat','hawk','grove','torrent','blaze'],sp=pool[Math.floor(r()*pool.length)];
-    const lv=Math.min(60,Math.round((mine[0].lv+theirs[0].lv)/2)+2),boss=mkMon(sp,lv);boss.max=Math.round(stat(boss,'hp')*2.2);boss.hp=boss.max;
+    const lv=Math.min(60,Math.round((mine[0].lv+theirs[0].lv)/2)+2),boss=mkMon(sp,lv,NATK[Math.floor(r()*NATK.length)]);boss.max=Math.round(stat(boss,'hp')*2.2);boss.hp=boss.max;
     B={pvp:true,coop:true,oid:od.id,oname:String(o.presence.name||'朋友').slice(0,12),real:G.party,ally:theirs,ai:0,foe:boss,mi:0,t:0,anim:null,hit:null,orb:null,low:OL.duel.id<od.id,fair};
     if(!G.seen.includes(sp))G.seen.push(sp);
     G.party=mine;mode='battle';busy=true;$('#owCtl').hidden=true;$('#foeCard').hidden=$('#meCard').hidden=$('#alCard').hidden=false;cards();
@@ -1223,7 +1247,7 @@ addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||!ov.hidden)return;
   if(mode==='battle'&&/^[1-9]$/.test(e.key)){const bs=[...$('#bCtl').querySelectorAll('button')];const b=bs[+e.key-1];if(b&&!b.disabled){e.preventDefault();b.click()}return}
   if(mode==='battle'&&(e.key==='Escape'||e.key==='Backspace')){const b=$('#bCtl').querySelector('[data-a=back]');if(b){e.preventDefault();b.click()}return}
   if(!$('#emoBar').hidden&&/^[1-9]$/.test(e.key)){const b=$('#emoBar').querySelectorAll('button')[+e.key-1];if(b){e.preventDefault();b.click()}return}},true);
-addEventListener('keydown',e=>{if(!ov.hidden||e.target.tagName==='INPUT')return;const k=e.key.length===1?e.key.toLowerCase():e.key;if(KV[k]){KD.add(k);e.preventDefault()}else if(['z','Enter',' '].includes(k)){e.preventDefault();interact()}else if(['x','Escape'].includes(k))party()});
+addEventListener('keydown',e=>{if(!ov.hidden||e.target.tagName==='INPUT')return;const k=e.key.length===1?e.key.toLowerCase():e.key;if(KV[k]){KD.add(k);e.preventDefault()}else if(['z','Enter',' '].includes(k)){e.preventDefault();interact()}else if(k==='x')party()});
 addEventListener('keyup',e=>{KD.delete(e.key.length===1?e.key.toLowerCase():e.key)});
 addEventListener('blur',()=>stopInput());
 const joy=$('#joy'),knob=$('#knob');let jid=null;
