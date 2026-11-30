@@ -1909,9 +1909,9 @@ const acctAt=()=>{try{return localStorage.getItem('cave-acct-at')||''}catch(e){r
 async function acctPush(){const A=AUTH();if(!A||!A.user()||acctBusy||!G||!G.party.length)return'no';acctBusy=true;try{save();const at=await A.save(JSON.parse(localStorage.getItem('cave-mon-1')));setAcctAt(at);acctDirty=false;return'ok'}catch(e){return'err'}finally{acctBusy=false}}
 const sumSave=s=>`圖鑑 ${(Array.isArray(s.caught)?s.caught.length:0)} 種 · 隊伍最高 Lv${Math.max(0,...(Array.isArray(s.party)?s.party:[]).map(m=>m&&m.lv|0))} · 金幣 ${s.coins|0} · 走了 ${s.steps|0} 步`;
 function acctSection(){const A=AUTH();if(!A)return`<h3>📧 信箱登入</h3><p><small>信箱登入只能在 cave-monsters.vercel.app 使用。</small></p>`;const u=A.user(),msg=`<p id="acMsg" style="color:var(--cyan)">${esc(ACC.msg)}</p>`;
-  if(u)return`<h3>📧 帳號</h3><p>已登入:<b style="color:var(--ink);word-break:break-all">${esc(u.email)}</b><br><small>進度會自動存到雲端${acctAt()?'(上次:'+fmtT(acctAt())+')':''}。換手機時用同一個信箱登入就能接著玩。</small></p><div class="row2"><button class="mb" data-a="ac:push">現在存到雲端</button><button class="mb" data-a="ac:out">登出</button></div>${msg}`;
-  if(ACC.step==='code')return`<h3>📧 信箱登入</h3><p>驗證碼已寄到 <b style="word-break:break-all">${esc(ACC.email)}</b>,請輸入信裡的數字。<br><small>沒收到?看看垃圾信件匣。也可以直接點信裡的連結。</small></p><div class="ol"><input id="acCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="驗證碼" style="font-size:22px;text-align:center;letter-spacing:4px"></div><div class="row2"><button class="mb" data-a="ac:verify">登入</button><button class="mb" data-a="ac:back">換信箱 / 重寄</button></div>${msg}`;
-  return`<h3>📧 信箱登入</h3><p>登入後進度會自動存到雲端,換手機或刪掉 App 也不怕。不用密碼,會寄驗證碼到你的信箱。</p><div class="ol"><input id="acEmail" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" value="${esc(ACC.email)}"></div><button class="mb" data-a="ac:send" style="width:100%">寄驗證碼到信箱</button>${msg}`}
+  if(u&&ACC.step!=='newpw')return`<h3>📧 帳號</h3><p>已登入:<b style="color:var(--ink);word-break:break-all">${esc(u.email)}</b><br><small>進度會自動存到雲端${acctAt()?'(上次:'+fmtT(acctAt())+')':''}。換手機時用同一個信箱登入就能接著玩。</small></p><div class="row2"><button class="mb" data-a="ac:push">現在存到雲端</button><button class="mb" data-a="ac:out">登出</button></div>${msg}`;
+  if(ACC.step==='newpw')return`<h3>🔑 設定新密碼</h3><div class="ol"><input id="acPw" type="password" autocomplete="new-password" placeholder="新密碼(至少 6 個字)"></div><button class="mb" data-a="ac:setpw" style="width:100%">設定新密碼</button>${msg}`;
+  return`<h3>📧 信箱登入</h3><p>登入後進度會自動存到雲端,換手機或刪掉 App 也不怕。<br><small>第一次用請按「註冊」,到信箱點確認連結後,回來按「登入」。</small></p><div class="ol"><input id="acEmail" type="email" inputmode="email" autocomplete="email" placeholder="信箱" value="${esc(ACC.email)}"><input id="acPw" type="password" autocomplete="current-password" placeholder="密碼(至少 6 個字)"></div><div class="row2"><button class="mb" data-a="ac:in">登入</button><button class="mb" data-a="ac:up">註冊</button></div><button class="mb" data-a="ac:forgot" style="width:100%;margin-top:6px;min-height:36px;font-size:13px">忘記密碼</button>${msg}`}
 function acctPane(){ACC.view='pane';OL.view=false;stopInput();const fresh0=!G||!G.party.length;
   pane.innerHTML=`<h2>帳號</h2>${acctSection()}${fresh0?'<button class="mb" data-a="ac:start" style="width:100%;margin-top:10px">先不登入,直接開始</button>':''}`;ov.hidden=false}
 function acctRender(){if(ov.hidden||(ACC.view!=='choose'&&!pane.querySelector('#acMsg')))return;if(ACC.view==='choose')return acctChoose();if(ACC.view==='set')return setPane();if(ACC.view==='pane')return acctPane()}
@@ -1929,15 +1929,18 @@ pane.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b
   if(a==='ac:start'){ACC.view=null;return starter()}
   if(a==='ac:open')return acctPane();
   if(!A)return;
-  if(a==='ac:send'){const em=($('#acEmail').value||'').trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){ACC.msg='信箱格式不對喔。';return acctRender()}ACC.email=em;ACC.msg='寄送中…';acctRender();
-    try{await A.send(em);ACC.step='code';ACC.msg=''}catch(err){const m=String(err&&err.message||'');ACC.msg=/rate|seconds|too many/i.test(m)?'寄太多次了,請過幾分鐘再試。':'寄送失敗,請稍後再試。'}return acctRender()}
-  if(a==='ac:back'){ACC.step='email';ACC.msg='';return acctRender()}
-  if(a==='ac:verify'){const c=($('#acCode').value||'').replace(/\D/g,'');if(c.length<6){ACC.msg='請輸入完整的驗證碼。';return acctRender()}ACC.msg='登入中…';acctRender();
-    const wasInit=ACC.init;ACC.init=true;try{await A.verify(ACC.email,c)}catch(err){ACC.init=wasInit;ACC.msg='驗證碼不對或過期了,請再試一次。';return acctRender()}ACC.step='email';ACC.msg='';await acctAfterLogin(true);return}
+  const em=()=>{const v=(($('#acEmail')||{}).value||'').trim();ACC.email=v;return v},pw=()=>(($('#acPw')||{}).value||'');
+  const okEm=v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v),errTx=err=>{const m=String(err&&err.message||'');return/invalid login/i.test(m)?'信箱或密碼不對。':/not confirmed/i.test(m)?'還沒點確認信裡的連結喔,請先到信箱確認。':/rate|seconds|too many/i.test(m)?'太多次了,請過幾分鐘再試。':/password/i.test(m)?'密碼至少要 6 個字。':'失敗了,請稍後再試。'};
+  if(a==='ac:in'||a==='ac:up'){const v=em(),p=pw();if(!okEm(v)){ACC.msg='信箱格式不對喔。';return acctRender()}if(p.length<6){ACC.msg='密碼至少要 6 個字。';return acctRender()}ACC.msg=a==='ac:in'?'登入中…':'註冊中…';acctRender();
+    if(a==='ac:up'){try{const r=await A.signUp(v,p);if(r.session){ACC.init=true;ACC.msg='';await acctAfterLogin(true);return}ACC.msg=r.exists?'這個信箱已經註冊過了,請直接登入。':'確認信已寄到 '+v+'。點信裡的連結後,回到這裡按「登入」。(沒收到看看垃圾信件匣)'}catch(err){ACC.msg=errTx(err)}return acctRender()}
+    const wasInit=ACC.init;ACC.init=true;try{await A.signIn(v,p)}catch(err){ACC.init=wasInit;ACC.msg=errTx(err);return acctRender()}ACC.msg='';await acctAfterLogin(true);return}
+  if(a==='ac:forgot'){const v=em();if(!okEm(v)){ACC.msg='請先在上面輸入你的信箱。';return acctRender()}try{await A.resetPw(v);ACC.msg='重設密碼的信寄出了。點信裡的連結,會打開遊戲網頁讓你設定新密碼。'}catch(err){ACC.msg=errTx(err)}return acctRender()}
+  if(a==='ac:setpw'){const p=pw();if(p.length<6){ACC.msg='密碼至少要 6 個字。';return acctRender()}try{await A.setPw(p);ACC.step='email';ACC.msg='新密碼設定好了!'}catch(err){ACC.msg=errTx(err)}return acctRender()}
   if(a==='ac:push'){ACC.msg='存檔中…';acctRender();const r=await acctPush();ACC.msg=r==='ok'?'已存到雲端!':'存檔失敗,請稍後再試。';return acctRender()}
   if(a==='ac:out'){await A.out().catch(()=>{});ACC.msg='已登出。這台手機的進度還在。';return acctRender()}
   if(a==='ac:useCloud'){const c=ACC.cloud;ACC.cloud=null;if(c&&applySave(c.data)){setAcctAt(c.at);ov.hidden=true;ACC.view=null;hint();say('已載入雲端的進度!',2200)}return}
   if(a==='ac:useLocal'){ACC.cloud=null;ACC.view=null;const r=await acctPush();ov.hidden=true;say(r==='ok'?'已用這台的進度存到雲端。':'存到雲端失敗,請稍後再試。',2200)}});
+addEventListener('cave-recovery',()=>{ACC.step='newpw';ACC.msg='請設定新的密碼。';if(G&&G.party.length){stopInput();acctPane()}else acctPane()});
 addEventListener('cave-auth',()=>{const A=AUTH(),u=A&&A.user();if(!u){if(!ov.hidden&&(ACC.view==='set'||ACC.view==='pane'))acctRender();return}if(ACC.init)return;ACC.init=true;acctAfterLogin(false)});
 setInterval(()=>{const A=AUTH();if(acctDirty&&A&&A.user()&&mode==='walk'&&!ACC.cloud)acctPush();if(ACC.pendChoose&&mode==='walk'&&!busy&&ov.hidden){ACC.pendChoose=false;acctChoose()}},60000);
 document.addEventListener('visibilitychange',()=>{const A=AUTH();if(document.hidden&&acctDirty&&A&&A.user()&&!ACC.cloud)acctPush()});

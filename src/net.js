@@ -87,7 +87,7 @@ if (url && key) {
       return r;
     },
   };
-  // 信箱登入(6 位數驗證碼),登入後存檔放在 cave_user_saves(需要先執行 supabase/cave_user_saves.sql)
+  // 信箱+密碼登入,登入後存檔放在 cave_user_saves(需要先執行 supabase/cave_user_saves.sql)
   const A = createClient(url, key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: 'cave-auth' } });
   let user = null;
   const setU = (u) => {
@@ -97,18 +97,28 @@ if (url && key) {
     window.dispatchEvent(new Event('cave-auth'));
   };
   A.auth.getSession().then(({ data }) => setU(data.session && data.session.user)).catch(() => {});
-  A.auth.onAuthStateChange((_e, s) => setU(s && s.user));
+  A.auth.onAuthStateChange((ev, s) => { setU(s && s.user); if (ev === 'PASSWORD_RECOVERY') window.dispatchEvent(new Event('cave-recovery')); });
   window.CAVE_AUTH = {
     user: () => user,
-    async send(email) {
-      const { error } = await A.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: location.origin } });
+    async signUp(email, password) {
+      const { data, error } = await A.auth.signUp({ email, password, options: { emailRedirectTo: location.origin } });
       if (error) throw error;
+      if (data.session) setU(data.user);
+      return { session: !!data.session, exists: !!(data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) };
     },
-    async verify(email, token) {
-      const { data, error } = await A.auth.verifyOtp({ email, token, type: 'email' });
+    async signIn(email, password) {
+      const { data, error } = await A.auth.signInWithPassword({ email, password });
       if (error) throw error;
       setU(data.user);
       return user;
+    },
+    async resetPw(email) {
+      const { error } = await A.auth.resetPasswordForEmail(email, { redirectTo: location.origin });
+      if (error) throw error;
+    },
+    async setPw(password) {
+      const { error } = await A.auth.updateUser({ password });
+      if (error) throw error;
     },
     async out() { await A.auth.signOut(); setU(null); },
     async save(data) {
