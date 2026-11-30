@@ -135,8 +135,7 @@ if (url && key) {
       return data ? { data: data.data, at: data.updated_at } : null;
     },
   };
-  // 手機通知(需要 supabase/cave_push.sql 和 Vercel 的 VAPID_PRIVATE_KEY)
-  const PUSH_KEY = 'BFL673ZwHpBKE_Zmw6-_RZrqIJw7R_RMcHBigIqhMIB1kt7ZIpcKe_XVNpL9ahMrK-py7PuTWLMHmfCutAtELQc';
+  // 手機通知(需要 supabase/cave_push.sql 和 Vercel 的 VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY)
   const b64 = (s) => { const p = '='.repeat((4 - s.length % 4) % 4); const r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(r, (c) => c.charCodeAt(0)); };
   window.CAVE_PUSH = {
     supported: () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window,
@@ -144,7 +143,12 @@ if (url && key) {
       const reg = await navigator.serviceWorker.ready;
       if (Notification.permission !== 'granted') { const p = await Notification.requestPermission(); if (p !== 'granted') throw new Error('denied'); }
       let s = await reg.pushManager.getSubscription();
-      if (!s) s = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(PUSH_KEY) });
+      if (!s) {
+        const r = await fetch('/api/notify');
+        const j = await r.json().catch(() => ({}));
+        if (!j.publicKey) throw new Error('not configured');
+        s = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(j.publicKey) });
+      }
       const { error } = await sb.rpc('cave_push_register', { p_room: room, p_dev: dev, p_sub: s.toJSON() });
       if (error) throw error;
     },

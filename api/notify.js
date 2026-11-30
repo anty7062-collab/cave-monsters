@@ -1,8 +1,8 @@
 // 晶洞怪獸:送手機通知給同一個房間的另一半。
-// 需要 Vercel 環境變數 VAPID_PRIVATE_KEY(和 VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY)。
+// 需要 Vercel 環境變數 VAPID_PUBLIC_KEY、VAPID_PRIVATE_KEY(和 VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY)。
+// GET 會回傳公開金鑰給遊戲用來訂閱通知。
 import webpush from 'web-push';
 
-const PUBLIC_KEY = 'BFL673ZwHpBKE_Zmw6-_RZrqIJw7R_RMcHBigIqhMIB1kt7ZIpcKe_XVNpL9ahMrK-py7PuTWLMHmfCutAtELQc';
 const TEXT = {
   online: (n) => ['💑 ' + n + ' 上線了!', '一起來晶洞冒險吧~'],
   note: (n) => ['💌 ' + n + ' 留言給你', '到營地的留言板看看吧!'],
@@ -12,11 +12,13 @@ const TEXT = {
 };
 
 export default async function handler(req, res) {
+  const pub = (process.env.VAPID_PUBLIC_KEY || '').trim();
+  if (req.method === 'GET') return pub ? res.status(200).json({ publicKey: pub }) : res.status(503).json({ error: 'push not configured' });
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
-  const priv = process.env.VAPID_PRIVATE_KEY;
+  const priv = (process.env.VAPID_PRIVATE_KEY || '').trim();
   const url = process.env.VITE_SUPABASE_URL;
   const key = process.env.VITE_SUPABASE_ANON_KEY;
-  if (!priv || !url || !key) return res.status(503).json({ error: 'push not configured' });
+  if (!pub || !priv || !url || !key) return res.status(503).json({ error: 'push not configured' });
   const b = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
   const room = String(b.room || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12);
   const dev = String(b.dev || '').slice(0, 40);
@@ -31,7 +33,7 @@ export default async function handler(req, res) {
   const r = await rpc('cave_push_targets', { p_room: room, p_dev: dev, p_kind: kind });
   if (!r.ok) return res.status(502).json({ error: 'db' });
   const subs = await r.json();
-  webpush.setVapidDetails('https://cave-monsters.vercel.app', PUBLIC_KEY, priv);
+  webpush.setVapidDetails('https://cave-monsters.vercel.app', pub, priv);
   const [title, body] = TEXT[kind](from);
   let sent = 0;
   await Promise.all((Array.isArray(subs) ? subs : []).map(async (s) => {

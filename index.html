@@ -2020,7 +2020,7 @@ async function pushStatus(){const el=$('#puSt'),P=PUSH();if(!el||!P)return;let o
 async function pushOnJoin(){const P=PUSH();if(!P||!P.supported()||!OL.code)return;try{if(await P.enabled())await P.subscribe(OL.code,devId())}catch(e){}
   setTimeout(()=>{if(!OL.room||opp())return;let t=0;try{t=+localStorage.getItem('cave-push-on')||0}catch(e){}if(Date.now()-t<20*60e3)return;try{localStorage.setItem('cave-push-on',String(Date.now()))}catch(e){}pushNotify('online')},4000)}
 pane.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a||'';if(!a.startsWith('pu:'))return;const P=PUSH(),el=$('#puSt');if(!P)return;
-  if(a==='pu:on'){if(el)el.innerHTML='<small>開啟中…</small>';try{await P.subscribe(OL.code,devId());if(el)el.innerHTML='<b style="color:var(--cyan)">通知已開啟 ✓</b>'}catch(err){if(el)el.innerHTML=String(err&&err.message)==='denied'?'<small>通知被拒絕了。請到手機的「設定 → 通知」允許這個 App。</small>':'<small>開啟失敗,請稍後再試。</small>'}}
+  if(a==='pu:on'){if(el)el.innerHTML='<small>開啟中…</small>';try{await P.subscribe(OL.code,devId());if(el)el.innerHTML='<b style="color:var(--cyan)">通知已開啟 ✓</b>'}catch(err){if(el)el.innerHTML=String(err&&err.message)==='denied'?'<small>通知被拒絕了。請到手機的「設定 → 通知」允許這個 App。</small>':String(err&&err.message)==='not configured'?'<small>通知的伺服器還沒設定好(需要在 Vercel 加金鑰)。</small>':'<small>開啟失敗,請稍後再試。</small>'}}
   else{try{await P.unsubscribe(devId())}catch(err){}if(el)el.innerHTML='<small>通知已關閉。</small>'}});
 /* ---- email login + account cloud save ---- */
 const AUTH=()=>window.CAVE_AUTH||null;let acctBusy=false;const ACC={step:'email',email:'',msg:'',view:null,cloud:null,init:false};
