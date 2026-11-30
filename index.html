@@ -48,6 +48,7 @@ canvas#cv{display:block;image-rendering:pixelated;touch-action:none}
 .qrow{border-bottom:2px solid var(--stone);padding:8px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
 .qrow .bar{margin-top:4px}.done{color:var(--cyan)}
 .shoprow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;border-bottom:2px solid var(--stone);padding:8px 0}
+.ii{width:32px;height:32px;image-rendering:pixelated;vertical-align:middle;float:left;margin:2px 8px 0 0}.mb .ii{width:26px;height:26px;margin:0 6px 0 0}
 .shoprow button{min-height:44px;font-size:14px;padding:4px 10px}
 #flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
 .ctl{margin-top:14px}
@@ -88,6 +89,18 @@ h3{margin:14px 0 4px;font-size:17px;color:var(--cyan)}
 .how summary{cursor:pointer;padding:10px 0;min-height:44px;color:var(--amber)}
 .how ol{padding-left:1.2em;margin:0 0 12px}.how li{margin:4px 0}
 #reset{margin:6px 0 14px}
+@media(min-width:900px){
+  body{overflow:hidden}
+  .game{max-width:none;height:100vh;display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:auto minmax(0,1fr);gap:10px 18px;padding:10px 18px}
+  .top{grid-column:1/-1;margin:0}
+  .frame{grid-column:1;min-height:0;display:flex;flex-direction:column}
+  .screen{flex:1 1 0;min-height:0;align-items:flex-start;overflow:hidden}
+  .side{grid-column:2;overflow-y:auto;min-height:0;padding:0 4px 20px 0}
+  .ctl{margin-top:0}
+  .ow{flex-direction:column;align-items:stretch;gap:14px}.joy{align-self:center}
+  .how{margin-top:14px}
+  .card{min-width:260px;max-width:360px;font-size:15px}#alCard{min-width:220px!important}.bar{height:9px}
+}
 @media(max-width:420px){h1{font-size:26px}.joy{width:136px;height:136px}.round{width:66px;height:66px}}
 @media(prefers-reduced-motion:reduce){#box.wait::after{animation:none}.bar i{transition:none}}
 </style>
@@ -116,6 +129,7 @@ h3{margin:14px 0 4px;font-size:17px;color:var(--cyan)}
     </div>
     <div id="box"></div>
   </div>
+  <aside class="side">
   <div class="ctl">
     <div class="ow" id="owCtl">
       <div class="joy" id="joy" aria-label="搖桿"><div class="knob" id="knob"></div></div>
@@ -147,6 +161,7 @@ h3{margin:14px 0 4px;font-size:17px;color:var(--cyan)}
     </ol>
     <div class="row2"><button class="mb" id="saveMove">存檔搬家(匯出/匯入)</button><button class="mb" id="reset">重新開始(刪除存檔)</button></div>
   </details>
+  </aside>
 </div>
 <div id="ov" hidden><div class="pane" id="pane"></div></div>
 
@@ -338,9 +353,11 @@ let mode='walk',busy=false,B=null,SPOT=-1;
 
 /* ---------- canvas ---------- */
 const cv=$('#cv'),g=cv.getContext('2d'),scr=$('#screen'),lc=document.createElement('canvas'),lg=lc.getContext('2d');let LW=180,LH=170,SC=2;
-function fit(){const w=scr.clientWidth;SC=Math.max(2,Math.round(w/(12*TS)));LW=Math.floor(w/SC);LH=Math.min(Math.floor(LW*.95),Math.floor((innerHeight*.5)/SC));LH=Math.max(LH,130);
+function fit(){const w=scr.clientWidth;
+  if(innerWidth>=900){const h=Math.max(200,scr.clientHeight);SC=Math.max(2,Math.round(Math.min(w/(15*TS),h/(10*TS))));LW=Math.floor(w/SC);LH=Math.floor(h/SC);if(LW*SC>w)LW--;}
+  else{SC=Math.max(2,Math.round(w/(12*TS)));LW=Math.floor(w/SC);LH=Math.min(Math.floor(LW*.95),Math.floor((innerHeight*.5)/SC));LH=Math.max(LH,130)}
   cv.width=LW;cv.height=LH;cv.style.width=LW*SC+'px';cv.style.height=LH*SC+'px';lc.width=LW;lc.height=LH;g.imageSmoothingEnabled=false}
-const ro=new ResizeObserver(fit);ro.observe(scr);fit();
+const ro=new ResizeObserver(()=>fit());ro.observe(scr);addEventListener('resize',()=>fit());fit();
 
 function drawFTile(x,y,sx,sy,tm){
   const t=tileAt(x,y),h=hsh(x,y),grass=()=>{Rr(g,sx,sy,16,16,'#5aa84a');Rr(g,sx+(h*13|0),sy+(h*97%13|0),1,2,'#6cc05a');Rr(g,sx+(h*71%13|0),sy+(h*31%11|0)+3,1,2,'#4a9640')};
@@ -493,6 +510,17 @@ function sndLabel(){$('#snd').textContent=['聲音:關','只有音效','聲音:�
 const ITEMS={potion:{n:'傷藥',d:'回復 30 HP',price:50,use:'heal',v:30},super:{n:'好傷藥',d:'回復 80 HP',price:150,use:'heal',v:80},full:{n:'全滿藥',d:'HP 全部回復',price:400,use:'heal',v:99999},revive:{n:'復活草',d:'讓倒下的怪獸以一半 HP 復活',price:300,use:'revive'},
   orb:{n:'捕捉球',d:'普通的捕捉球',price:40,use:'ball',v:1},sball:{n:'超級球',d:'比較好抓(×1.6)',price:120,use:'ball',v:1.6},hball:{n:'高級球',d:'很好抓(×2.5)',price:300,use:'ball',v:2.5},
   repel:{n:'驅蟲噴霧',d:'走 150 步不會遇到野生怪獸',price:80,use:'repel'},rope:{n:'回家繩',d:'馬上回到營地',price:60,use:'rope'}};
+const IICON={};{
+  const ball=(top,band,mid)=>c=>{E(c,8,8,6.5,6.5,'#f0ecf4');c.save();c.beginPath();c.rect(0,0,16,8);c.clip();E(c,8,8,6.5,6.5,top);c.restore();Rr(c,1,7,14,2,band);E(c,8,8,2.3,2.3,'#140f1c');E(c,8,8,1.4,1.4,mid);Rr(c,4,3,2,1,'#ffffffcc')};
+  const bottle=liq=>c=>{Rr(c,6,0,4,2,'#a87a48');Rr(c,6,2,4,3,'#d8e8f0');E(c,8,10,5.5,5.5,'#d8e8f0');E(c,8,11,4.5,4,liq);Rr(c,5,8,2,2,'#ffffffcc');Rr(c,6,12,1,1,'#ffffff99')};
+  const D={potion:bottle('#e85a8a'),super:bottle('#3a8ae8'),full:bottle('#ffc93c'),
+    revive:c=>{Tr(c,[8,15,1,6,7,8],'#3fae4a');Tr(c,[8,15,15,6,9,8],'#5ac850');Tr(c,[8,12,5,2,11,2],'#4ab83c');E(c,8,4,2.2,2.2,'#ffd54f');Rr(c,7,12,2,4,'#6a4a2a')},
+    orb:ball('#d94a4a','#140f1c','#fff'),sball:ball('#3a7ae0','#140f1c','#fff'),hball:ball('#2a2236','#ffc93c','#fff'),
+    repel:c=>{Rr(c,5,5,6,11,'#9a5ad0');Rr(c,5,8,6,3,'#e8d8f8');Rr(c,7,9,2,1,'#9a5ad0');Rr(c,6,2,4,3,'#c8c8d0');Rr(c,10,3,3,1,'#c8c8d0');Rr(c,14,2,1,1,'#bfe9ff');Rr(c,14,4,1,1,'#bfe9ff');Rr(c,15,3,1,1,'#bfe9ff')},
+    rope:c=>{c.lineWidth=2.2;c.strokeStyle='#b08a50';c.beginPath();c.ellipse(8,8,6,5,0,0,7);c.stroke();c.strokeStyle='#8a6a3a';c.beginPath();c.ellipse(8,8,3.2,2.6,0,0,7);c.stroke();Rr(c,12,11,4,2,'#b08a50');Rr(c,14,13,2,2,'#8a6a3a')}};
+  for(const k in D)IICON[k]=mk(16,16,D[k]).toDataURL();
+}
+const icon=k=>IICON[k]?`<img class="ii" src="${IICON[k]}" alt="">`:'';
 const itemCount=k=>k==='orb'?G.orbs:(G.items[k]||0);
 function addItem(k,n){if(k==='orb')G.orbs=Math.max(0,G.orbs+n);else G.items[k]=Math.max(0,(G.items[k]||0)+n)}
 const S=k=>G.stats[k]||0,bump=(k,n=1)=>{G.stats[k]=S(k)+n};
@@ -673,7 +701,7 @@ async function run(){busy=true;hideMenu();if(Math.random()<.85){await say('順�
 function bagMenu(){
   const balls=B.tr?[]:['orb','sball','hball'].filter(k=>itemCount(k)>0),heals=['potion','super','full','revive'].filter(k=>itemCount(k)>0);
   box.textContent='要用什麼道具?';
-  bc(balls.map(k=>`<button class="mb" data-a="ball:${k}">${ITEMS[k].n} ×${itemCount(k)}<small>${ITEMS[k].d}</small></button>`).join('')+heals.map(k=>`<button class="mb" data-a="use:${k}">${ITEMS[k].n} ×${itemCount(k)}<small>${ITEMS[k].d}</small></button>`).join('')+(balls.length||heals.length?'':'<p style="grid-column:1/-1;margin:0;color:var(--muted)">背包是空的,去營地商人那裡買吧。</p>')+`<button class="mb" data-a="back">返回</button>`);
+  bc(balls.map(k=>`<button class="mb" data-a="ball:${k}">${icon(k)}${ITEMS[k].n} ×${itemCount(k)}<small>${ITEMS[k].d}</small></button>`).join('')+heals.map(k=>`<button class="mb" data-a="use:${k}">${icon(k)}${ITEMS[k].n} ×${itemCount(k)}<small>${ITEMS[k].d}</small></button>`).join('')+(balls.length||heals.length?'':'<p style="grid-column:1/-1;margin:0;color:var(--muted)">背包是空的,去營地商人那裡買吧。</p>')+`<button class="mb" data-a="back">返回</button>`);
 }
 async function battleUse(k){
   const it=ITEMS[k],m=G.party[B.mi];if(!it||itemCount(k)<1)return;
@@ -717,12 +745,12 @@ pane.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)retur
 /* ---------- shop / bag / quests / dex panes ---------- */
 function shopPane(){
   if(mode!=='walk')return;OL.view=false;stopInput();
-  pane.innerHTML=`<h2>商人的小攤</h2><p>你有 <b style="color:var(--amber)">${G.coins}</b> 金幣。</p>${Object.entries(ITEMS).map(([k,it])=>`<div class="shoprow"><div><b style="color:var(--ink)">${it.n}</b> <small>${it.price} 金 · 有 ${itemCount(k)} 個</small><br><small>${it.d}</small></div><button class="mb" data-a="buy:${k}:1"${G.coins<it.price?' disabled':''}>買 1</button><button class="mb" data-a="buy:${k}:5"${G.coins<it.price*5?' disabled':''}>買 5</button></div>`).join('')}<button class="mb" data-a="close" style="width:100%;margin-top:10px">離開</button>`;
+  pane.innerHTML=`<h2>商人的小攤</h2><p>你有 <b style="color:var(--amber)">${G.coins}</b> 金幣。</p>${Object.entries(ITEMS).map(([k,it])=>`<div class="shoprow"><div>${icon(k)}<b style="color:var(--ink)">${it.n}</b> <small>${it.price} 金 · 有 ${itemCount(k)} 個</small><br><small>${it.d}</small></div><button class="mb" data-a="buy:${k}:1"${G.coins<it.price?' disabled':''}>買 1</button><button class="mb" data-a="buy:${k}:5"${G.coins<it.price*5?' disabled':''}>買 5</button></div>`).join('')}<button class="mb" data-a="close" style="width:100%;margin-top:10px">離開</button>`;
   ov.hidden=false;
 }
 function bagPane(msg){
   if(mode!=='walk'||busy)return;OL.view=false;stopInput();const ks=Object.keys(ITEMS).filter(k=>itemCount(k)>0);
-  pane.innerHTML=`<h2>背包</h2><p>金幣 ${G.coins}${G.repel?' · 驅蟲噴霧還剩 '+G.repel+' 步':''}</p>${msg?`<p class="done">${esc(msg)}</p>`:''}${ks.length?ks.map(k=>{const it=ITEMS[k];return`<div class="shoprow"><div><b style="color:var(--ink)">${it.n}</b> ×${itemCount(k)}<br><small>${it.d}</small></div><span></span>${it.use==='ball'?'<small>戰鬥用</small>':`<button class="mb" data-a="bagUse:${k}">使用</button>`}</div>`}).join(''):'<p>背包是空的。營地的商人有在賣道具。</p>'}<button class="mb" data-a="close" style="width:100%;margin-top:10px">關閉</button>`;
+  pane.innerHTML=`<h2>背包</h2><p>金幣 ${G.coins}${G.repel?' · 驅蟲噴霧還剩 '+G.repel+' 步':''}</p>${msg?`<p class="done">${esc(msg)}</p>`:''}${ks.length?ks.map(k=>{const it=ITEMS[k];return`<div class="shoprow"><div>${icon(k)}<b style="color:var(--ink)">${it.n}</b> ×${itemCount(k)}<br><small>${it.d}</small></div><span></span>${it.use==='ball'?'<small>戰鬥用</small>':`<button class="mb" data-a="bagUse:${k}">使用</button>`}</div>`}).join(''):'<p>背包是空的。營地的商人有在賣道具。</p>'}<button class="mb" data-a="close" style="width:100%;margin-top:10px">關閉</button>`;
   ov.hidden=false;
 }
 function pickMonPane(k){const it=ITEMS[k];pane.innerHTML=`<h2>要給誰用${it.n}?</h2>${G.party.map((m,i)=>{const mh=stat(m,'hp'),ok=it.use==='revive'?m.hp<=0:m.hp>0&&m.hp<mh;return`<div class="mon"><img src="${MURL[m.sp]}" alt=""><div><b>${esc(nm(m))}</b> Lv${m.lv}<div class="bar"><i style="width:${m.hp/mh*100}%"></i></div><small>HP ${m.hp}/${mh}</small></div><div class="acts"><button class="mb" data-a="bagOn:${k}:${i}"${ok?'':' disabled'}>使用</button></div></div>`}).join('')}<button class="mb" data-a="bagBack" style="width:100%">返回</button>`}
@@ -835,7 +863,7 @@ function olPane(){
     h+=`${PP?`<button class="mb" data-a="olGo" style="width:100%;margin-bottom:6px">傳送到 ${on} 身邊</button>`:''}<h3>交換怪獸</h3><div class="offer"><div><small>你要給的</small><br>${mm?`<img src="${MURL[mm.sp]}" alt=""><br>${SP[mm.sp].n} Lv${mm.lv}`:'還沒選'}</div><div><small>${on} 要給的</small><br>${om?`<img src="${MURL[om.sp]}" alt=""><br>${SP[om.sp].n} Lv${om.lv}${ot.ok?'<br><small>對方已確定</small>':''}`:'還沒選'}</div></div>
     <div class="row2"><button class="mb" data-a="olPick">${mm?'換一隻':'選一隻怪獸'}</button><button class="mb" data-a="olOk"${mm&&om&&!waiting?'':' disabled'}>${waiting?'等對方確定…':'確定交換'}</button></div>`;
     const gk=Object.keys(ITEMS).filter(k=>itemCount(k)>0);
-    h+=`<h3>送禮物</h3><p>${OL.pend?'送禮物中…':'選一個道具送給 '+on+'(一次送 1 個)。'}</p><div class="row2">${gk.map(k=>`<button class="mb" data-a="olGift:${k}"${OL.pend?' disabled':''}>${ITEMS[k].n}<small>你有 ${itemCount(k)} 個</small></button>`).join('')||'<small>背包是空的</small>'}</div>`;
+    h+=`<h3>送禮物</h3><p>${OL.pend?'送禮物中…':'選一個道具送給 '+on+'(一次送 1 個)。'}</p><div class="row2">${gk.map(k=>`<button class="mb" data-a="olGift:${k}"${OL.pend?' disabled':''}>${icon(k)}${ITEMS[k].n}<small>你有 ${itemCount(k)} 個</small></button>`).join('')||'<small>背包是空的</small>'}</div>`;
     const od=op.duel&&!op.duel.quit;
     const dm=OL.duel&&(OL.duel.mode==='coop'?'雙打':'對戰'),odm=od&&(op.duel.mode==='coop'?'雙打':'對戰');
     h+=`<h3>對戰 / 雙打</h3><p>${OL.duel?'已經發出「'+dm+'」邀請,等對方也按「'+dm+'」…':od?on+' 想跟你'+(odm==='雙打'?'一起雙打':'對戰')+'!按「'+odm+'」接受。':'「對戰」是兩人對打;「雙打」是兩人一起打一隻強大的頭目。用的是隊伍裡的怪獸,打完會恢復原狀。'}</p>
