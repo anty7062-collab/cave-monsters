@@ -1663,7 +1663,7 @@ $('#btnMap').addEventListener('click',()=>mapPane());
 function setPane(){if(busy&&mode==='walk')return;OL.view=false;stopInput();
   const sl=(id,v,l)=>`<label style="display:block;margin:10px 0"><span>${l}:<b id="${id}V">${Math.round(v*100)}%</b></span><input type="range" id="${id}" min="0" max="1" step="0.05" value="${v}" style="width:100%;height:32px"></label>`;
   const ch=(id,cur,opts)=>`<div class="row2" style="grid-template-columns:repeat(${opts.length},minmax(0,1fr))">${opts.map(([v,l])=>`<button class="mb" data-a="set:${id}:${v}" style="${+cur===v?'border-color:var(--amber);color:var(--amber)':''}">${l}</button>`).join('')}</div>`;
-  ACC.view='set';pane.innerHTML=`<h2>設定</h2>${acctSection()}${pushSection()}<h3>聲音</h3>${sl('sMv',SET.mv,'音樂音量')}${sl('sSv',SET.sv,'音效音量')}<p><small>上方的「聲音」按鈕可以一鍵關掉全部聲音。</small></p>
+  ACC.view='set';pane.innerHTML=`<h2>設定</h2>${acctSection()}<h3>聲音</h3>${sl('sMv',SET.mv,'音樂音量')}${sl('sSv',SET.sv,'音效音量')}<p><small>上方的「聲音」按鈕可以一鍵關掉全部聲音。</small></p>
   <h3>文字速度</h3>${ch('ts',SET.ts,[[1.5,'慢'],[1,'普通'],[.6,'快']])}<h3>走路速度</h3>${ch('ws',SET.ws,[[1,'普通'],[1.3,'快'],[1.6,'超快']])}
   <h3>小地圖</h3>${ch('mini',G.miniOff?0:1,[[1,'顯示'],[0,'隱藏']])}<h3>震動</h3>${ch('vib',SET.vib===0?0:1,[[1,'開'],[0,'關']])}<p><small>iPhone 的瀏覽器不支援震動。</small></p>
   ${document.querySelector('link[rel=manifest]')?`<h3>加到主畫面</h3><button class="mb" data-a="pwa" style="width:100%">📱 加到手機主畫面</button><p id="pwaMsg"><small>加到主畫面後,點圖示就能全螢幕玩,像 App 一樣。</small></p>`:''}`;
