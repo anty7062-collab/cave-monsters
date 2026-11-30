@@ -36,7 +36,7 @@ canvas#cv{display:block;image-rendering:pixelated;touch-action:none}
 @keyframes b{50%{opacity:0}}
 #ptag{position:absolute;transform:translate(-50%,-100%);background:rgba(26,20,38,.85);color:#ffd0e4;border:1px solid #ff7ab8;font-size:12px;padding:0 6px;white-space:nowrap;pointer-events:none}
 .cbtn{font:inherit;font-size:15px;color:var(--ink);cursor:pointer;min-height:32px}
-.sbtns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.sbtns .round.sm{padding:0 10px;height:42px;font-size:15px}
+.sbtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.sbtns .round.sm{padding:0 6px;height:40px;font-size:14px}
 .emo{position:absolute;transform:translate(-50%,-100%);background:#fff;color:#140f1c;border:2px solid #140f1c;font-size:16px;font-weight:700;padding:0 7px;min-width:28px;text-align:center;pointer-events:none;animation:pop .25s}
 .emo::after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-4px;border:4px solid transparent;border-top-color:#140f1c}
 @keyframes pop{from{transform:translate(-50%,-60%) scale(.4)}}
@@ -122,7 +122,7 @@ h3{margin:14px 0 4px;font-size:17px;color:var(--cyan)}
 <div class="game">
   <header class="top">
     <h1>晶洞怪獸</h1>
-    <div class="tb" id="tb"><span class="kh">移動 WASD/方向鍵 · 調查 Z/空白鍵</span><button class="chip cbtn" data-t="party">隊伍</button><button class="chip cbtn" data-t="bag">背包</button><button class="chip cbtn" data-t="quest">任務</button><button class="chip cbtn" data-t="online">連線</button><button class="chip cbtn" data-t="emo">表情</button><button class="chip cbtn" data-t="map">地圖</button><button class="chip cbtn" data-t="help">說明</button></div>
+    <div class="tb" id="tb"><span class="kh">移動 WASD/方向鍵 · 調查 Z/空白鍵</span><button class="chip cbtn" data-t="party">隊伍</button><button class="chip cbtn" data-t="bag">背包</button><button class="chip cbtn" data-t="quest">任務</button><button class="chip cbtn" data-t="online">連線</button><button class="chip cbtn" data-t="emo">表情</button><button class="chip cbtn" data-t="map">地圖</button><button class="chip cbtn" data-t="photo">合照</button><button class="chip cbtn" data-t="set">設定</button><button class="chip cbtn" data-t="help">說明</button></div>
     <div class="hud">
       <span class="chip">金幣 <b id="coins">0</b></span>
       <button class="chip cbtn" id="dexBtn">圖鑑 <b id="dex">0/10</b></button>
@@ -148,7 +148,7 @@ h3{margin:14px 0 4px;font-size:17px;color:var(--cyan)}
       <div class="joy" id="joy" aria-label="搖桿"><div class="knob" id="knob"></div></div>
       <div class="ab">
         <button class="pb round" id="btnA">A</button>
-        <div class="sbtns"><button class="pb round sm" id="btnParty">隊伍</button><button class="pb round sm" id="btnBag">背包</button><button class="pb round sm" id="btnQuest">任務</button><button class="pb round sm" id="btnOnline">連線</button><button class="pb round sm" id="btnEmo">表情</button><button class="pb round sm" id="btnMap">地圖</button></div>
+        <div class="sbtns"><button class="pb round sm" id="btnParty">隊伍</button><button class="pb round sm" id="btnBag">背包</button><button class="pb round sm" id="btnQuest">任務</button><button class="pb round sm" id="btnOnline">連線</button><button class="pb round sm" id="btnEmo">表情</button><button class="pb round sm" id="btnMap">地圖</button><button class="pb round sm" id="btnPhoto">合照</button><button class="pb round sm" id="btnSet">設定</button></div>
       </div>
     </div>
     <div class="emobar" id="emoBar" hidden></div>
@@ -176,6 +176,7 @@ h3{margin:14px 0 4px;font-size:17px;color:var(--cyan)}
       <li>按「連線」和朋友輸入同一個房間代碼,就能在同一張地圖一起探索、交換怪獸或對戰。關掉連線視窗也會保持連線,走到對方旁邊按 A 就能交換或對戰。</li>
       <li>打倒怪獸會得到金幣,可以在營地的商人那裡買道具。背包裡的道具戰鬥中也能用。</li>
       <li>「任務」裡有每日任務和成就,完成可以領金幣。點上方的「圖鑑」可以看所有怪獸。</li>
+      <li>「設定」可以調音量、文字速度、走路速度。「合照」會拍下現在的畫面,做成紀念照。連線時可以「一起騎乘」,一起玩的時間越久,情侶稱號越高。</li>
       <li>遊戲會自動存檔在這台裝置上。在「存檔搬家」可以開啟雲端存檔,換手機輸入代碼就能接著玩。</li>
       <li>連線畫面可以看你們的對戰排行,也能去對方的小屋參觀。</li>
     </ol>
@@ -497,11 +498,16 @@ function drawWorld(tm){MLIGHT=[];LAVAL=[];
   const lights=[];
   if(WORLD==='cave')for(const c of CRYS){if(c.x<x0-2||c.x>x1+2||c.y<y0-2||c.y>y1+2)continue;const sx=c.x*TS-camX+c.o,sy=c.y*TS-camY+10;Rr(g,sx,sy-1,2,5,c.c);Rr(g,sx+2,sy+1,2,3,c.c);Rr(g,sx,sy,1,2,'#fff');lights.push([sx+1,sy+2,30,c.c])}
   const pRow=P.y;let drawn=false,drawnQ=false;const Q=PP&&mode==='walk'&&(PP.w===WORLD||(PP.w==='visit'&&WORLD==='home')||(PP.w==='home'&&WORLD==='visit'))?PP:null,qx=Q?Math.round((Q.x-.5)*TS-camX):0,qy=Q?Math.round((Q.y-.5)*TS-camY):0;
-  const lead=G.party.find(m=>m.hp>0)||G.party[0],ft=TRAIL.length>8?TRAIL[TRAIL.length-8]:null,FW=ft&&lead&&mode==='walk'?{x:ft[0],y:ft[1]}:null,fxp=FW?Math.round((FW.x-.5)*TS-camX):0,fyp=FW?Math.round((FW.y-.5)*TS-camY):0;let drawnF=false;
+  const lead=G.party.find(m=>m.hp>0)||G.party[0],ft=TRAIL.length>8?TRAIL[TRAIL.length-8]:null,FW=ft&&lead&&mode==='walk'&&!rideRole()?{x:ft[0],y:ft[1]}:null,fxp=FW?Math.round((FW.x-.5)*TS-camX):0,fyp=FW?Math.round((FW.y-.5)*TS-camY):0;let drawnF=false;
   const drawF=()=>{if(!FW)return;const hop=P.moving?Math.abs(Math.sin(P.walk*6))*2|0:0,flip=ft[2]==='right';Rr(g,fxp+3,fyp+12,10,2,'rgba(0,0,0,.35)');if(flip){g.save();g.translate(fxp+18,0);g.scale(-1,1);g.drawImage(sprOf(lead),0,fyp-6-hop,20,20);g.restore()}else g.drawImage(sprOf(lead),fxp-2,fyp-6-hop,20,20)};
-  const drawQ=()=>{if(!Q)return;const f=Q.m?(Math.floor(performance.now()/160)%2?1:2):0;Rr(g,qx+4,qy+13,8,2,'rgba(0,0,0,.4)');g.drawImage(PSPR2[Q.d+f],qx,qy-3);if(Q.b){Rr(g,qx+5,qy-14,7,10,'#fff');Rr(g,qx+7,qy-12,3,4,'#ff7a1a');Rr(g,qx+7,qy-7,3,2,'#ff7a1a')}};const drawP=()=>{const f=P.moving?(Math.floor(P.walk*3)%2?1:2):0;Rr(g,Math.round(px-camX)+4,Math.round(py-camY)+13,8,2,'rgba(0,0,0,.4)');g.drawImage(PSPR[P.dir+f],Math.round(px-camX),Math.round(py-camY)-3)};
+  const RR=rideRole(),RD=RR&&Q?(RR==='driver'?{x:px-camX,y:py-camY,d:P.dir}:{x:qx,y:qy,d:Q.d}):null;let drawnR=false;
+  const drawR=()=>{if(!RD)return;const bob=(P.moving||Q.m)?Math.abs(Math.sin(performance.now()/120))*2|0:0,flip=RD.d==='right';Rr(g,RD.x-4,RD.y+12,24,3,'rgba(0,0,0,.35)');
+    g.save();if(flip){g.translate(RD.x+30,0);g.scale(-1,1);g.drawImage(MSPR.mammoth,0,RD.y-18-bob,36,36)}else g.drawImage(MSPR.mammoth,RD.x-10,RD.y-18-bob,36,36);g.restore();
+    const me=RR==='driver'?PSPR[P.dir+'0']:PSPR2[(Q.d||'down')+'0'],pa=RR==='driver'?PSPR2[(Q.d||'down')+'0']:PSPR[P.dir+'0'];g.drawImage(RR==='driver'?pa:me,RD.x-4,RD.y-22-bob);g.drawImage(RR==='driver'?me:pa,RD.x+4,RD.y-20-bob)};
+  const drawQ=()=>{if(!Q||RD)return;const f=Q.m?(Math.floor(performance.now()/160)%2?1:2):0;Rr(g,qx+4,qy+13,8,2,'rgba(0,0,0,.4)');g.drawImage(PSPR2[Q.d+f],qx,qy-3);if(Q.b){Rr(g,qx+5,qy-14,7,10,'#fff');Rr(g,qx+7,qy-12,3,4,'#ff7a1a');Rr(g,qx+7,qy-7,3,2,'#ff7a1a')}};const drawP=()=>{if(RD)return;const f=P.moving?(Math.floor(P.walk*3)%2?1:2):0;Rr(g,Math.round(px-camX)+4,Math.round(py-camY)+13,8,2,'rgba(0,0,0,.4)');g.drawImage(PSPR[P.dir+f],Math.round(px-camX),Math.round(py-camY)-3)};
   for(let y=y0;y<=y1;y++){
     if(FW&&!drawnF&&y>Math.floor(FW.y)){drawF();drawnF=true}
+    if(RD&&!drawnR&&y>Math.floor((RR==='driver'?P.fy:Q.y))){drawR();drawnR=true}
     if(!drawn&&y>pRow){drawP();drawn=true}
     if(Q&&!drawnQ&&y>Math.floor(Q.y)){drawQ();drawnQ=true}
     for(let x=x0;x<=x1;x++){const o=OBJ.get(ix(x,y));if(!o||x<0||y<0||x>=MW||y>=MH)continue;const sx=x*TS-camX,sy=y*TS-camY;
@@ -525,7 +531,7 @@ function drawWorld(tm){MLIGHT=[];LAVAL=[];
       else if(o.k==='torch'){Rr(g,sx+7,sy+6,2,9,'#6a4a2a');flame(sx+8,sy+6,tm,1);lights.push([sx+8,sy+4,58+Math.sin(tm*9+x)*3,'#ff9a3a'])}
       else if(o.k==='fire'){Rr(g,sx+2,sy+11,12,3,'#5a3a24');Rr(g,sx+4,sy+9,8,2,'#7a5236');for(let i=0;i<4;i++)Rr(g,sx+1+i*4,sy+13,3,2,'#6b6d75');flame(sx+8,sy+9,tm,2);lights.push([sx+8,sy+6,96+Math.sin(tm*7)*5,'#ffa040'])}}
   }
-  if(FW&&!drawnF)drawF();if(!drawn)drawP();if(Q&&!drawnQ)drawQ();
+  if(FW&&!drawnF&&!RD)drawF();if(!drawn)drawP();if(Q&&!drawnQ)drawQ();if(RD&&!drawnR)drawR();
   lights.push([px-camX+8,py-camY+4,92,'#fff0c0']);if(Q)lights.push([qx+8,qy+4,80,'#ffd0e8']);
   placeTag(Q,qx,qy);bubble($('#emoMe'),EM.me,Math.round(px-camX),Math.round(py-camY));bubble($('#emoP'),Q?EM.p:null,qx,qy);for(const[mx,my,mc]of MLIGHT)lights.push([mx,my,22,mc]);for(const[lx,ly]of LAVAL)lights.push([lx,ly,34,'#ff6a1a']);
   if(HOMEW()){g.fillStyle='rgba(255,220,160,.08)';g.fillRect(0,0,LW,LH);return}
@@ -562,6 +568,7 @@ function drawBattle(tm){
 }
 
 /* ---------- audio: chiptune music & sfx (Web Audio, no files) ---------- */
+const SET={mv:.8,sv:.8,ts:1,ws:1};try{Object.assign(SET,JSON.parse(localStorage.getItem('cave-mon-set')||'{}'))}catch(e){}
 const AU={ctx:null,mode:2,master:null,mus:null,fx:null,song:null,step:0,next:0,nb:null,duck:0};
 try{const s=localStorage.getItem('cave-mon-snd');if(s==='0'||s==='1'||s==='2')AU.mode=+s}catch(e){}
 const N2M=n=>{const m=/^([A-G])(#|b)?(\d)$/.exec(n);if(!m)return null;return 12*(+m[3]+1)+{C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0)};
@@ -584,7 +591,7 @@ function auInit(){if(AU.ctx)return;try{const C=window.AudioContext||window.webki
   AU.master=c.createGain();AU.master.connect(c.destination);AU.mus=c.createGain();AU.fx=c.createGain();AU.mus.connect(AU.master);AU.fx.connect(AU.master);auVol();
   const b=AU.nb=c.createBuffer(1,c.sampleRate*.5,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   setInterval(sched,40)}catch(e){AU.ctx=null}}
-function auVol(){if(!AU.ctx)return;AU.mus.gain.value=AU.mode===2?1:0;AU.fx.gain.value=AU.mode>=1?1:0;AU.master.gain.value=.7}
+function auVol(){if(!AU.ctx)return;AU.mus.gain.value=AU.mode===2?SET.mv:0;AU.fx.gain.value=AU.mode>=1?SET.sv:0;AU.master.gain.value=.7}
 for(const ev of['pointerdown','keydown'])addEventListener(ev,()=>{auInit();if(AU.ctx&&AU.ctx.state==='suspended')AU.ctx.resume()},{capture:true});
 function tone(t,f,dur,w,v,dest,slide){const c=AU.ctx,o=c.createOscillator(),gn=c.createGain();o.type=w;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+dur);
   gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(v,t+.01);gn.gain.setValueAtTime(v,t+Math.max(.01,dur*.7));gn.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(gn);gn.connect(dest);o.start(t);o.stop(t+dur+.02)}
@@ -598,7 +605,7 @@ function sched(){
     if(t>=AU.duck)for(const tr of S.tr){const e=tr.ev[i%tr.ev.length];if(!e)continue;if(tr.w==='drum'){if(e!=='.')drum(t,e,tr.v)}else{const m=N2M(e.n);if(m)tone(t,hz(m),e.len*dt*.95,tr.w,tr.v,AU.mus)}}
     AU.next+=dt;AU.step=(AU.step+1)%S.len}
 }
-function setSong(n){if(AU.song===n)return;AU.song=n;AU.step=0;if(AU.ctx){AU.next=AU.ctx.currentTime+.08;AU.mus.gain.cancelScheduledValues(AU.ctx.currentTime);AU.mus.gain.setValueAtTime(0,AU.ctx.currentTime);AU.mus.gain.linearRampToValueAtTime(AU.mode===2?1:0,AU.ctx.currentTime+.4)}}
+function setSong(n){if(AU.song===n)return;AU.song=n;AU.step=0;if(AU.ctx){AU.next=AU.ctx.currentTime+.08;AU.mus.gain.cancelScheduledValues(AU.ctx.currentTime);AU.mus.gain.setValueAtTime(0,AU.ctx.currentTime);AU.mus.gain.linearRampToValueAtTime(AU.mode===2?SET.mv:0,AU.ctx.currentTime+.4)}}
 function jingle(n){if(!AU.ctx||AU.mode<1)return;const[bpm,p]=JING[n],dt=60/bpm/2,t0=AU.ctx.currentTime+.03,ev=parse(p);ev.forEach((e,i)=>{if(!e)return;const m=N2M(e.n);tone(t0+i*dt,hz(m),e.len*dt,'square',.07,AU.fx);tone(t0+i*dt,hz(m)/2,e.len*dt,'triangle',.12,AU.fx)});AU.duck=t0+ev.length*dt+.1}
 function sfx(k,x){if(!AU.ctx||AU.mode<1)return;const t=AU.ctx.currentTime+.005,F=AU.fx;
   switch(k){
@@ -660,7 +667,7 @@ const nm=m=>m.nick||SP[m.sp].n;
 const ACH=[['c1','第一個夥伴','抓到第一隻野生怪獸',()=>S('catch')>=1,100],['c10','小小收藏家','圖鑑收集 10 種',()=>G.caught.length>=10,300],['c20','怪獸博士','圖鑑收集 20 種',()=>G.caught.length>=20,800],['call','圖鑑大師','收集全部怪獸',()=>G.caught.length>=IDS.length,3000],
   ['w50','戰鬥達人','打倒 50 隻野生怪獸',()=>S('wins')>=50,500],['t5','訓練家剋星','打贏 5 位訓練家',()=>G.beaten.length>=5,1000],['boss','洞窟之主','打倒熔岩婆婆',()=>G.beaten.includes(4),1000],['badge3','徽章收集家','集滿 3 個道館徽章',()=>badges().length>=3,1500],['champ','新的冠軍','打倒冠軍 晶光大師',()=>TRAINERS.some(t=>t.champ&&G.beaten.includes(t.id)),3000],['leg','傳說的守護者','抓到晶光龍',()=>G.caught.includes('dragon'),1500],
   ['evo','長大了!','讓怪獸進化一次',()=>S('evo')>=1,200],['pets','最好的家人','希希和阿妞都加入了',()=>(G.pets||[]).length>=2,200],['trade','交換日記','和朋友交換一次怪獸',()=>S('trade')>=1,300],['pvp','情侶對決','和朋友對戰獲勝',()=>S('pvp')>=1,300],
-  ['shiny','閃閃發光','抓到一隻閃光怪獸',()=>S('shiny')>=1,800],['fish','釣魚高手','釣到 5 隻怪獸',()=>S('fish')>=5,300],['egg','愛的結晶','孵化情侶蛋',()=>G.caught.includes('heart'),500],['home','溫暖的家','在小屋擺 5 件家具',()=>(G.furn||[]).length>=5,300],['coop','並肩作戰','和朋友一起打贏雙打',()=>S('coop')>=1,500],['gift','小驚喜','送朋友一份禮物',()=>S('gift')>=1,100],['steps','探險家','走了 5000 步',()=>G.steps>=5000,300],['rich','小富翁','擁有 3000 金幣',()=>G.coins>=3000,300],['lv30','強大的夥伴','任一隻怪獸到達 Lv30',()=>G.party.concat(G.box).some(m=>m.lv>=30),500]];
+  ['shiny','閃閃發光','抓到一隻閃光怪獸',()=>S('shiny')>=1,800],['fish','釣魚高手','釣到 5 隻怪獸',()=>S('fish')>=5,300],['soul','靈魂伴侶','情侶稱號達到「靈魂伴侶」',()=>(G.tog||0)>=144000,3000],['egg','愛的結晶','孵化情侶蛋',()=>G.caught.includes('heart'),500],['home','溫暖的家','在小屋擺 5 件家具',()=>(G.furn||[]).length>=5,300],['coop','並肩作戰','和朋友一起打贏雙打',()=>S('coop')>=1,500],['gift','小驚喜','送朋友一份禮物',()=>S('gift')>=1,100],['steps','探險家','走了 5000 步',()=>G.steps>=5000,300],['rich','小富翁','擁有 3000 金幣',()=>G.coins>=3000,300],['lv30','強大的夥伴','任一隻怪獸到達 Lv30',()=>G.party.concat(G.box).some(m=>m.lv>=30),500]];
 const QT=[{k:'wins',t:'打倒 {n} 隻野生怪獸',n:[3,5,8],r:[150,250,400]},{k:'catch',t:'抓到 {n} 隻怪獸',n:[1,2,3],r:[150,250,400]},{k:'steps',t:'走 {n} 步',n:[300,600,1000],r:[100,200,300]},{k:'heal',t:'在營火休息 {n} 次',n:[1,2],r:[80,150]},{k:'items',t:'使用 {n} 個道具',n:[1,3],r:[100,200]},{k:'tbattle',t:'打贏 {n} 場戰鬥(野生或訓練家)',n:[5,10],r:[200,350]}];
 const prog=k=>k==='steps'?G.steps:S(k);
 function today(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
@@ -676,7 +683,7 @@ function checkAch(){if(!G.party.length)return;for(const[id,n,,c,r]of ACH)if(!G.a
 const box=$('#box');let sayRes=null;
 const HOLD=/成為你的夥伴|升到了|進化成了|你贏了|你輸了|平手|全部倒下|被送到倉庫|洞窟之主,成為/;
 function say(t,auto=1500){sayFx(t);return new Promise(res=>{box.textContent=t;box.classList.add('wait');let done=false;const t0=performance.now(),fin=()=>{if(done)return;done=true;sayRes=null;box.classList.remove('wait');res()};
-  sayRes=()=>{if(performance.now()-t0>350)fin()};if(!HOLD.test(t))setTimeout(fin,auto)})}
+  sayRes=()=>{if(performance.now()-t0>350)fin()};if(!HOLD.test(t))setTimeout(fin,auto*SET.ts)})}
 function catchCard(m,where){return new Promise(res=>{OL.view=false;pane.innerHTML=`<div style="text-align:center"><h2>抓到了!${m.shiny?' ✦閃光✦':''}</h2><img src="${urlOf(m)}" alt="" style="width:128px;height:128px;image-rendering:pixelated"><p style="margin:4px 0"><b style="color:var(--ink);font-size:22px">${SP[m.sp].n}</b> ${tyTag(SP[m.sp].t)} Lv${m.lv}</p><p>${SP[m.sp].d}</p><p>已經放進${where}。</p><button class="mb" id="ccOk" style="text-align:center;width:100%">太好了!</button></div>`;ov.hidden=false;$('#ccOk').addEventListener('click',()=>{ov.hidden=true;res()})})}
 function hud(){$('#coins').textContent=G.coins;checkAch();$('#dex').textContent=G.caught.length+'/'+IDS.length;const d=Math.hypot(P.x-CX,P.y-CY);$('#zone').textContent=HOMEW()?(WORLD==='visit'&&PP?PP.name+'的小屋':WN[WORLD]):WORLD!=='cave'?WN[WORLD]+({day:'',dusk:'・黃昏',night:'・夜晚'}[dayPhase()])+(WORLD==='snow'?'・下雪':isRain()?'・下雨':''):d<7?'營地':d<14?'苔蘚洞窟':d<24?'水晶湖':'岩漿深淵';$('#trn').textContent=G.beaten.length+'/'+TRAINERS.length}
 const tyTag=t=>`<span class="ty" style="background:${TYC[t]}">${t}</span>`;
@@ -986,12 +993,14 @@ function annivSetup(){const k=ix(CX+1,CY+3);if(isAnniv()&&G.annivY!==new Date().
 async function annivGift(){const y=new Date().getFullYear();if(G.annivY===y)return;G.annivY=y;G.coins+=1000;addItem('hball',3);let txt='1000 金幣和高級球 ×3';
   if(!G.party.concat(G.box).some(m=>m.sp==='heart'&&m.shiny)){const m=mkMon('heart',Math.max(10,...G.party.map(x=>x.lv)));m.shiny=true;m.nick='紀念日';if(G.party.length<6)G.party.push(m);else G.box.push(m);if(!G.caught.includes('heart'))G.caught.push('heart');txt+=',還有一隻閃光愛心精靈'}
   annivSetup();save();hud();jingle('evolve');await say('紀念日快樂!紀念日精靈送你們'+txt+'!',3500)}
+function titleBox(){const s=G.tog||0,cur=titleOf(s),i=TITLES.indexOf(cur),nx=TITLES[i+1];const h=v=>v>=3600?(v/3600).toFixed(1)+' 小時':Math.floor(v/60)+' 分鐘';
+  return`<p>目前稱號:<b style="color:#ff7ab8">♥ ${cur[1]}</b><br><small>一起玩了 ${h(s)}${nx?',再 '+h(nx[0]-s)+' 升級成「'+nx[1]+'」':',已經是最高稱號!'}</small></p>${nx?`<div class="bar"><i style="width:${(s-cur[0])/(nx[0]-cur[0])*100}%;background:#ff7aa8"></i></div>`:''}<p><small>${TITLES.map(t=>s>=t[0]?'<span style="color:#ff7ab8">'+t[1]+'</span>':'<span>???</span>').join(' → ')}</small></p>`}
 function questPane(){
   if(mode!=='walk'||busy)return;OL.view=false;stopInput();ensureDaily();
   const qs=G.daily.q.map((q,i)=>{const v=Math.min(q.goal,prog(q.k)-q.base);return`<div class="qrow"><div><b style="color:var(--ink)">${q.t}</b> <small>獎勵 ${q.rew} 金幣</small><div class="bar"><i style="width:${v/q.goal*100}%"></i></div><small>${v}/${q.goal}</small></div>${q.got?'<span class="done">已領取</span>':`<button class="mb" data-a="claim:${i}"${v>=q.goal?'':' disabled'}>領取</button>`}</div>`}).join('');
   const ac=ACH.map(([id,n,d,,r])=>{const ok=G.ach.includes(id);return`<div class="qrow"><div><b style="color:${ok?'var(--cyan)':'var(--ink)'}">${ok?'★ ':'☆ '}${n}</b><br><small>${d} · ${r} 金幣</small></div><span class="${ok?'done':''}">${ok?'達成':''}</span></div>`}).join('');
   const BG=[['cave','岩漿徽章','#ff7a3a'],['forest','森林徽章','#5ac850'],['snow','雪山徽章','#8fd8ff']],hb=badges();
-  pane.innerHTML=`<h2>任務</h2><h3>道館徽章(${hb.length}/3)</h3><div style="display:flex;gap:14px;flex-wrap:wrap">${BG.map(([k,n,c])=>`<div style="text-align:center;opacity:${hb.includes(k)?1:.3}"><svg viewBox="0 0 20 20" width="44" height="44"><path d="M10 1l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6L1 8l6-1z" fill="${c}" stroke="#140f1c" stroke-width="1.2"/></svg><br><small>${n}</small></div>`).join('')}</div><p>${hb.length>=3?'冠軍在營地等你!':'岩漿徽章:打倒洞窟之主。森林、雪山各有一位館主。'}</p><h3>合作任務(和朋友一起累積)</h3>${coopQ()}<h3>今日任務</h3><p>每天會換新的任務。</p>${qs}<h3>成就(${G.ach.length}/${ACH.length})</h3>${ac}<h3>紀念日</h3><p>設定你們的紀念日,那天營地會出現紀念日精靈,地圖上也會飄愛心。</p><div class="row2"><select id="anM" class="mb">${Array.from({length:12},(_,i)=>`<option value="${String(i+1).padStart(2,'0')}"${G.anniv&&G.anniv.slice(0,2)===String(i+1).padStart(2,'0')?' selected':''}>${i+1} 月</option>`).join('')}</select><select id="anD" class="mb">${Array.from({length:31},(_,i)=>`<option value="${String(i+1).padStart(2,'0')}"${G.anniv&&G.anniv.slice(3)===String(i+1).padStart(2,'0')?' selected':''}>${i+1} 日</option>`).join('')}</select></div><button class="mb" data-a="anSave" style="width:100%">${G.anniv?'更新紀念日('+G.anniv.replace('-','/')+')':'儲存紀念日'}</button><button class="mb" data-a="close" style="width:100%;margin-top:10px">關閉</button>`;
+  pane.innerHTML=`<h2>任務</h2><h3>道館徽章(${hb.length}/3)</h3><div style="display:flex;gap:14px;flex-wrap:wrap">${BG.map(([k,n,c])=>`<div style="text-align:center;opacity:${hb.includes(k)?1:.3}"><svg viewBox="0 0 20 20" width="44" height="44"><path d="M10 1l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6L1 8l6-1z" fill="${c}" stroke="#140f1c" stroke-width="1.2"/></svg><br><small>${n}</small></div>`).join('')}</div><p>${hb.length>=3?'冠軍在營地等你!':'岩漿徽章:打倒洞窟之主。森林、雪山各有一位館主。'}</p><h3>情侶稱號</h3>${titleBox()}<h3>合作任務(和朋友一起累積)</h3>${coopQ()}<h3>今日任務</h3><p>每天會換新的任務。</p>${qs}<h3>成就(${G.ach.length}/${ACH.length})</h3>${ac}<h3>紀念日</h3><p>設定你們的紀念日,那天營地會出現紀念日精靈,地圖上也會飄愛心。</p><div class="row2"><select id="anM" class="mb">${Array.from({length:12},(_,i)=>`<option value="${String(i+1).padStart(2,'0')}"${G.anniv&&G.anniv.slice(0,2)===String(i+1).padStart(2,'0')?' selected':''}>${i+1} 月</option>`).join('')}</select><select id="anD" class="mb">${Array.from({length:31},(_,i)=>`<option value="${String(i+1).padStart(2,'0')}"${G.anniv&&G.anniv.slice(3)===String(i+1).padStart(2,'0')?' selected':''}>${i+1} 日</option>`).join('')}</select></div><button class="mb" data-a="anSave" style="width:100%">${G.anniv?'更新紀念日('+G.anniv.replace('-','/')+')':'儲存紀念日'}</button><button class="mb" data-a="close" style="width:100%;margin-top:10px">關閉</button>`;
   ov.hidden=false;
 }
 const EVOFROM={};for(const k of IDS){const e=SP[k].evo;if(e)EVOFROM[e[0]]=[k,e[1]]}
@@ -1089,6 +1098,32 @@ pane.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)retur
   if(a.startsWith('mapw:'))mapPane(a.slice(5));
   else if(a.startsWith('fly:')){const w=a.slice(4);ov.hidden=true;sfx('run');travel(w,w==='cave'?[CX,CY+2,'down']:null)}});
 $('#btnMap').addEventListener('click',()=>mapPane());
+function setPane(){if(busy&&mode==='walk')return;OL.view=false;stopInput();
+  const sl=(id,v,l)=>`<label style="display:block;margin:10px 0"><span>${l}:<b id="${id}V">${Math.round(v*100)}%</b></span><input type="range" id="${id}" min="0" max="1" step="0.05" value="${v}" style="width:100%;height:32px"></label>`;
+  const ch=(id,cur,opts)=>`<div class="row2" style="grid-template-columns:repeat(${opts.length},minmax(0,1fr))">${opts.map(([v,l])=>`<button class="mb" data-a="set:${id}:${v}" style="${+cur===v?'border-color:var(--amber);color:var(--amber)':''}">${l}</button>`).join('')}</div>`;
+  pane.innerHTML=`<h2>設定</h2><h3>聲音</h3>${sl('sMv',SET.mv,'音樂音量')}${sl('sSv',SET.sv,'音效音量')}<p><small>上方的「聲音」按鈕可以一鍵關掉全部聲音。</small></p>
+  <h3>文字速度</h3>${ch('ts',SET.ts,[[1.5,'慢'],[1,'普通'],[.6,'快']])}<h3>走路速度</h3>${ch('ws',SET.ws,[[1,'普通'],[1.3,'快'],[1.6,'超快']])}
+  <h3>小地圖</h3>${ch('mini',G.miniOff?0:1,[[1,'顯示'],[0,'隱藏']])}`;
+  ov.hidden=false;
+  for(const[id,k]of[['sMv','mv'],['sSv','sv']])$('#'+id).addEventListener('input',e=>{SET[k]=+e.target.value;$('#'+id+'V').textContent=Math.round(SET[k]*100)+'%';auInit();auVol();try{localStorage.setItem('cave-mon-set',JSON.stringify(SET))}catch(_){}if(k==='sv')sfx('blip')});
+}
+pane.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a||'';if(!a.startsWith('set:'))return;const[,k,v]=a.split(':');
+  if(k==='mini'){G.miniOff=v==='0';save()}else{SET[k]=+v;try{localStorage.setItem('cave-mon-set',JSON.stringify(SET))}catch(_){}}setPane()});
+$('#btnSet').addEventListener('click',setPane);
+/* ---------- photo ---------- */
+function takePhoto(){if(mode!=='walk'||busy)return;stopInput();sfx('shake');const fl=$('#flash');fl.style.opacity=1;setTimeout(()=>{fl.style.transition='opacity .5s';fl.style.opacity=0;setTimeout(()=>fl.style.transition='',500)},60);
+  const S2=Math.max(2,Math.floor(720/LW)),W2=LW*S2,H2=LH*S2,pad=28,c=document.createElement('canvas');c.width=W2+pad*2;c.height=H2+pad*2+70;const x=c.getContext('2d');x.imageSmoothingEnabled=false;
+  x.fillStyle='#fff8f0';x.fillRect(0,0,c.width,c.height);x.drawImage(cv,pad,pad,W2,H2);x.strokeStyle='#e8d8c8';x.lineWidth=2;x.strokeRect(pad,pad,W2,H2);
+  const hp=(cx,cy,s,col)=>{x.fillStyle=col;x.beginPath();x.arc(cx-s/2,cy,s/2,0,7);x.arc(cx+s/2,cy,s/2,0,7);x.fill();x.beginPath();x.moveTo(cx-s,cy+2);x.lineTo(cx+s,cy+2);x.lineTo(cx,cy+s*1.3);x.fill()};
+  for(let i=0;i<6;i++)hp(pad+20+i*(W2-40)/5,pad+H2+26+(i%2)*14,6,['#ff7aa8','#ffb8d0','#ff5a8a'][i%3]);
+  const names=PP?(OL.name||'我')+' ♥ '+PP.name:(OL.name||'晶洞冒險')+' 的冒險';x.fillStyle='#4a2a3a';x.font='bold 26px "DotGothic16","Noto Sans TC",sans-serif';x.textAlign='center';x.fillText(names,c.width/2,pad+H2+42);
+  const d=new Date();x.font='16px "DotGothic16","Noto Sans TC",sans-serif';x.fillStyle='#8a6a7a';x.fillText(d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate()+' · '+(HOMEW()?(WORLD==='visit'?'朋友的小屋':'我的小屋'):WN[WORLD])+(PP&&PP.title?' · '+PP.title:''),c.width/2,pad+H2+64);
+  const url=c.toDataURL('image/png');bump('photo');save();
+  pane.innerHTML=`<h2>合照</h2><img src="${url}" alt="合照" style="width:100%;border:2px solid var(--stone)"><p><small>手機可以長按圖片儲存。</small></p><div class="row2"><button class="mb" id="phDl">下載圖片</button><button class="mb" id="phShare">分享</button></div><p id="phMsg" class="done"></p>`;ov.hidden=false;
+  $('#phDl').addEventListener('click',()=>{try{const a=document.createElement('a');a.href=url;a.download='晶洞怪獸合照-'+Date.now()+'.png';document.body.appendChild(a);a.click();a.remove();$('#phMsg').textContent='已開始下載。如果沒反應,請長按圖片儲存。'}catch(e){$('#phMsg').textContent='請長按圖片儲存。'}});
+  $('#phShare').addEventListener('click',async()=>{try{const bl=await(await fetch(url)).blob(),file=new File([bl],'合照.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'晶洞怪獸合照'})}else $('#phMsg').textContent='這個瀏覽器不能直接分享,請下載或長按儲存。'}catch(e){$('#phMsg').textContent='沒有分享。'}});
+}
+$('#btnPhoto').addEventListener('click',takePhoto);
 function starter(){
   $('#paneX').hidden=true;
   pane.innerHTML=`<h2>選一隻夥伴</h2><p>你是剛來到晶洞的小礦工。先選一隻怪獸陪你冒險吧!</p><div class="pick">${['ember','moss','newt'].map(k=>`<button class="mb" data-a="pick${k}"><img src="${MURL[k]}" alt="">${SP[k].n}<small>${tyTag(SP[k].t)}</small><small>${SP[k].d}</small></button>`).join('')}</div>`;
@@ -1118,7 +1153,7 @@ function recPane(op,on){const r=G.rec||{w:0,l:0,cw:0,h:[]},orc=op&&op.rec||null,
   const lead=orc?((r.w|0)>(orc.w|0)?'你目前領先!':(r.w|0)<(orc.w|0)?on+' 目前領先!':'目前平手!'):'';
   return`<h3>對戰排行</h3><div class="qrow" style="grid-template-columns:minmax(0,1fr) auto"><div><b style="color:var(--amber)">你</b> ${r.w|0} 勝 ${r.l|0} 敗${tot?' · 勝率 '+Math.round((r.w|0)/tot*100)+'%':''}<br><small>最多連勝 ${r.best|0} · 雙打勝利 ${r.cw|0} 次</small></div><span></span></div>${orc?`<div class="qrow" style="grid-template-columns:minmax(0,1fr) auto"><div><b style="color:#ff7ab8">${on}</b> ${orc.w|0} 勝 ${orc.l|0} 敗<br><small>雙打勝利 ${orc.cw|0} 次</small></div><span></span></div><p class="done">${lead}</p>`:''}
   ${(r.h||[]).length?'<p><small>最近戰績:'+r.h.slice().reverse().map(x=>`<span style="color:${x.r==='w'?'#5ee36a':x.r==='l'?'#ff8a7a':'var(--muted)'}">${x.k==='coop'?'雙打':''}${x.r==='w'?'勝':x.r==='l'?'敗':'平'}</span>`).join(' ')+'</small></p>':'<p><small>還沒有對戰紀錄。</small></p>'}`}
-function pres(){if(!OL.room)return;const L=G.party[0];OL.room.presence({name:OL.name.slice(0,12),lead:L?{sp:L.sp,lv:L.lv,sh:L.shiny?1:0}:null,trade:OL.trade,duel:OL.duel,home:homePack(),rec:recSum(),dq:G.daily?{d:G.daily.date,...coopProg()}:null,eg:G.egg&&!G.egg.done?G.steps-G.egg.s0:null}).catch(()=>{})}
+function pres(){if(!OL.room)return;const L=G.party[0];OL.room.presence({name:OL.name.slice(0,12),lead:L?{sp:L.sp,lv:L.lv,sh:L.shiny?1:0}:null,trade:OL.trade,duel:OL.duel,home:homePack(),ride:OL.ride||null,tog:Math.floor(G.tog||0),rec:recSum(),dq:G.daily?{d:G.daily.date,...coopProg()}:null,eg:G.egg&&!G.egg.done?G.steps-G.egg.s0:null}).catch(()=>{})}
 async function joinRoom(code,name){
   OL.err='';OL.name=name;OL.code=code;try{localStorage.setItem('cave-mon-nick',name)}catch(e){}
   if(!LOBBY){OL.err='這裡目前沒辦法連線(連線設定還沒完成,或網路有問題)。';return olPane()}
@@ -1132,10 +1167,13 @@ function visitPartner(){const o=opp(),h=o&&o.presence&&o.presence.home;if(!h)ret
 function onPos(msg){if(!msg||msg.sameTab||msg.isMe&&msg.sameTab)return;const d=msg.data;if(!d||typeof d!=='object')return;const x=+d.x,y=+d.y;if(!(x>=0&&y>=0&&x<MW&&y<MH))return;
   const dir=['up','down','left','right'].includes(d.d)?d.d:'down';
   if(!PP||PP.peer!==msg.peer)PP={peer:msg.peer,x,y};Object.assign(PP,{w:WORLDS[d.w]?d.w:'cave',tx:x,ty:y,d:dir,m:d.m?1:0,b:d.b?1:0,at:performance.now()});}
+const TITLES=[[0,'新手搭檔'],[1800,'好朋友'],[7200,'甜蜜搭檔'],[18000,'默契情侶'],[36000,'冒險伴侶'],[72000,'命中注定'],[144000,'靈魂伴侶']];
+function titleOf(s){let t=TITLES[0];for(const x of TITLES)if(s>=x[0])t=x;return t}
 function netTick(dt){
   if(!OL.room){PP=null;return}
+  if(PP&&!document.hidden){const before=titleOf(G.tog||0)[1];G.tog=(G.tog||0)+dt;const now=titleOf(G.tog)[1];if(now!==before){toast('情侶稱號升級:「'+now+'」!');pres()}}
   const o=opp();if(!o||(PP&&performance.now()-PP.at>8000))PP=null;
-  if(PP){const k=Math.min(1,dt*10);PP.x+=(PP.tx-PP.x)*k;PP.y+=(PP.ty-PP.y)*k;if(Math.hypot(PP.tx-PP.x,PP.ty-PP.y)>4){PP.x=PP.tx;PP.y=PP.ty}PP.name=String((o&&o.presence&&o.presence.name)||'朋友').slice(0,12)}
+  if(PP){const k=Math.min(1,dt*10);PP.x+=(PP.tx-PP.x)*k;PP.y+=(PP.ty-PP.y)*k;if(Math.hypot(PP.tx-PP.x,PP.ty-PP.y)>4){PP.x=PP.tx;PP.y=PP.ty}PP.name=String((o&&o.presence&&o.presence.name)||'朋友').slice(0,12);PP.title=titleOf(Math.max(G.tog||0,+(o&&o.presence&&o.presence.tog)||0))[1]}
   if(o&&o.presence){const pr=o.presence;ensureDaily();if(pr.dq&&pr.dq.d===G.daily.date){const q=G.daily.pq||(G.daily.pq={c:0,w:0,s:0});for(const k of['c','w','s'])q[k]=Math.max(q[k]||0,Math.min(1e6,+pr.dq[k]||0))}
     if(!G.egg&&G.party.length){G.egg={s0:G.steps,ps:0,done:false};save();toast('你們一起得到了一顆「情侶蛋」!兩個人一起走路就會孵化。')}
     if(G.egg&&!G.egg.done&&typeof pr.eg==='number')G.egg.ps=Math.max(G.egg.ps,Math.min(1e6,pr.eg))}
@@ -1147,10 +1185,10 @@ function placeTag(Q,qx,qy){const el=$('#ptag');if(PP&&!Q&&mode==='walk'&&PP.w!==
   const off=(scr.clientWidth-LW*SC)/2,inside=qx>-8&&qx<LW-8&&qy>-8&&qy<LH;let x=(qx+8)*SC+off,y=(qy-6)*SC,txt=PP.name;
   if(!inside){const cx=LW/2,cy=LH/2,dx=qx+8-cx,dy=qy-cy,s=Math.min((LW/2-28)/Math.abs(dx||1e-6),(LH/2-14)/Math.abs(dy||1e-6));x=(cx+dx*s)*SC+off;y=(cy+dy*s+10)*SC;
     const a=Math.atan2(dy,dx),ar=['→','↘','↓','↙','←','↖','↑','↗'][(Math.round(a/(Math.PI/4))+8)%8];txt=ar+' '+PP.name+' '+Math.round(Math.hypot(PP.x-P.fx,PP.y-P.fy))+'格'}
-  el.textContent=txt;const hw=el.offsetWidth/2+4;x=Math.max(hw,Math.min(scr.clientWidth-hw,x));y=Math.max(20,y);el.style.left=x+'px';el.style.top=y+'px';el.hidden=false}
+  if(inside&&PP.title)txt='♥'+PP.title+' '+txt;el.textContent=txt;const hw=el.offsetWidth/2+4;x=Math.max(hw,Math.min(scr.clientWidth-hw,x));y=Math.max(20,y);el.style.left=x+'px';el.style.top=y+'px';el.hidden=false}
 function goToPartner(){TRAIL.length=0;if(!PP||mode!=='walk')return;if(PP.w==='home'){return visitPartner()}if(PP.w==='visit'){ov.hidden=true;return travel('home')}if(PP.w!==WORLD){setWorld(PP.w);G.world=WORLD}const bx=Math.floor(PP.tx),by=Math.floor(PP.ty);
   for(let r=1;r<4;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){const x=bx+dx,y=by+dy;if(walk(x,y)){P.x=x;P.y=y;P.fx=x+.5;P.fy=y+.5;G.x=x;G.y=y;ov.hidden=true;OL.view=false;hud();hint();sfx('pop');return}}}
-async function leaveRoom(){const r=OL.room;OL.room=null;PP=null;OL.trade=null;OL.offerRef=null;OL.duel=null;OL.msg='';if(r){try{await r.leave()}catch(e){}}olPane()}
+async function leaveRoom(){OL.ride=null;const r=OL.room;OL.room=null;PP=null;OL.trade=null;OL.offerRef=null;OL.duel=null;OL.msg='';if(r){try{await r.leave()}catch(e){}}olPane()}
 function olPane(){
   OL.view=OL.room?'room':'form';const o=opp(),op=o?o.presence||{}:{},on=esc(op.name||'朋友');
   if(!OL.room){pane.innerHTML=`<div class="ol"><h2>和朋友連線</h2><p>兩個人同時打開遊戲,輸入<b>同一個房間代碼</b>,就能交換怪獸或對戰。</p>
@@ -1167,6 +1205,8 @@ function olPane(){
     const gk=Object.keys(ITEMS).filter(k=>itemCount(k)>0);
     h+=`<h3>送禮物</h3><p>${OL.pend?'送禮物中…':'選一個道具送給 '+on+'(一次送 1 個)。'}</p><div class="row2">${gk.map(k=>`<button class="mb" data-a="olGift:${k}"${OL.pend?' disabled':''}>${icon(k)}${ITEMS[k].n}<small>你有 ${itemCount(k)} 個</small></button>`).join('')||'<small>背包是空的</small>'}</div>`;
     const od=op.duel&&!op.duel.quit;
+    const orr=op.ride&&typeof op.ride.id==='string';
+    h+=`<h3>一起騎乘</h3><p>${OL.ride&&orr?'正在一起騎乘中!'+(rideRole()==='driver'?'你負責操控,速度變快。':on+' 負責操控,你坐在後面。'):OL.ride?'已經邀請,等 '+on+' 也按「一起騎乘」…':orr?on+' 邀請你一起騎乘!':'兩個人都按「一起騎乘」就會坐上同一隻長毛象,先邀請的人負責操控。'}</p><button class="mb" data-a="olRide" style="width:100%">${OL.ride?(orr?'下來':'取消邀請'):'一起騎乘'}</button>`;
     h+=recPane(op,on);
     const dm=OL.duel&&(OL.duel.mode==='coop'?'雙打':'對戰'),odm=od&&(op.duel.mode==='coop'?'雙打':'對戰');
     h+=`<h3>對戰 / 雙打</h3><p>${OL.duel?'已經發出「'+dm+'」邀請,等對方也按「'+dm+'」…':od?on+' 想跟你'+(odm==='雙打'?'一起雙打':'對戰')+'!按「'+odm+'」接受。':'「對戰」是兩人對打;「雙打」是兩人一起打一隻強大的頭目。用的是隊伍裡的怪獸,打完會恢復原狀。'}</p>
@@ -1182,6 +1222,7 @@ pane.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)retur
   else if(a==='olLeave')leaveRoom();
   else if(a==='olGo')goToPartner();
   else if(a==='olVisit')visitPartner();
+  else if(a==='olRide'){if(OL.ride)OL.ride=null;else{const o=opp(),r=o&&o.presence&&o.presence.ride;OL.ride={id:r&&r.id?r.id+'b':'a'+rid()};if(r&&r.id)goToPartner()}pres();olPane();sfx('pop')}
   else if(a.startsWith('olGift:'))sendGift(a.slice(7));
   else if(a==='olPick')olPickPane();
   else if(a==='olBack')olPane();
@@ -1305,6 +1346,8 @@ const KEYS={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:
 const KV={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]};
 $('#tb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.t;
   if(t==='map'){mapPane();return}
+  if(t==='photo'){takePhoto();return}
+  if(t==='set'){setPane();return}
   if(t==='help'){$('.how').open=true;document.body.classList.toggle('sideopen');return}document.body.classList.remove('sideopen');
   if(t==='party')party();else if(t==='bag')bagPane();else if(t==='quest')questPane();else if(t==='online'){if(mode==='walk'&&!busy){stopInput();olPane()}}else if(t==='emo'){const eb=$('#emoBar');eb.hidden=!eb.hidden}});
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||!ov.hidden)return;
@@ -1322,10 +1365,13 @@ for(const ev of['pointerup','pointercancel','lostpointercapture'])joy.addEventLi
 function stopInput(){KD.clear();JV.x=JV.y=0;jid=null;knob.style.transform=''}
 function inputVec(){let x=JV.x,y=JV.y;for(const k of KD){x+=KV[k][0];y+=KV[k][1]}const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}return[x,y,Math.min(1,m)]}
 const freeAt=(x,y)=>walk(Math.floor(x-.3),Math.floor(y-.2))&&walk(Math.floor(x+.3),Math.floor(y-.2))&&walk(Math.floor(x-.3),Math.floor(y+.3))&&walk(Math.floor(x+.3),Math.floor(y+.3));
-function moveStep(dt){
+function rideRole(){if(!OL.room||!OL.ride||!PP)return null;const o=opp(),r=o&&o.presence&&o.presence.ride;if(!r||typeof r.id!=='string')return null;if(PP.w!==WORLD&&!(OL.ride.id<r.id))return'passenger';if(PP.w!==WORLD)return null;return OL.ride.id<r.id?'driver':'passenger'}
+function rideFollow(){if(rideRole()!=='passenger'||!PP)return false;if(PP.w!==WORLD&&['cave','forest','snow'].includes(PP.w)){setWorld(PP.w);G.world=WORLD;TRAIL.length=0}
+  if(PP.w!==WORLD)return true;P.fx=PP.x;P.fy=PP.y;P.dir=PP.d||P.dir;P.moving=!!PP.m;if(P.moving)P.walk+=.02;const tx=Math.floor(P.fx),ty=Math.floor(P.fy);if(tx!==P.x||ty!==P.y){P.x=tx;P.y=ty;explore();G.x=P.x;G.y=P.y;G.steps++;eggCheck();togetherStep();hud()}return true}
+function moveStep(dt){if(rideFollow())return;
   const[vx,vy,m]=inputVec();P.moving=false;if(m<.18)return;
   const nd=Math.abs(vx)>Math.abs(vy)?(vx>0?'right':'left'):(vy>0?'down':'up');if(nd!==P.dir){P.dir=nd;hint()}
-  const sp=4.8*m*dt;let moved=0;
+  const sp=Math.min(.45,4.8*m*dt*SET.ws*(rideRole()==='driver'?1.7:1));let moved=0;
   if(freeAt(P.fx+vx*sp,P.fy)){P.fx+=vx*sp;moved+=Math.abs(vx*sp)}
   if(freeAt(P.fx,P.fy+vy*sp)){P.fy+=vy*sp;moved+=Math.abs(vy*sp)}
   if(moved>0){const lt=TRAIL[TRAIL.length-1];if(!lt||Math.hypot(lt[0]-P.fx,lt[1]-P.fy)>.12){TRAIL.push([P.fx,P.fy,P.dir]);if(TRAIL.length>40)TRAIL.shift()}P.moving=true;const before=Math.floor(P.walk*2);P.walk+=moved;if(Math.floor(P.walk*2)!==before)sfx('step',tileAt(P.x,P.y)===MOSS)}
