@@ -122,14 +122,14 @@ html.mob .top{margin:0;flex-wrap:nowrap;gap:6px}html.mob .top h1{font-size:18px;
 html.mob .hud{flex-wrap:nowrap;overflow-x:auto;gap:4px;scrollbar-width:none;touch-action:pan-x}html.mob .hud .chip,html.mob #snd{font-size:12px;padding:1px 6px;min-height:24px}html.mob .st b,html.mob .chip b{font-size:13px}
 html.mob .frame{flex:1 1 0;min-height:0;display:flex;flex-direction:column;padding:3px}
 html.mob .screen{flex:1 1 0;min-height:0;align-items:flex-start;overflow:hidden;touch-action:none}
-html.mob #box{margin-top:3px;padding:6px 10px;min-height:2.4em;font-size:15px}
+html.mob #box{order:-1;margin:0 0 3px;padding:6px 10px;min-height:2.4em;font-size:15px}
 html.mob .side{flex:none}html.mob .ctl{margin-top:0}html.mob .how{display:none}
 html.mob.sideopen .how{display:block;position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top));bottom:calc(8px + env(safe-area-inset-bottom));overflow:auto;z-index:4;margin:0;touch-action:pan-y}
 html.mob .ow{display:block}html.mob .ab{display:block}
 html.mob .sbtns{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}html.mob .sbtns .round.sm{height:38px;font-size:13px;padding:0 2px;border-radius:10px}
-html.mob .joy.over{position:absolute;left:10px;bottom:10px;width:124px;height:124px;opacity:.5;z-index:3;border-width:2px}html.mob .joy.over:active,html.mob .joy.over.on{opacity:.85}html.mob .joy.over.float{transition:none}html.mob .screen{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html.mob .joy.over{position:absolute;left:6px;bottom:6px;width:124px;height:124px;opacity:.5;z-index:3;border-width:2px}html.mob .joy.over:active,html.mob .joy.over.on{opacity:.85}html.mob .joy.over.float{transition:none}html.mob .screen{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 html.mob .joy.over .knob{width:54px;height:54px;margin:-27px 0 0 -27px}
-html.mob #btnA.over{position:absolute;right:14px;bottom:22px;width:72px;height:72px;opacity:.75;z-index:3;font-size:24px}
+html.mob #btnA.over{position:absolute;right:12px;bottom:18px;width:72px;height:72px;opacity:.75;z-index:3;font-size:24px}
 html.mob #bCtl{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}html.mob #bCtl button.mb{min-height:46px;font-size:15px;padding:3px 8px}html.mob #bCtl button.mb small{font-size:11px}
 html.mob.inbattle .joy.over,html.mob.inbattle #btnA.over{display:none}html.mob #emoBar{margin-top:4px}html.mob #mini{width:84px;height:84px}
 html.mob .pane,html.mob #pane{touch-action:pan-y}
@@ -579,7 +579,8 @@ function placeUI(){const bc=$('#bCtl'),eb=$('#emoBar'),ctl=$('.ctl'),d=DESK(),jy
 function fit(){const w=scr.clientWidth;
   placeUI();if(DESK()){const h=Math.max(200,scr.clientHeight);SC=Math.max(2,Math.round(Math.min(w/(15*TS),h/(10*TS))));LW=Math.floor(w/SC);LH=Math.floor(h/SC);if(LW*SC>w)LW--;}
   else{const h=Math.max(160,scr.clientHeight);SC=Math.max(2,Math.round(w/(8.5*TS)));LW=Math.floor(w/SC);LH=Math.max(110,Math.floor(h/SC))}
-  cv.width=LW;cv.height=LH;cv.style.width=LW*SC+'px';cv.style.height=LH*SC+'px';lc.width=LW;lc.height=LH;g.imageSmoothingEnabled=false}
+  RS=Math.min(SC,4);cv.width=LW*RS;cv.height=LH*RS;cv.style.width=LW*SC+'px';cv.style.height=LH*SC+'px';lc.width=LW;lc.height=LH;g.imageSmoothingEnabled=false}
+let RS=1;const rsn=v=>Math.round(v*RS)/RS;
 const ro=new ResizeObserver(()=>{fit();placeCards()});ro.observe(scr);addEventListener('resize',()=>fit());fit();
 
 function drawFTile(x,y,sx,sy,tm){
@@ -714,7 +715,7 @@ function ambient(tm,lights){if(HOMEW()||mode!=='walk')return;const ph=WORLD==='c
 function vignette(){const r=Math.max(LW,LH),gr=g.createRadialGradient(LW/2,LH/2,r*.35,LW/2,LH/2,r*.78);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.28)');g.fillStyle=gr;g.fillRect(0,0,LW,LH)}
 function drawWorld(tm){MLIGHT=[];LAVAL=[];
   const px=(P.fx-.5)*TS,py=(P.fy-.5)*TS;
-  const camX=Math.round(Math.max(0,Math.min(MW*TS-LW,px+8-LW/2))),camY=Math.round(Math.max(0,Math.min(MH*TS-LH,py+8-LH/2)));
+  const camX=rsn(Math.max(0,Math.min(MW*TS-LW,px+8-LW/2))),camY=rsn(Math.max(0,Math.min(MH*TS-LH,py+8-LH/2)));
   const x0=Math.floor(camX/TS),y0=Math.floor(camY/TS),x1=Math.ceil((camX+LW)/TS),y1=Math.ceil((camY+LH)/TS);
   for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)drawTile(x,y,x*TS-camX,y*TS-camY,tm);
   const lights=[];decorPass(x0,y0,x1,y1,camX,camY,tm,lights);
@@ -726,7 +727,7 @@ function drawWorld(tm){MLIGHT=[];LAVAL=[];
   const drawR=()=>{if(!RD)return;const bob=(P.moving||Q.m)?Math.abs(Math.sin(performance.now()/120))*2|0:0,flip=RD.d==='right';Rr(g,RD.x-4,RD.y+12,24,3,'rgba(0,0,0,.35)');
     g.save();if(flip){g.translate(RD.x+30,0);g.scale(-1,1);g.drawImage(MSPR.mammoth,0,RD.y-18-bob,36,36)}else g.drawImage(MSPR.mammoth,RD.x-10,RD.y-18-bob,36,36);g.restore();
     const me=RR==='driver'?PSPR[P.dir+'0']:PSPR2[(Q.d||'down')+'0'],pa=RR==='driver'?PSPR2[(Q.d||'down')+'0']:PSPR[P.dir+'0'];g.drawImage(RR==='driver'?pa:me,RD.x-4,RD.y-22-bob);g.drawImage(RR==='driver'?me:pa,RD.x+4,RD.y-20-bob)};
-  const drawQ=()=>{if(!Q||RD)return;const f=Q.m?(Math.floor(performance.now()/160)%2?1:2):0;Rr(g,qx+4,qy+13,8,2,'rgba(0,0,0,.4)');g.drawImage(PSPR2[Q.d+f],qx,qy-3);if(Q.b){Rr(g,qx+5,qy-14,7,10,'#fff');Rr(g,qx+7,qy-12,3,4,'#ff7a1a');Rr(g,qx+7,qy-7,3,2,'#ff7a1a')}};const drawP=()=>{if(RD)return;const f=P.moving?(Math.floor(P.walk*3)%2?1:2):0;Rr(g,Math.round(px-camX)+4,Math.round(py-camY)+13,8,2,'rgba(0,0,0,.4)');g.drawImage(PSPR[P.dir+f],Math.round(px-camX),Math.round(py-camY)-3)};
+  const drawQ=()=>{if(!Q||RD)return;const f=Q.m?(Math.floor(performance.now()/160)%2?1:2):0;Rr(g,qx+4,qy+13,8,2,'rgba(0,0,0,.4)');g.drawImage(PSPR2[Q.d+f],qx,qy-3);if(Q.b){Rr(g,qx+5,qy-14,7,10,'#fff');Rr(g,qx+7,qy-12,3,4,'#ff7a1a');Rr(g,qx+7,qy-7,3,2,'#ff7a1a')}};const drawP=()=>{if(RD)return;const f=P.moving?(Math.floor(P.walk*3)%2?1:2):0;Rr(g,rsn(px-camX)+4,rsn(py-camY)+13,8,2,'rgba(0,0,0,.4)');g.drawImage(PSPR[P.dir+f],rsn(px-camX),rsn(py-camY)-3)};
   for(let y=y0;y<=y1;y++){
     if(FW&&!drawnF&&y>Math.floor(FW.y)){drawF();drawnF=true}
     if(RD&&!drawnR&&y>Math.floor((RR==='driver'?P.fy:Q.y))){drawR();drawnR=true}
@@ -776,7 +777,7 @@ function drawWorld(tm){MLIGHT=[];LAVAL=[];
   }
   if(FW&&!drawnF&&!RD)drawF();if(!drawn)drawP();if(Q&&!drawnQ)drawQ();if(RD&&!drawnR)drawR();ambient(tm,lights);
   lights.push([px-camX+8,py-camY+4,92,'#fff0c0']);if(Q)lights.push([qx+8,qy+4,80,'#ffd0e8']);
-  placeTag(Q,qx,qy);bubble($('#emoMe'),EM.me,Math.round(px-camX),Math.round(py-camY));bubble($('#emoP'),Q?EM.p:null,qx,qy);for(const[mx,my,mc]of MLIGHT)lights.push([mx,my,22,mc]);for(const[lx,ly]of LAVAL)lights.push([lx,ly,34,'#ff6a1a']);
+  placeTag(Q,qx,qy);bubble($('#emoMe'),EM.me,rsn(px-camX),rsn(py-camY));bubble($('#emoP'),Q?EM.p:null,qx,qy);for(const[mx,my,mc]of MLIGHT)lights.push([mx,my,22,mc]);for(const[lx,ly]of LAVAL)lights.push([lx,ly,34,'#ff6a1a']);
   if(HOMEW()){g.fillStyle='rgba(255,220,160,.08)';g.fillRect(0,0,LW,LH);return}
   if(isAnniv()){g.fillStyle='rgba(255,122,168,.85)';for(const[a,b,s]of RAIN.slice(0,24)){const x=((a*LW+Math.sin(tm+b*7)*10)%LW+LW)%LW,y=((b*LH+tm*14*s)%LH+LH)%LH;g.fillRect(x|0,y|0,2,2);g.fillRect((x|0)+3,y|0,2,2);g.fillRect((x|0)+1,(y|0)+2,3,2)}}
   if(WORLD==='sea'){g.fillStyle='rgba(20,60,140,.28)';g.fillRect(0,0,LW,LH);for(let i=0;i<5;i++){const x=(i*61+tm*6)%(LW+40)-20;g.fillStyle='rgba(200,240,255,.07)';g.beginPath();g.moveTo(x,0);g.lineTo(x+14,0);g.lineTo(x+40,LH);g.lineTo(x+20,LH);g.fill()}for(let i=0;i<10;i++){const bx=(i*37)%LW,by=LH-((tm*18+i*29)%LH);g.fillStyle='rgba(230,250,255,.6)';g.fillRect(bx|0,by|0,1,1)}return}
@@ -788,13 +789,13 @@ function drawWorld(tm){MLIGHT=[];LAVAL=[];
     if(ph==='day'){if(!rain){g.fillStyle='rgba(255,230,160,.07)';g.fillRect(0,0,LW,LH)}return}
     if(ph==='dusk'){g.fillStyle='rgba(255,120,60,.16)';g.fillRect(0,0,LW,LH);return}
     lights.push([px-camX+8,py-camY+4,30,'#fff0c0']);
-    lg.globalCompositeOperation='source-over';lg.clearRect(0,0,LW,LH);lg.fillStyle='rgba(8,10,40,.68)';lg.fillRect(0,0,LW,LH);lg.globalCompositeOperation='destination-out';for(const l of lights)drawLightHole(l[0],l[1],l[2]);g.drawImage(lc,0,0);
+    lg.globalCompositeOperation='source-over';lg.clearRect(0,0,LW,LH);lg.fillStyle='rgba(8,10,40,.68)';lg.fillRect(0,0,LW,LH);lg.globalCompositeOperation='destination-out';for(const l of lights)drawLightHole(l[0],l[1],l[2]);g.imageSmoothingEnabled=true;g.drawImage(lc,0,0,LW,LH);g.imageSmoothingEnabled=false;
     g.globalCompositeOperation='lighter';for(const l of lights)glow(l[0],l[1],l[2]*.5,l[3],.18);g.globalCompositeOperation='source-over';
     for(let i=0;i<14;i++){const x=(i*53+Math.sin(tm+i)*12+LW*3)%LW,y=(i*37+Math.cos(tm*.7+i)*10+LH*3)%LH;if(Math.sin(tm*3+i*1.7)>.3){g.fillStyle='rgba(230,255,140,.9)';g.fillRect(x|0,y|0,1,1);glow(x,y,5,'#e6ff8c',.35)}}
     return}
   lg.globalCompositeOperation='source-over';lg.clearRect(0,0,LW,LH);lg.fillStyle='rgba(5,3,12,.9)';lg.fillRect(0,0,LW,LH);
   lg.globalCompositeOperation='destination-out';for(const l of lights)drawLightHole(l[0],l[1],l[2]);
-  g.drawImage(lc,0,0);
+  g.imageSmoothingEnabled=true;g.drawImage(lc,0,0,LW,LH);g.imageSmoothingEnabled=false;
   g.globalCompositeOperation='lighter';for(const l of lights)glow(l[0],l[1],l[2]*.55,l[3],.22);g.globalCompositeOperation='source-over';
 }
 
@@ -1910,7 +1911,7 @@ function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;const tm=t/1000;if(
   }
   netTick(dt);
   if(B){B.t+=dt;if(B.evo)B.evo.t+=dt;if(B.anim)B.anim.t+=dt;if(B.hit)B.hit.t+=dt;if(B.orb)B.orb.t+=dt}
-  g.setTransform(1,0,0,1,0,0);
+  g.setTransform(RS,0,0,RS,0,0);g.imageSmoothingEnabled=false;
   document.documentElement.classList.toggle('inbattle',mode!=='walk');
   if(mode==='battle'&&B){drawBattle(tm);$('#ptag').hidden=$('#emoMe').hidden=$('#emoP').hidden=$('#mini').hidden=true}else{drawWorld(tm);drawFW(tm);drawMini(tm)}
   requestAnimationFrame(loop)}
