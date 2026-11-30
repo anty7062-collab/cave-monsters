@@ -634,7 +634,7 @@ function placeTag(Q,qx,qy){const el=$('#ptag');if(!Q||mode!=='walk'){el.hidden=t
   const off=(scr.clientWidth-LW*SC)/2,inside=qx>-8&&qx<LW-8&&qy>-8&&qy<LH;let x=(qx+8)*SC+off,y=(qy-6)*SC,txt=PP.name;
   if(!inside){const cx=LW/2,cy=LH/2,dx=qx+8-cx,dy=qy-cy,s=Math.min((LW/2-28)/Math.abs(dx||1e-6),(LH/2-14)/Math.abs(dy||1e-6));x=(cx+dx*s)*SC+off;y=(cy+dy*s+10)*SC;
     const a=Math.atan2(dy,dx),ar=['→','↘','↓','↙','←','↖','↑','↗'][(Math.round(a/(Math.PI/4))+8)%8];txt=ar+' '+PP.name+' '+Math.round(Math.hypot(PP.x-P.fx,PP.y-P.fy))+'格'}
-  el.textContent=txt;el.style.left=x+'px';el.style.top=y+'px';el.hidden=false}
+  el.textContent=txt;const hw=el.offsetWidth/2+4;x=Math.max(hw,Math.min(scr.clientWidth-hw,x));y=Math.max(20,y);el.style.left=x+'px';el.style.top=y+'px';el.hidden=false}
 function goToPartner(){if(!PP||mode!=='walk')return;const bx=Math.floor(PP.tx),by=Math.floor(PP.ty);
   for(let r=1;r<4;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){const x=bx+dx,y=by+dy;if(walk(x,y)){P.x=x;P.y=y;P.fx=x+.5;P.fy=y+.5;G.x=x;G.y=y;ov.hidden=true;OL.view=false;hud();hint();sfx('pop');return}}}
 async function leaveRoom(){const r=OL.room;OL.room=null;PP=null;OL.trade=null;OL.offerRef=null;OL.duel=null;OL.msg='';if(r){try{await r.leave()}catch(e){}}olPane()}
