@@ -154,6 +154,7 @@ h3{margin:14px 0 4px;font-size:17px;color:var(--cyan)}
       <li>手機用畫面上的搖桿自由走動;電腦用方向鍵或 WASD 走路,Z 或空白鍵調查,戰鬥時按數字鍵 1、2、3… 選擇,Esc 返回。按 A(或 Z、空白鍵)調查前方。</li>
       <li>走在發光的<b>苔蘚</b>上會遇到野生怪獸。離營地越遠,怪獸越強、種類越多。</li>
       <li>戰鬥時可以攻擊、丟捕捉球、換怪或逃跑。對方血越少越好抓。</li>
+      <li>有些招式會讓對手中毒、燒傷、麻痺或睡著。中毒和燒傷每回合扣血,麻痺會變慢、有時不能動。營火、泉水和萬能藥可以治好。每隻怪獸還有一個「特性」,可以在隊伍裡看到。</li>
       <li>屬性相剋:火剋草和冰、水剋火和岩、草剋水和岩、岩剋火電冰、電剋水、冰剋草、毒剋草、幽靈剋幽靈。一般招式打幽靈和岩石效果不好。</li>
       <li>營地北邊有往地面的梯子,爬上去是「地表森林」,有新的怪獸。森林的泉水可以回復。</li>
       <li>營地裡的希希和阿妞在等你,走過去按 A 就會加入隊伍。</li>
@@ -183,7 +184,7 @@ const MW=72,MH=72,TS=16,CX=36,CY=36,WALL=0,FLOOR=1,MOSS=2,WATER=3;
 /* ---------- data ---------- */
 const TYC={'一般':'#b8b0a6','火':'#ff8a4a','水':'#5ab4ec','草':'#6cc46a','岩':'#c4a678','電':'#f2cf4c','冰':'#9ae0f0','毒':'#b884d8','幽':'#9a8ad0'};
 const EFF={'一般':{'幽':.5,'岩':.5},'火':{'草':2,'冰':2,'水':.5,'岩':.5,'火':.5},'水':{'火':2,'岩':2,'草':.5,'水':.5},'草':{'水':2,'岩':2,'火':.5,'草':.5,'毒':.5},'岩':{'火':2,'電':2,'冰':2,'草':.5},'電':{'水':2,'草':.5,'岩':.5,'電':.5},'冰':{'草':2,'火':.5,'水':.5,'冰':.5},'毒':{'草':2,'毒':.5,'岩':.5,'幽':.5},'幽':{'幽':2,'一般':.5}};
-const MOVES={gust:{n:'疾風',t:'一般',p:60},seeds:{n:'瓜子連射',t:'草',p:80},sun:{n:'暖陽衝撞',t:'火',p:85},slam:{n:'猛撞',t:'一般',p:80},icesh:{n:'冰礫',t:'冰',p:40},beam:{n:'冰凍光束',t:'冰',p:80},sting:{n:'毒針',t:'毒',p:40},sludge:{n:'毒液炸彈',t:'毒',p:80},shade:{n:'驚嚇',t:'幽',p:40},ball:{n:'暗影球',t:'幽',p:80},tackle:{n:'撞擊',t:'一般',p:40},bite:{n:'咬咬',t:'一般',p:55},ember:{n:'火花',t:'火',p:40},flame:{n:'火焰漩渦',t:'火',p:75},water:{n:'水槍',t:'水',p:40},bubble:{n:'泡沫光線',t:'水',p:75},vine:{n:'藤鞭',t:'草',p:40},leaf:{n:'飛葉快刀',t:'草',p:75},rock:{n:'落石',t:'岩',p:45},slide:{n:'岩崩',t:'岩',p:75},zap:{n:'電擊',t:'電',p:40},bolt:{n:'十萬伏特',t:'電',p:85}};
+const MOVES={powder:{n:'催眠粉',t:'草',p:0,s:['slp',.75],d:'讓對手睡著'},wave:{n:'電磁波',t:'電',p:0,s:['par',.9],d:'讓對手麻痺'},toxic:{n:'劇毒',t:'毒',p:0,s:['psn',.9],d:'讓對手中毒'},wisp:{n:'鬼火',t:'幽',p:0,s:['brn',.85],d:'讓對手燒傷'},gust:{n:'疾風',t:'一般',p:60},seeds:{n:'瓜子連射',t:'草',p:80},sun:{n:'暖陽衝撞',t:'火',p:85},slam:{n:'猛撞',t:'一般',p:80},icesh:{n:'冰礫',t:'冰',p:40},beam:{n:'冰凍光束',t:'冰',p:80},sting:{n:'毒針',t:'毒',p:40,s:['psn',.3]},sludge:{n:'毒液炸彈',t:'毒',p:80,s:['psn',.3]},shade:{n:'驚嚇',t:'幽',p:40},ball:{n:'暗影球',t:'幽',p:80},tackle:{n:'撞擊',t:'一般',p:40},bite:{n:'咬咬',t:'一般',p:55},ember:{n:'火花',t:'火',p:40,s:['brn',.1]},flame:{n:'火焰漩渦',t:'火',p:75,s:['brn',.2]},water:{n:'水槍',t:'水',p:40},bubble:{n:'泡沫光線',t:'水',p:75},vine:{n:'藤鞭',t:'草',p:40},leaf:{n:'飛葉快刀',t:'草',p:75},rock:{n:'落石',t:'岩',p:45},slide:{n:'岩崩',t:'岩',p:75},zap:{n:'電擊',t:'電',p:40,s:['par',.1]},bolt:{n:'十萬伏特',t:'電',p:85,s:['par',.2]}};
 const E=(c,x,y,rx,ry,col)=>{c.fillStyle=col;c.beginPath();c.ellipse(x,y,rx,ry,0,0,7);c.fill()};
 const Rr=(c,x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
 const Tr=(c,p,col)=>{c.fillStyle=col;c.beginPath();c.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);c.closePath();c.fill()};
@@ -247,6 +248,7 @@ Object.assign(SP,{
   tanuki:{n:'狸貓',t:'一般',hp:56,atk:58,def:52,spd:55,xp:65,cr:.45,learn:[[1,'tackle'],[1,'bite'],[10,'shade'],[22,'ball']],d:'頭上頂著葉子,據說能變身。',art:c=>{E(c,26,23,4,6,'#9a7a5a');Rr(c,23,21,7,1,'#3a2a2a');Rr(c,23,25,7,1,'#3a2a2a');E(c,16,21,9,8,'#9a7a5a');E(c,16,23,5,5,'#e8d8c0');Tr(c,[9,8,10,3,13,7],'#7a5a3a');Tr(c,[19,7,22,3,23,8],'#7a5a3a');E(c,16,12,8,7,'#9a7a5a');E(c,12,12,3,2.5,'#3a2a2a');E(c,20,12,3,2.5,'#3a2a2a');Rr(c,12,11,1,1,'#fff');Rr(c,20,11,1,1,'#fff');E(c,16,15,2,1.5,'#2a1a1a');Tr(c,[14,6,17,1,20,6],'#5ac850')}}
 });
 SP.chirp.evo=['hawk',16];
+for(const[sp,lv,mv]of[['shroom',8,'powder'],['king',8,'powder'],['fly',8,'wave'],['magnet',8,'wave'],['snake',12,'toxic'],['cobra',12,'toxic'],['bee',12,'toxic'],['slime',10,'toxic'],['lamp',10,'wisp'],['lantern',10,'wisp'],['cat',10,'wisp'],['xixi',11,'powder'],['ladybug',12,'powder']])if(SP[sp])SP[sp].learn=SP[sp].learn.concat([[lv,mv]]);
 SP.rat.evo=['bigrat',15];SP.snake.evo=['cobra',16];SP.icebun.evo=['moonbun',16];SP.lamp.evo=['lantern',18];SP.fish.evo=['abyss',18];
 SP.ember.evo=['blaze',14];SP.moss.evo=['grove',14];SP.newt.evo=['torrent',14];SP.shroom.evo=['king',12];SP.grub.evo=['beetle',12];
 const IDS=Object.keys(SP);
@@ -539,13 +541,13 @@ function wantSong(){if(mode==='battle'&&B){if(B.legend)return'legend';if(B.tr||B
 function sndLabel(){$('#snd').textContent=['聲音:關','只有音效','聲音:開'][AU.mode]}
 
 /* ---------- items, achievements, daily ---------- */
-const ITEMS={potion:{n:'傷藥',d:'回復 30 HP',price:50,use:'heal',v:30},super:{n:'好傷藥',d:'回復 80 HP',price:150,use:'heal',v:80},full:{n:'全滿藥',d:'HP 全部回復',price:400,use:'heal',v:99999},revive:{n:'復活草',d:'讓倒下的怪獸以一半 HP 復活',price:300,use:'revive'},
+const ITEMS={potion:{n:'傷藥',d:'回復 30 HP',price:50,use:'heal',v:30},super:{n:'好傷藥',d:'回復 80 HP',price:150,use:'heal',v:80},full:{n:'全滿藥',d:'HP 全部回復',price:400,use:'heal',v:99999},revive:{n:'復活草',d:'讓倒下的怪獸以一半 HP 復活',price:300,use:'revive'},cure:{n:'萬能藥',d:'治好中毒、燒傷、麻痺、睡著',price:120,use:'cure'},
   orb:{n:'捕捉球',d:'普通的捕捉球',price:40,use:'ball',v:1},sball:{n:'超級球',d:'比較好抓(×1.6)',price:120,use:'ball',v:1.6},hball:{n:'高級球',d:'很好抓(×2.5)',price:300,use:'ball',v:2.5},
   repel:{n:'驅蟲噴霧',d:'走 150 步不會遇到野生怪獸',price:80,use:'repel'},rope:{n:'回家繩',d:'馬上回到營地',price:60,use:'rope'},rod:{n:'釣竿',d:'對著水邊按 A 釣魚(買一次就好)',price:500,use:'key'}};
 const IICON={};{
   const ball=(top,band,mid)=>c=>{E(c,8,8,6.5,6.5,'#f0ecf4');c.save();c.beginPath();c.rect(0,0,16,8);c.clip();E(c,8,8,6.5,6.5,top);c.restore();Rr(c,1,7,14,2,band);E(c,8,8,2.3,2.3,'#140f1c');E(c,8,8,1.4,1.4,mid);Rr(c,4,3,2,1,'#ffffffcc')};
   const bottle=liq=>c=>{Rr(c,6,0,4,2,'#a87a48');Rr(c,6,2,4,3,'#d8e8f0');E(c,8,10,5.5,5.5,'#d8e8f0');E(c,8,11,4.5,4,liq);Rr(c,5,8,2,2,'#ffffffcc');Rr(c,6,12,1,1,'#ffffff99')};
-  const D={potion:bottle('#e85a8a'),super:bottle('#3a8ae8'),full:bottle('#ffc93c'),
+  const D={cure:c=>{Rr(c,5,3,6,12,'#f0ecf4');Rr(c,5,3,6,3,'#5ac850');Rr(c,7,8,2,6,'#d94a4a');Rr(c,5,10,6,2,'#d94a4a');Rr(c,6,1,4,2,'#c8c8d0')},potion:bottle('#e85a8a'),super:bottle('#3a8ae8'),full:bottle('#ffc93c'),
     revive:c=>{Tr(c,[8,15,1,6,7,8],'#3fae4a');Tr(c,[8,15,15,6,9,8],'#5ac850');Tr(c,[8,12,5,2,11,2],'#4ab83c');E(c,8,4,2.2,2.2,'#ffd54f');Rr(c,7,12,2,4,'#6a4a2a')},
     orb:ball('#d94a4a','#140f1c','#fff'),sball:ball('#3a7ae0','#140f1c','#fff'),hball:ball('#2a2236','#ffc93c','#fff'),
     repel:c=>{Rr(c,5,5,6,11,'#9a5ad0');Rr(c,5,8,6,3,'#e8d8f8');Rr(c,7,9,2,1,'#9a5ad0');Rr(c,6,2,4,3,'#c8c8d0');Rr(c,10,3,3,1,'#c8c8d0');Rr(c,14,2,1,1,'#bfe9ff');Rr(c,14,4,1,1,'#bfe9ff');Rr(c,15,3,1,1,'#bfe9ff')},
@@ -587,8 +589,8 @@ function placeCards(){if(!B)return;const sw=scr.clientWidth,sh=scr.clientHeight,
   if(B.coop)Object.assign(ac.style,{right:'auto',bottom:'auto',left:(off+(mx+122)*SC)+'px',top:Math.max(4,(my-30)*SC)+'px'});}
 function cards(){placeCards();
   const f=B.foe,m=G.party[B.mi],fm=f.max||stat(f,'hp');
-  $('#fN').textContent=(f.max?'頭目 ':'')+SP[f.sp].n;$('#fL').textContent='Lv'+f.lv;$('#fH').style.width=Math.max(0,f.hp/fm*100)+'%';
-  $('#mN').textContent=nm(m);$('#mL').textContent='Lv'+m.lv;const mh=stat(m,'hp');$('#mH').style.width=Math.max(0,m.hp/mh*100)+'%';$('#mT').textContent=m.hp+'/'+mh;
+  $('#fN').textContent=(f.max?'頭目 ':'')+SP[f.sp].n+(f.shiny?' ✦':'');$('#fL').innerHTML=(f.st?`<span class="ty" style="background:${ST[f.st][1]}">${ST[f.st][0]}</span> `:'')+'Lv'+f.lv;$('#fH').style.width=Math.max(0,f.hp/fm*100)+'%';
+  $('#mN').textContent=nm(m);$('#mL').innerHTML=(m.st?`<span class="ty" style="background:${ST[m.st][1]}">${ST[m.st][0]}</span> `:'')+'Lv'+m.lv;const mh=stat(m,'hp');$('#mH').style.width=Math.max(0,m.hp/mh*100)+'%';$('#mT').textContent=m.hp+'/'+mh;
   if(B.coop){const al=B.ally[B.ai];$('#aN').textContent=B.oname+':'+nm(al);$('#aL').textContent='Lv'+al.lv;const ah=stat(al,'hp');$('#aH').style.width=Math.max(0,al.hp/ah*100)+'%';$('#aH').style.background=al.hp/ah>.5?'#5ee36a':al.hp/ah>.2?'#f2cf4c':'#ff5a4a'}
   $('#mX').style.width=Math.min(100,(m.xp-m.lv**3)/((m.lv+1)**3-m.lv**3)*100)+'%';
   for(const[id,v]of[['fH',f.hp/fm],['mH',m.hp/mh]])$('#'+id).style.background=v>.5?'#5ee36a':v>.2?'#f2cf4c':'#ff5a4a';
@@ -650,7 +652,7 @@ async function interact(){
   if(!o&&tileAt(P.x+dx,P.y+dy)===WATER){if(!itemCount('rod')){busy=true;await say('水很清澈…營地的商人好像有賣釣竿。',2200);busy=false;return}return fish()}
   if(!o)return;
   busy=true;
-  if(o.k==='fire'){for(const m of G.party)m.hp=stat(m,'hp');bump('heal');save();await say('你在營火旁休息了一下。全隊都恢復了!',2500)}
+  if(o.k==='fire'){for(const m of G.party){m.hp=stat(m,'hp');m.st=null}bump('heal');save();await say('你在營火旁休息了一下。全隊都恢復了!',2500)}
   else if(o.k==='sign'&&o.f)await say('「地表森林:高高的草叢裡住著森林的怪獸。從洞窟入口可以回到營地。」',3500);
   else if(o.k==='sign')await say('「苔蘚會發光的地方,就有怪獸住著。越往深處走,越危險。」',3500);
   else if(o.k==='pet'){
@@ -665,7 +667,7 @@ async function interact(){
   else if(o.k==='shop'){busy=false;return shopPane()}
   else if(o.k==='ladder'){busy=false;return travel('forest')}
   else if(o.k==='cave'){busy=false;return travel('cave')}
-  else if(o.k==='spring'){for(const m of G.party)m.hp=stat(m,'hp');bump('heal');save();await say('喝了清涼的泉水。全隊都恢復了!',2500)}
+  else if(o.k==='spring'){for(const m of G.party){m.hp=stat(m,'hp');m.st=null}bump('heal');save();await say('喝了清涼的泉水。全隊都恢復了!',2500)}
   else if(o.k==='chest'){if(G.opened.includes(o.id))await say('寶箱是空的。',1500);else{G.opened.push(o.id);const n=2+(o.id%3),c=60+(o.id%4)*20;G.orbs+=n;G.coins+=c;save();hud();await say('打開寶箱,得到捕捉球 ×'+n+' 和 '+c+' 金幣!',2500)}}
   busy=false;hint();
 }
@@ -690,7 +692,7 @@ function menu(){
 }
 function fightMenu(){
   const m=G.party[B.mi],ft=SP[B.foe.sp].t;
-  bc(m.moves.map((k,i)=>{const M=MOVES[k],e=(EFF[M.t]||{})[ft]||1;return`<button class="mb" data-a="mv${i}">${M.n}<small>${tyTag(M.t)} 威力 ${M.p}${e>1?' · 效果絕佳':e<1?' · 效果不好':''}</small></button>`}).join('')+`<button class="mb" data-a="back">返回</button>`);
+  bc(m.moves.map((k,i)=>{const M=MOVES[k],e=(EFF[M.t]||{})[ft]||1;return`<button class="mb" data-a="mv${i}">${M.n}<small>${tyTag(M.t)} ${M.p?'威力 '+M.p+(e>1?' · 效果絕佳':e<1?' · 效果不好':''):'變化 · '+M.d}</small></button>`}).join('')+`<button class="mb" data-a="back">返回</button>`);
 }
 function swapMenu(forced){
   bc(G.party.map((m,i)=>`<button class="mb" data-a="sw${i}"${m.hp<=0||i===B.mi?' disabled':''}>${SP[m.sp].n} Lv${m.lv}<small>HP ${m.hp}/${stat(m,'hp')}</small></button>`).join('')+(forced?'':`<button class="mb" data-a="back">返回</button>`));
@@ -706,26 +708,58 @@ function askForget(m,k){return new Promise(res=>{box.textContent=nm(m)+'想學'+
   bc(m.moves.map((x,i)=>`<button class="mb" data-f="${i}">忘記 ${MOVES[x].n}<small>${tyTag(MOVES[x].t)} 威力 ${MOVES[x].p}</small></button>`).join('')+`<button class="mb" data-f="-1">不學 ${MOVES[k].n}</button>`);FORGET=v=>{FORGET=null;hideMenu();res(v)}})}
 $('#bCtl').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b&&FORGET){e.stopPropagation();FORGET(+b.dataset.f)}},true);
 function confirmRun(){box.textContent=B.coop?'確定要放棄嗎?雙打會直接失敗。':B.pvp?'確定要投降嗎?投降就算輸了。':'確定要逃跑嗎?';bc(`<button class="mb" data-a="runYes">${B.coop?'確定放棄':B.pvp?'確定投降':'確定逃跑'}</button><button class="mb" data-a="back">取消</button>`)}
+const ST={psn:['毒','#b884d8','中毒了!'],brn:['燒','#ff8a4a','燒傷了!'],par:['麻','#f2cf4c','麻痺了!'],slp:['睡','#9a9ab0','睡著了!']};
+const ABT={'火':['猛火','HP 剩 1/3 以下時,火系招式威力 ×1.5','pinch'],'水':['激流','HP 剩 1/3 以下時,水系招式威力 ×1.5','pinch'],'草':['茂盛','HP 剩 1/3 以下時,草系招式威力 ×1.5','pinch'],'岩':['堅硬','受到的傷害減少 15%','hard'],'電':['靜電','被攻擊時,20% 讓對手麻痺','static'],'毒':['毒刺','被攻擊時,20% 讓對手中毒','spike'],'冰':['厚脂肪','火系招式的傷害減半','fat'],'幽':['鬼影','有 10% 機率閃開攻擊','ghost'],'一般':['不屈','HP 全滿時受到致命傷害,會剩 1 HP 撐住','sturdy']};
+function abil(m){if(m.sp==='xixi')return['囤糧','每回合結束回復一點 HP','hoard'];if(m.sp==='aniu')return['熱情','攻擊力提高 15%','passion'];if(m.sp==='dragon')return['晶光護盾','受到的傷害減少 20%','shield'];return ABT[SP[m.sp].t]||ABT['一般']}
+const spdOf=m=>stat(m,'spd')*(m.st==='par'?.5:1);
+function setSt(m,s,rnd){m.st=s;if(s==='slp')m.sl=1+Math.floor(rnd()*3)}
+function canAct(a,rnd){if(a.st==='slp'){if(a.sl>0){a.sl--;return{ok:false,msg:'正在呼呼大睡…'}}a.st=null;return{ok:true,msg:'醒來了!'}}if(a.st==='par'&&rnd()<.25)return{ok:false,msg:'身體麻痺了,動不了!'};return{ok:true}}
+function strike(a,mk,d,rnd){
+  const M=MOVES[mk]||MOVES.tackle,A=abil(a)[2],D=abil(d)[2],notes=[];
+  if(M.p&&D==='ghost'&&rnd()<.1)return{miss:1,notes:['攻擊被鬼影閃開了!']};
+  if(rnd()<.05)return{miss:1,notes:[]};
+  let dmg=0,e=1;
+  if(M.p){e=(EFF[M.t]||{})[SP[d.sp].t]||1;const stab=M.t===SP[a.sp].t?1.5:1;let pw=M.p,atk=stat(a,'atk');
+    if(A==='pinch'&&M.t===SP[a.sp].t&&a.hp<=stat(a,'hp')/3)pw*=1.5;if(a.st==='brn')atk*=.5;if(A==='passion')atk*=1.15;
+    dmg=Math.max(1,Math.floor(((2*a.lv/5+2)*pw*atk/stat(d,'def')/50+2)*stab*e*(.85+rnd()*.15)));
+    if(D==='hard')dmg=Math.max(1,Math.floor(dmg*.85));if(D==='shield')dmg=Math.max(1,Math.floor(dmg*.8));if(D==='fat'&&M.t==='火')dmg=Math.max(1,Math.floor(dmg*.5));
+    const mh=d.max||stat(d,'hp');if(D==='sturdy'&&d.hp===mh&&dmg>=d.hp&&mh>1){dmg=d.hp-1;notes.push('靠著「不屈」撐住了!')}}
+  let st=null;if(M.s&&!d.st&&d.hp-dmg>0&&rnd()<M.s[1])st=M.s[0];
+  let rst=null;if(M.p&&!a.st&&d.hp-dmg>0){if(D==='static'&&rnd()<.2)rst='par';else if(D==='spike'&&rnd()<.2)rst='psn'}
+  return{miss:0,dmg,e,st,rst,notes};
+}
+async function applyStrike(a,mk,d,hitSide,rnd,who,dwho){
+  const M=MOVES[mk]||MOVES.tackle,r=strike(a,mk,d,rnd);
+  if(r.miss){await say(r.notes[0]||'沒有打中!',900);return}
+  if(M.p){d.hp=Math.max(0,d.hp-r.dmg);sfx(r.e>1?'super':r.e<1?'weak':'hit');B.hit={side:hitSide,t:0};cards();await wait(500);
+    if(r.e>1)await say('效果絕佳!',900);else if(r.e<1)await say('效果不太好…',900);for(const n of r.notes)await say(dwho+n,1200)}
+  if(r.st){setSt(d,r.st,rnd);cards();sfx('weak');await say(dwho+ST[r.st][2],1100)}
+  else if(!M.p)await say(d.st?dwho+'已經有異常狀態了。':'可是沒有效果…',1000);
+  if(r.rst&&a.hp>0){setSt(a,r.rst,rnd);cards();await say(who+'碰到「'+abil(d)[0]+'」,'+ST[r.rst][2],1300)}
+}
+async function eot(list){for(const[m,lab]of list){if(!m||m.hp<=0)continue;const mh=m.max||stat(m,'hp');
+  if(m.st==='psn'||m.st==='brn'){const dm=Math.max(1,Math.floor(mh/(m.st==='psn'?8:16)));m.hp=Math.max(0,m.hp-dm);cards();sfx('weak');await say(lab+(m.st==='psn'?'受到毒的傷害!':'受到燒傷的傷害!'),1000)}
+  if(abil(m)[2]==='hoard'&&m.hp>0&&m.hp<mh){m.hp=Math.min(mh,m.hp+Math.max(1,Math.floor(mh/10)));cards();await say(lab+'偷吃了一點存糧,回復了 HP!',1100)}}}
 function dmgCalc(a,mk,d){const M=MOVES[mk],e=(EFF[M.t]||{})[SP[d.sp].t]||1,stab=M.t===SP[a.sp].t?1.5:1;
   return{dmg:Math.max(1,Math.floor(((2*a.lv/5+2)*M.p*stat(a,'atk')/stat(d,'def')/50+2)*stab*e*(.85+Math.random()*.15))),e}}
-function ai(a,d){let best=null,bs=-1;for(const k of a.moves){const M=MOVES[k],s=M.p*((EFF[M.t]||{})[SP[d.sp].t]||1)*(M.t===SP[a.sp].t?1.5:1)*(.7+Math.random()*.6);if(s>bs){bs=s;best=k}}return best}
+function ai(a,d){let best=null,bs=-1;for(const k of a.moves){const M=MOVES[k],s=!M.p?(d.st?0:45*(.7+Math.random()*.6)):M.p*((EFF[M.t]||{})[SP[d.sp].t]||1)*(M.t===SP[a.sp].t?1.5:1)*(.7+Math.random()*.6);if(s>bs){bs=s;best=k}}return best}
 async function attack(a,mk,d,side){
-  const M=MOVES[mk];await say((side==='foe'?(B.tr?'對手的':'野生的')+SP[a.sp].n:nm(a))+'使出了'+M.n+'!',900);
-  B.anim={side,t:0};await wait(250);
-  if(Math.random()<.05){await say('沒有打中!',900);return}
-  const{dmg,e}=dmgCalc(a,mk,d);d.hp=Math.max(0,d.hp-dmg);sfx(e>1?'super':e<1?'weak':'hit');B.hit={side:side==='me'?'foe':'me',t:0};cards();await wait(500);
-  if(e>1)await say('效果絕佳!',900);else if(e<1)await say('效果不太好…',900);
+  const M=MOVES[mk],fl=m=>(B.tr?'對手的':'野生的')+SP[m.sp].n,who=side==='foe'?fl(a):nm(a),dwho=side==='foe'?nm(d):fl(d);
+  const c=canAct(a,Math.random);if(c.msg)await say(who+c.msg,1100);if(!c.ok)return;
+  await say(who+'使出了'+M.n+'!',900);B.anim={side,t:0};await wait(250);
+  await applyStrike(a,mk,d,side==='me'?'foe':'me',Math.random,who,dwho);
 }
 async function turn(i){
   if(B.pvp)return pvpChoose({k:'mv',i});
   busy=true;hideMenu();const me=G.party[B.mi],fo=B.foe,mk=me.moves[i],fk=ai(fo,me);
-  const order=stat(me,'spd')>=stat(fo,'spd')?[[me,mk,fo,'me'],[fo,fk,me,'foe']]:[[fo,fk,me,'foe'],[me,mk,fo,'me']];
+  const order=spdOf(me)>=spdOf(fo)?[[me,mk,fo,'me'],[fo,fk,me,'foe']]:[[fo,fk,me,'foe'],[me,mk,fo,'me']];
   for(const[a,m,d,s]of order){if(a.hp<=0||d.hp<=0)continue;await attack(a,m,d,s)}
   await after();
 }
 async function foeOnly(){const me=G.party[B.mi];await attack(B.foe,ai(B.foe,me),me,'foe');await after()}
 async function after(){
   const fo=B.foe,me=G.party[B.mi];
+  if(fo.hp>0&&me.hp>0)await eot([[me,nm(me)],[fo,(B.tr?'對手的':'野生的')+SP[fo.sp].n]]);
   if(fo.hp<=0){await say((B.tr?'對手的':'野生的')+SP[fo.sp].n+'倒下了!');await gainXp(me,Math.round(SP[fo.sp].xp*fo.lv/5*(B.tr?1.5:1)));
     if(!B.tr){const c=5+fo.lv*3;G.coins+=c;bump('wins');bump('tbattle');await say('得到了 '+c+' 金幣!',1200)}
     if(B.tr){const t=TRAINERS[B.tr.id];if(++B.tr.i<t.team.length){B.foe=mkMon(...t.team[B.tr.i]);B.t=0;if(!G.seen.includes(B.foe.sp))G.seen.push(B.foe.sp);cards();await say(t.n+'派出了'+SP[B.foe.sp].n+'(Lv'+B.foe.lv+')!');busy=false;return menu()}
@@ -733,7 +767,7 @@ async function after(){
     return end()}
   if(me.hp<=0){await say(nm(me)+'倒下了!');
     if(alive()>=0){busy=false;box.textContent='換哪一隻上場?';return swapMenu(true)}
-    await say('隊伍全部倒下了…');await say(WORLD==='forest'?'你抱著怪獸們急忙逃回洞窟入口。':'你抱著怪獸們急忙逃回營火。',2200);for(const m of G.party)m.hp=stat(m,'hp');if(WORLD==='forest'){P.x=FX;P.y=FY}else{P.x=CX;P.y=CY+2}P.fx=P.x+.5;P.fy=P.y+.5;P.dir='down';G.x=P.x;G.y=P.y;return end()}
+    await say('隊伍全部倒下了…');await say(WORLD==='forest'?'你抱著怪獸們急忙逃回洞窟入口。':'你抱著怪獸們急忙逃回營火。',2200);for(const m of G.party){m.hp=stat(m,'hp');m.st=null}if(WORLD==='forest'){P.x=FX;P.y=FY}else{P.x=CX;P.y=CY+2}P.fx=P.x+.5;P.fy=P.y+.5;P.dir='down';G.x=P.x;G.y=P.y;return end()}
   busy=false;menu();
 }
 async function gainXp(m,n){
@@ -754,7 +788,7 @@ async function doSwap(i){
 }
 async function run(){busy=true;hideMenu();if(Math.random()<.85){await say('順利逃走了!',1000);return end()}await say('逃不掉!',900);await foeOnly()}
 function bagMenu(){
-  const balls=B.tr?[]:['orb','sball','hball'].filter(k=>itemCount(k)>0),heals=['potion','super','full','revive'].filter(k=>itemCount(k)>0);
+  const balls=B.tr?[]:['orb','sball','hball'].filter(k=>itemCount(k)>0),heals=['potion','super','full','cure','revive'].filter(k=>itemCount(k)>0);
   box.textContent='要用什麼道具?';
   bc(balls.map(k=>`<button class="mb" data-a="ball:${k}">${icon(k)}${ITEMS[k].n} ×${itemCount(k)}<small>${ITEMS[k].d}</small></button>`).join('')+heals.map(k=>`<button class="mb" data-a="use:${k}">${icon(k)}${ITEMS[k].n} ×${itemCount(k)}<small>${ITEMS[k].d}</small></button>`).join('')+(balls.length||heals.length?'':'<p style="grid-column:1/-1;margin:0;color:var(--muted)">背包是空的,去營地商人那裡買吧。</p>')+`<button class="mb" data-a="back">返回</button>`);
 }
@@ -762,6 +796,7 @@ async function battleUse(k){
   const it=ITEMS[k],m=G.party[B.mi];if(!it||itemCount(k)<1)return;
   if(it.use==='revive'){const f=G.party.map((x,i)=>[x,i]).filter(([x])=>x.hp<=0);if(!f.length){box.textContent='沒有倒下的怪獸。';return}
     return bc(f.map(([x,i])=>`<button class="mb" data-a="rev:${i}">${nm(x)} Lv${x.lv}<small>倒下了</small></button>`).join('')+`<button class="mb" data-a="back">返回</button>`)}
+  if(it.use==='cure'){if(!m.st){box.textContent=nm(m)+'沒有異常狀態。';return}busy=true;hideMenu();addItem(k,-1);bump('items');m.st=null;cards();sfx('pop');await say('用了萬能藥!'+nm(m)+'恢復正常了!',1300);return foeOnly()}
   if(m.hp>=stat(m,'hp')){box.textContent=nm(m)+'的 HP 是滿的。';return}
   busy=true;hideMenu();addItem(k,-1);bump('items');const before=m.hp;m.hp=Math.min(stat(m,'hp'),m.hp+it.v);cards();sfx('pop');await say('用了'+it.n+'!'+nm(m)+'回復了 '+(m.hp-before)+' HP。',1300);await foeOnly();
 }
@@ -778,7 +813,7 @@ function end(){if(B&&B.legend&&(B.caught||B.foe.hp<=0)){G.legend=1;for(const[k,o
 
 /* ---------- party panel ---------- */
 const ov=$('#ov'),pane=$('#pane');
-function monRow(m,i,where){const mh=stat(m,'hp');return`<div class="mon"><img src="${urlOf(m)}" alt=""><div><b>${esc(nm(m))}</b>${m.shiny?' <span style="color:#ffd54f">✦</span>':''}${m.nick?' <small>('+SP[m.sp].n+')</small>':''} ${tyTag(SP[m.sp].t)} Lv${m.lv} <button class="mb" data-a="nick${where}${i}" style="min-height:32px;font-size:12px;padding:0 8px">取名</button><div class="bar"><i style="width:${m.hp/mh*100}%"></i></div><small>HP ${m.hp}/${mh} · ${m.moves.map(k=>MOVES[k].n).join('、')}</small></div><div class="acts">${where==='p'?(i?`<button class="mb" data-a="lead${i}">首發</button>`:'<small>首發</small>')+(G.party.length>1?`<button class="mb" data-a="store${i}">存放</button>`:''):`<button class="mb" data-a="take${i}"${G.party.length>=6?' disabled':''}>帶走</button>`}</div></div>`}
+function monRow(m,i,where){const mh=stat(m,'hp');return`<div class="mon"><img src="${urlOf(m)}" alt=""><div><b>${esc(nm(m))}</b>${m.shiny?' <span style="color:#ffd54f">✦</span>':''}${m.nick?' <small>('+SP[m.sp].n+')</small>':''} ${tyTag(SP[m.sp].t)} Lv${m.lv} <button class="mb" data-a="nick${where}${i}" style="min-height:32px;font-size:12px;padding:0 8px">取名</button><div class="bar"><i style="width:${m.hp/mh*100}%"></i></div><small>${m.st?'<b style="color:'+ST[m.st][1]+'">'+ST[m.st][0]+'</b> · ':''}HP ${m.hp}/${mh} · 特性:${abil(m)[0]} · ${m.moves.map(k=>MOVES[k].n).join('、')}</small></div><div class="acts">${where==='p'?(i?`<button class="mb" data-a="lead${i}">首發</button>`:'<small>首發</small>')+(G.party.length>1?`<button class="mb" data-a="store${i}">存放</button>`:''):`<button class="mb" data-a="take${i}"${G.party.length>=6?' disabled':''}>帶走</button>`}</div></div>`}
 function party(){
   if(mode!=='walk'||busy)return;
   pane.innerHTML=`<h2>隊伍</h2><p>第一隻會先上場。最多帶 6 隻。</p>${G.party.map((m,i)=>monRow(m,i,'p')).join('')}${G.box.length?'<h3>倉庫</h3>'+G.box.map((m,i)=>monRow(m,i,'b')).join(''):''}<button class="mb" data-a="close">關閉</button>`;
@@ -808,15 +843,16 @@ function bagPane(msg){
   pane.innerHTML=`<h2>背包</h2><p>金幣 ${G.coins}${G.repel?' · 驅蟲噴霧還剩 '+G.repel+' 步':''}</p>${msg?`<p class="done">${esc(msg)}</p>`:''}${ks.length?ks.map(k=>{const it=ITEMS[k];return`<div class="shoprow"><div>${icon(k)}<b style="color:var(--ink)">${it.n}</b> ×${itemCount(k)}<br><small>${it.d}</small></div><span></span>${it.use==='ball'?'<small>戰鬥用</small>':it.use==='key'?'<small>對著水按 A</small>':`<button class="mb" data-a="bagUse:${k}">使用</button>`}</div>`}).join(''):'<p>背包是空的。營地的商人有在賣道具。</p>'}<button class="mb" data-a="close" style="width:100%;margin-top:10px">關閉</button>`;
   ov.hidden=false;
 }
-function pickMonPane(k){const it=ITEMS[k];pane.innerHTML=`<h2>要給誰用${it.n}?</h2>${G.party.map((m,i)=>{const mh=stat(m,'hp'),ok=it.use==='revive'?m.hp<=0:m.hp>0&&m.hp<mh;return`<div class="mon"><img src="${MURL[m.sp]}" alt=""><div><b>${esc(nm(m))}</b> Lv${m.lv}<div class="bar"><i style="width:${m.hp/mh*100}%"></i></div><small>HP ${m.hp}/${mh}</small></div><div class="acts"><button class="mb" data-a="bagOn:${k}:${i}"${ok?'':' disabled'}>使用</button></div></div>`}).join('')}<button class="mb" data-a="bagBack" style="width:100%">返回</button>`}
+function pickMonPane(k){const it=ITEMS[k];pane.innerHTML=`<h2>要給誰用${it.n}?</h2>${G.party.map((m,i)=>{const mh=stat(m,'hp'),ok=it.use==='revive'?m.hp<=0:it.use==='cure'?m.hp>0&&!!m.st:m.hp>0&&(m.hp<mh||(k==='full'&&m.st));return`<div class="mon"><img src="${MURL[m.sp]}" alt=""><div><b>${esc(nm(m))}</b> Lv${m.lv}<div class="bar"><i style="width:${m.hp/mh*100}%"></i></div><small>HP ${m.hp}/${mh}</small></div><div class="acts"><button class="mb" data-a="bagOn:${k}:${i}"${ok?'':' disabled'}>使用</button></div></div>`}).join('')}<button class="mb" data-a="bagBack" style="width:100%">返回</button>`}
 function useOut(k,i){const it=ITEMS[k];if(!it||itemCount(k)<1)return;
   if(it.use==='repel'){addItem(k,-1);bump('items');G.repel=150;save();return bagPane('用了驅蟲噴霧!150 步內不會遇到野生怪獸。')}
   if(it.use==='rope'&&WORLD==='forest'){addItem(k,-1);bump('items');ov.hidden=true;return travel('cave')}
   if(it.use==='rope'){addItem(k,-1);bump('items');P.x=CX;P.y=CY+2;P.fx=CX+.5;P.fy=CY+2.5;P.dir='down';G.x=P.x;G.y=P.y;save();hud();ov.hidden=true;sfx('run');return say('拉著回家繩,一下子就回到營地了!',2000).then(hint)}
   if(i===undefined)return pickMonPane(k);
   const m=G.party[i];if(!m)return;addItem(k,-1);bump('items');sfx('pop');
-  if(it.use==='revive'){m.hp=Math.floor(stat(m,'hp')/2);save();return bagPane(nm(m)+'恢復精神了!')}
-  const b=m.hp;m.hp=Math.min(stat(m,'hp'),m.hp+it.v);save();bagPane(nm(m)+'回復了 '+(m.hp-b)+' HP!');
+  if(it.use==='revive'){m.hp=Math.floor(stat(m,'hp')/2);m.st=null;save();return bagPane(nm(m)+'恢復精神了!')}
+  if(it.use==='cure'){m.st=null;save();return bagPane(nm(m)+'恢復正常了!')}
+  const b=m.hp;m.hp=Math.min(stat(m,'hp'),m.hp+it.v);if(k==='full')m.st=null;save();bagPane(nm(m)+'回復了 '+(m.hp-b)+' HP!');
 }
 function questPane(){
   if(mode!=='walk'||busy)return;OL.view=false;stopInput();ensureDaily();
@@ -830,7 +866,7 @@ const HAB={ember:'最初的夥伴,野外很少見',moss:'最初的夥伴,野外�
 function dexPane(k){
   if(mode!=='walk'||busy)return;OL.view=false;stopInput();
   if(k&&SP[k]){const s=SP[k],seen=G.seen.includes(k)||G.caught.includes(k),ef=EVOFROM[k],to=s.evo;
-    pane.innerHTML=`<div style="text-align:center"><h2>${seen?s.n:'???'}</h2><img src="${MURL[k]}" alt="" style="width:128px;height:128px;image-rendering:pixelated;${seen?'':'filter:brightness(0);opacity:.6'}"><p>${seen?tyTag(s.t)+' '+s.d:'還沒遇到過。'}</p>${seen?`<p>出沒:${HAB[k]||(ef?'由'+SP[ef[0]].n+'進化':'岩漿深淵')}${ef?'<br>由 '+SP[ef[0]].n+' 在 Lv'+ef[1]+' 進化':''}${to?'<br>Lv'+to[1]+' 會進化成 '+(G.seen.includes(to[0])?SP[to[0]].n:'???'):''}</p><p>HP ${s.hp} · 攻擊 ${s.atk} · 防禦 ${s.def} · 速度 ${s.spd}</p>`:''}<p>${G.caught.includes(k)?'<span class="done">已收集</span>':seen?'看過,還沒抓到':''}</p></div><button class="mb" data-a="dex" style="width:100%">返回圖鑑</button>`;ov.hidden=false;return}
+    pane.innerHTML=`<div style="text-align:center"><h2>${seen?s.n:'???'}</h2><img src="${MURL[k]}" alt="" style="width:128px;height:128px;image-rendering:pixelated;${seen?'':'filter:brightness(0);opacity:.6'}"><p>${seen?tyTag(s.t)+' '+s.d:'還沒遇到過。'}</p>${seen?`<p>出沒:${HAB[k]||(ef?'由'+SP[ef[0]].n+'進化':'岩漿深淵')}${ef?'<br>由 '+SP[ef[0]].n+' 在 Lv'+ef[1]+' 進化':''}${to?'<br>Lv'+to[1]+' 會進化成 '+(G.seen.includes(to[0])?SP[to[0]].n:'???'):''}</p><p>HP ${s.hp} · 攻擊 ${s.atk} · 防禦 ${s.def} · 速度 ${s.spd}</p><p>特性:${abil({sp:k})[0]}(${abil({sp:k})[1]})</p>`:''}<p>${G.caught.includes(k)?'<span class="done">已收集</span>':seen?'看過,還沒抓到':''}</p></div><button class="mb" data-a="dex" style="width:100%">返回圖鑑</button>`;ov.hidden=false;return}
   pane.innerHTML=`<h2>圖鑑 ${G.caught.length}/${IDS.length}</h2><p>點怪獸看詳細資料。黑影是還沒遇到的。</p><div class="dexgrid">${IDS.map((id,i)=>{const seen=G.seen.includes(id)||G.caught.includes(id);return`<button class="mb ${seen?'':'unk'}" data-a="dex:${id}"><img src="${MURL[id]}" alt=""><span>${String(i+1).padStart(2,'0')} ${seen?SP[id].n:'???'}</span>${G.caught.includes(id)?'<small class="done">●</small>':''}</button>`}).join('')}</div><button class="mb" data-a="close" style="width:100%">關閉</button>`;
   ov.hidden=false;
 }
@@ -988,12 +1024,10 @@ function startPvp(o){
 }
 function pvpChoose(act){busy=true;hideMenu();const d=OL.duel;if(!d)return;d.turn++;d.act=act;d.r=Math.floor(Math.random()*1e9);pres();box.textContent='等待 '+B.oname+' 選擇…';sync()}
 async function pvpAttack(a,mk,d,side,rr){
-  const M=MOVES[mk];await say((side==='foe'?B.oname+'的':'')+SP[a.sp].n+'使出了'+M.n+'!',900);B.anim={side,t:0};await wait(250);
-  if(rr()<.05){await say('沒有打中!',900);return}
-  const e=(EFF[M.t]||{})[SP[d.sp].t]||1,stab=M.t===SP[a.sp].t?1.5:1;
-  const dmg=Math.max(1,Math.floor(((2*a.lv/5+2)*M.p*stat(a,'atk')/stat(d,'def')/50+2)*stab*e*(.85+rr()*.15)));
-  d.hp=Math.max(0,d.hp-dmg);sfx(e>1?'super':e<1?'weak':'hit');B.hit={side:side==='me'?'foe':'me',t:0};cards();await wait(500);
-  if(e>1)await say('效果絕佳!',900);else if(e<1)await say('效果不太好…',900);
+  const M=MOVES[mk]||MOVES.tackle,who=side==='foe'?B.oname+'的'+nm(a):nm(a),dwho=side==='foe'?nm(d):B.oname+'的'+nm(d);
+  const c=canAct(a,rr);if(c.msg)await say(who+c.msg,1100);if(!c.ok)return;
+  await say(who+'使出了'+M.n+'!',900);B.anim={side,t:0};await wait(250);
+  await applyStrike(a,mk,d,side==='me'?'foe':'me',rr,who,dwho);
 }
 async function resolvePvp(od){
   const d=OL.duel;B.resolving=true;B.done=d.turn;busy=true;hideMenu();
@@ -1002,8 +1036,9 @@ async function resolvePvp(od){
   for(const s of order)if(s.a.k==='sw'){const i=s.a.i|0;
     if(s.who==='me'){if(G.party[i]&&G.party[i].hp>0&&i!==B.mi){await say('回來吧,'+SP[G.party[B.mi].sp].n+'!',800);B.mi=i;B.t=.3;cards();await say('去吧,'+SP[G.party[i].sp].n+'!',900)}}
     else if(B.oppTeam[i]&&B.oppTeam[i].hp>0&&i!==B.oi){B.oi=i;B.foe=B.oppTeam[i];B.t=0;cards();await say(B.oname+'換上了'+SP[B.foe.sp].n+'!',1100)}}
-  const movers=order.filter(s=>s.a.k==='mv').sort((x,y)=>stat(cur(y),'spd')-stat(cur(x),'spd'));
+  const movers=order.filter(s=>s.a.k==='mv').sort((x,y)=>spdOf(cur(y))-spdOf(cur(x)));
   for(const s of movers){const a=cur(s),df=s.who==='me'?B.oppTeam[B.oi]:G.party[B.mi];if(a.hp<=0||df.hp<=0)continue;await pvpAttack(a,a.moves[s.a.i|0]||a.moves[0],df,s.who==='me'?'me':'foe',rr)}
+  await eot(order.map(s=>[cur(s),s.who==='me'?nm(cur(s)):B.oname+'的'+nm(cur(s))]));
   let myOut=false,opOut=false;
   for(const s of order){
     if(s.who==='me'){const m=G.party[B.mi];if(m.hp<=0){await say(SP[m.sp].n+'倒下了!',1000);const n=G.party.findIndex(x=>x.hp>0);if(n<0)myOut=true;else{B.mi=n;B.t=.3;cards();await say('去吧,'+SP[G.party[n].sp].n+'!',900)}}}
@@ -1013,12 +1048,10 @@ async function resolvePvp(od){
   busy=false;menu();
 }
 async function coopAttack(a,mk,d,aSide,dSide,rr,label){
-  const M=MOVES[mk]||MOVES.tackle;await say(label+'使出了'+M.n+'!',900);B.anim={side:aSide,t:0};await wait(250);
-  if(rr()<.05){await say('沒有打中!',900);return}
-  const e=(EFF[M.t]||{})[SP[d.sp].t]||1,stab=M.t===SP[a.sp].t?1.5:1;
-  const dmg=Math.max(1,Math.floor(((2*a.lv/5+2)*M.p*stat(a,'atk')/stat(d,'def')/50+2)*stab*e*(.85+rr()*.15)));
-  d.hp=Math.max(0,d.hp-dmg);sfx(e>1?'super':e<1?'weak':'hit');B.hit={side:dSide,t:0};cards();await wait(500);
-  if(e>1)await say('效果絕佳!',900);else if(e<1)await say('效果不太好…',900);
+  const M=MOVES[mk]||MOVES.tackle,dl=dSide==='foe'?'頭目'+SP[d.sp].n:dSide==='me'?nm(d):B.oname+'的'+nm(d);
+  const c=canAct(a,rr);if(c.msg)await say(label+c.msg,1100);if(!c.ok)return;
+  await say(label+'使出了'+M.n+'!',900);B.anim={side:aSide,t:0};await wait(250);
+  await applyStrike(a,mk,d,dSide,rr,label,dl);
 }
 async function resolveCoop(od){
   const d=OL.duel;B.resolving=true;B.done=d.turn;busy=true;hideMenu();
@@ -1028,11 +1061,12 @@ async function resolveCoop(od){
   for(const s of order)if(s.a.k==='sw'){const i=s.a.i|0,team=s.who==='me'?G.party:B.ally,ci=s.who==='me'?B.mi:B.ai;
     if(team[i]&&team[i].hp>0&&i!==ci){if(s.who==='me')B.mi=i;else B.ai=i;cards();await say((s.who==='me'?'':B.oname+'換上了')+(s.who==='me'?'去吧,'+nm(team[i])+'!':nm(team[i])+'!'),1000)}}
   const tgtPick=rr(),bossMove=boss.moves[Math.floor(rr()*boss.moves.length)];
-  const acts=order.filter(s=>s.a.k==='mv'&&cur(s).hp>0).map(s=>({s,spd:stat(cur(s),'spd')}));acts.push({boss:1,spd:stat(boss,'spd')});
+  const acts=order.filter(s=>s.a.k==='mv'&&cur(s).hp>0).map(s=>({s,spd:spdOf(cur(s))}));acts.push({boss:1,spd:spdOf(boss)});
   acts.sort((x,y)=>y.spd-x.spd);
   for(const ac of acts){if(boss.hp<=0)break;
     if(ac.boss){const alive=order.filter(s=>cur(s).hp>0);if(!alive.length)break;const t=alive[Math.floor(tgtPick*alive.length)%alive.length];await coopAttack(boss,bossMove,cur(t),'foe',side(t),rr,'頭目'+SP[boss.sp].n)}
     else{const a=cur(ac.s);if(a.hp<=0)continue;await coopAttack(a,a.moves[ac.s.a.i|0]||a.moves[0],boss,side(ac.s),'foe',rr,lab(ac.s))}}
+  if(boss.hp>0)await eot(order.map(s=>[cur(s),lab(s)]).concat([[boss,'頭目'+SP[boss.sp].n]]));
   for(const s of order){const team=s.who==='me'?G.party:B.ally,ci=s.who==='me'?B.mi:B.ai,m=team[ci];
     if(m.hp<=0&&!(s.who==='me'?B.meOut:B.alOut)){await say((s.who==='me'?'':B.oname+'的')+nm(m)+'倒下了!',1000);const n=team.findIndex(x=>x.hp>0);
       if(n<0){if(s.who==='me')B.meOut=1;else B.alOut=1;await say(s.who==='me'?'你的怪獸都倒下了,幫'+B.oname+'加油!':B.oname+'的怪獸都倒下了!',1400)}
