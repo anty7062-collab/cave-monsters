@@ -582,7 +582,8 @@ function spotNear(w,x,y){const m=WORLDS[w].map,O=WORLDS[w].obj;for(let r=0;r<24;
 const snpcOn=o=>G&&(G.story|0)===o.st;
 {const[x,y]=spotNear('cave',CX+1,CY-6);CAVE_OBJ.set(ix(x,y),{k:'tutor'})}
 {const[x,y]=spotNear('forest',FX+5,FY-4);FOBJ.set(ix(x,y),{k:'judge'})}
-{const[x,y]=spotNear('cave',CX+5,CY+1);CHX=x;CHY=y;CAVE_OBJ.set(ix(x,y),{k:'chouse'})}
+{const m=WORLDS.cave.map,O=CAVE_OBJ;let best=null,bd=1e9;for(let y=CY-8;y<=CY+8;y++)for(let x=CX-9;x<=CX+9;x++){const d=Math.hypot(x-CX,y-CY);if(d<4.5||d>9)continue;let ok=true;for(let dy=-1;dy<=2&&ok;dy++)for(let dx=-1;dx<=1&&ok;dx++){const k=ix(x+dx,y+dy);if(m[k]!==FLOOR||O.has(k))ok=false}for(const[k,o]of O){if(o.k==='house'&&Math.hypot(k%MW-x,Math.floor(k/MW)-y)<3)ok=false}if(!ok)continue;const s=Math.abs(d-5.5)+(x>CX?0:.3);if(s<bd){bd=s;best=[x,y]}}
+  const[x,y]=best||spotNear('cave',CX-5,CY+2);CHX=x;CHY=y;CAVE_OBJ.set(ix(x,y),{k:'chouse'})}
 const GDAY=20*60e3,gday=()=>Math.floor(Date.now()/GDAY),gHour=()=>(Date.now()%GDAY)/GDAY*24,SEASON=['春天','夏天','秋天','冬天'],SEI=['🌸','☀️','🍁','❄️'],season=()=>Math.floor(gday()/3)%4;
 const FPALS=[['#66b452','#7cc864','#55a046','#3f8a44','#5aa84e','#2f6a34','#4f9a40','#2f7a2a','#a8e07a','#ffb0d0'],['#5aa84a','#6cc05a','#4a9640','#2f6a34','#4a8a3a','#24542a','#3f8a3a','#2f6a2a','#7fd06a','#ff5a4a'],['#9aa048','#b0b058','#8a8a3a','#c8602a','#e0a040','#8a3a1a','#8a7a30','#6a5a20','#d8b050',''],['#dfe8f2','#f4f8ff','#c8d4e2','#2f5a44','#3f6a54','#24443a','#c0ccd8','#8a9aaa','#ffffff','']],FP=()=>FPALS[season()];
 function weather(){if(['cave','dungeon','sea'].includes(WORLD)||(typeof HOMEW==='function'&&HOMEW()))return null;let h=gday()*7+Math.floor(gHour()/6)*131+({forest:1,beach:2,snow:3,desert:4,sky:5}[WORLD]|0)*977;h=Math.imul(h^h>>>13,1274126177)>>>0;const r=h%100;
@@ -1087,7 +1088,7 @@ async function challenge(id){
 const SPAWN={chome:[HX0+6,HY0+8,'up'],sky:[KX,KY,'up'],desert:[DX,DY,'left'],beach:[BX,BY,'right'],sea:[UX,UY,'up'],dungeon:[3,4,'down'],visit:[HX0+6,HY0+8,'up'],home:[HX0+6,HY0+8,'up'],cave:[CX,CY-3,'down'],forest:[FX,FY,'up'],snow:[SX,SY,'up']};
 async function travel(to,at){TRAIL.length=0;
   busy=true;stopInput();const fl=$('#flash');fl.style.background='#000';fl.style.transition='opacity .35s';fl.style.opacity=1;await wait(400);
-  setWorld(to);const sp=at||SPAWN[to];P.x=sp[0];P.y=sp[1];P.dir=sp[2];P.fx=P.x+.5;P.fy=P.y+.5;if(to==='visit'||to==='dungeon'||to==='chome'){G.world='cave';G.x=CX;G.y=CY+2}else{G.world=to;G.x=P.x;G.y=P.y}if(to==='beach')G.visitedB=1;if(to==='sea')G.visitedU=1;explore();save();hud();
+  setWorld(to);const sp=at||SPAWN[to];P.x=sp[0];P.y=sp[1];P.dir=sp[2];P.fx=P.x+.5;P.fy=P.y+.5;unstick();if(to==='visit'||to==='dungeon'||to==='chome'){G.world='cave';G.x=CX;G.y=CY+2}else{G.world=to;G.x=P.x;G.y=P.y}if(to==='beach')G.visitedB=1;if(to==='sea')G.visitedU=1;explore();save();hud();
   fl.style.opacity=0;await wait(400);fl.style.background='#fff';fl.style.transition='';busy=false;
   if(to==='visit'){busy=true;await say('打擾了~ 這是'+(PP?PP.name:'朋友')+'的小屋!',2200);busy=false}
   if(to==='beach'&&!G.seenBeach){G.seenBeach=1;save();busy=true;await say('聽到海浪聲了!這裡是海邊!',2500);busy=false}
@@ -2052,6 +2053,7 @@ scr.addEventListener('pointerdown',e=>{if(!document.documentElement.classList.co
   joy.style.left=(x-h)+'px';joy.style.top=(y-h)+'px';joy.style.bottom='auto';joy.classList.add('on','float');jfloat=true;jid=e.pointerId;try{scr.setPointerCapture(jid)}catch(_){}joyAt(e)});
 scr.addEventListener('pointermove',e=>{if(jfloat&&e.pointerId===jid)joyAt(e)});
 for(const ev of['pointerup','pointercancel','lostpointercapture'])scr.addEventListener(ev,e=>{if(jfloat&&e.pointerId===jid){jid=null;JV.x=JV.y=0;knob.style.transform='';joy.classList.remove('on');joyHome()}});
+function unstick(){if(freeAt(P.fx,P.fy))return;for(let r=1;r<8;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;const x=P.x+dx,y=P.y+dy;if(freeAt(x+.5,y+.5)){P.x=x;P.y=y;P.fx=x+.5;P.fy=y+.5;return}}}
 function stopInput(){KD.clear();JV.x=JV.y=0;jid=null;knob.style.transform='';if(jfloat)joyHome()}
 function inputVec(){let x=JV.x,y=JV.y;for(const k of KD){x+=KV[k][0];y+=KV[k][1]}const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}return[x,y,Math.min(1,m)]}
 const freeAt=(x,y)=>walk(Math.floor(x-.3),Math.floor(y-.2))&&walk(Math.floor(x+.3),Math.floor(y-.2))&&walk(Math.floor(x-.3),Math.floor(y+.3))&&walk(Math.floor(x+.3),Math.floor(y+.3));
@@ -2190,7 +2192,7 @@ function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;const tm=t/1000;if(
   requestAnimationFrame(loop)}
 Object.assign(HAB,{stormbird:'雷雨天的野外',yeti:'暴風雪的雪山',sandworm:'沙暴的沙漠',shadowking:'主線劇情',fluff:'天空之城',thunderram:'天空之城(很少見)',rainbird:'天空之城',cherub:'天空之城',skywhale:'天空之城(很少見)',scorp:'沙漠',cactus:'沙漠',cactking:'沙漠(很少見)',fennec:'沙漠',sunfox:'沙漠(很少見)',scarab:'沙漠',mirage:'沙漠的夜晚',camel:'沙漠',reindeer:'聖誕季節的野外',giftbox:'聖誕季節的野外',xtree:'聖誕禮物日曆 12/25',firework:'跨年夜的野外'});
 mapInit();ensureDaily();annivSetup();eventSetup();csInit();hud();if(XMAS())setTimeout(()=>toast('🎄 聖誕季節!營地的聖誕樹有禮物日曆。'),1500);if(G.party.length&&!(G.story|0))setTimeout(()=>toast('📖 營地的晶洞長老好像有話要跟你說…'),3500);if(NYE())setTimeout(()=>toast('🎆 跨年夜!到營地一起看煙火吧!'),1500);if(isAnniv())setTimeout(()=>toast('今天是你們的紀念日!營地有驚喜喔!'),1500);
-if(!G.party.length)starter();else{hint()}
+if(!G.party.length)starter();else{unstick();hint()}
 requestAnimationFrame(loop);
 }
 </script>
