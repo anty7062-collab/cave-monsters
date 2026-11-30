@@ -557,11 +557,11 @@ const heldOf=m=>m&&HELD[m.held]?m.held:null;
 function stat(m,k){const b=SP[m.sp][k];if(k==='hp')return Math.floor(b*2*m.lv/100)+m.lv+10;const n=NAT[natOf(m)],h=heldOf(m),hb=(h==='band'&&k==='atk')||(h==='shell'&&k==='def')||(h==='feather'&&k==='spd')?1.1:1;return Math.floor((Math.floor(b*2*m.lv/100)+5)*(n[1]===k?1.1:n[2]===k?.9:1)*hb)}
 function mkMon(sp,lv,nat){const mv=SP[sp].learn.filter(l=>l[0]<=lv).map(l=>l[1]);const m={sp,lv,xp:lv**3,moves:[...new Set(mv)].slice(-4),nat:nat||NATK[Math.floor(Math.random()*NATK.length)]};m.hp=stat(m,'hp');return m}
 function fresh(){return{party:[],box:[],orbs:5,x:CX,y:CY+2,dir:'down',opened:[],seen:[],caught:[],steps:0,beaten:[],coins:100,items:{potion:3},ach:[],stats:{},daily:null,repel:0,furn:[],finv:{},show:[null,null,null]}}
-let cloudDirty=false;const EXPW=['cave','forest','snow','beach','sea','desert'],EXP={},MAPC={};
+let cloudDirty=false,acctDirty=false;const EXPW=['cave','forest','snow','beach','sea','desert'],EXP={},MAPC={};
 function expEnc(a){let s='';for(let i=0;i<a.length;i++)s+=String.fromCharCode(a[i]);return btoa(s)}
 function expDec(s){const a=new Uint8Array(Math.ceil(MW*MH/8));try{const b=atob(s||'');for(let i=0;i<Math.min(b.length,a.length);i++)a[i]=b.charCodeAt(i)}catch(e){}return a}
 const expHas=(w,x,y)=>{const i=y*MW+x;return EXP[w]&&(EXP[w][i>>3]>>(i&7))&1};
-function save(){cloudDirty=true;try{if(G&&EXP.cave){G.exp={};for(const w of EXPW)G.exp[w]=expEnc(EXP[w])}localStorage.setItem('cave-mon-1',JSON.stringify(G))}catch(e){}}
+function save(){cloudDirty=true;acctDirty=true;try{if(G&&EXP.cave){G.exp={};for(const w of EXPW)G.exp[w]=expEnc(EXP[w])}localStorage.setItem('cave-mon-1',JSON.stringify(G))}catch(e){}}
 function load(){try{const s=JSON.parse(localStorage.getItem('cave-mon-1'));if(s&&s.party&&s.party.length)return s}catch(e){}return null}
 G=load()||fresh();if(!G.beaten)G.beaten=[];if(typeof G.coins!=='number')G.coins=100;if(!G.items)G.items={potion:3};if(!G.ach)G.ach=[];if(!G.stats)G.stats={};if(!G.repel)G.repel=0;if(!G.furn)G.furn=[];if(!G.finv)G.finv={};if(!G.show)G.show=[null,null,null];
 for(const[k,o]of CAVE_OBJ)if((o.k==='legend'&&G.legend)||(o.k==='pet'&&(G.pets||[]).includes(o.id)))CAVE_OBJ.delete(k);
@@ -1560,7 +1560,7 @@ $('#btnMap').addEventListener('click',()=>mapPane());
 function setPane(){if(busy&&mode==='walk')return;OL.view=false;stopInput();
   const sl=(id,v,l)=>`<label style="display:block;margin:10px 0"><span>${l}:<b id="${id}V">${Math.round(v*100)}%</b></span><input type="range" id="${id}" min="0" max="1" step="0.05" value="${v}" style="width:100%;height:32px"></label>`;
   const ch=(id,cur,opts)=>`<div class="row2" style="grid-template-columns:repeat(${opts.length},minmax(0,1fr))">${opts.map(([v,l])=>`<button class="mb" data-a="set:${id}:${v}" style="${+cur===v?'border-color:var(--amber);color:var(--amber)':''}">${l}</button>`).join('')}</div>`;
-  pane.innerHTML=`<h2>設定</h2><h3>聲音</h3>${sl('sMv',SET.mv,'音樂音量')}${sl('sSv',SET.sv,'音效音量')}<p><small>上方的「聲音」按鈕可以一鍵關掉全部聲音。</small></p>
+  ACC.view='set';pane.innerHTML=`<h2>設定</h2>${acctSection()}<h3>聲音</h3>${sl('sMv',SET.mv,'音樂音量')}${sl('sSv',SET.sv,'音效音量')}<p><small>上方的「聲音」按鈕可以一鍵關掉全部聲音。</small></p>
   <h3>文字速度</h3>${ch('ts',SET.ts,[[1.5,'慢'],[1,'普通'],[.6,'快']])}<h3>走路速度</h3>${ch('ws',SET.ws,[[1,'普通'],[1.3,'快'],[1.6,'超快']])}
   <h3>小地圖</h3>${ch('mini',G.miniOff?0:1,[[1,'顯示'],[0,'隱藏']])}<h3>震動</h3>${ch('vib',SET.vib===0?0:1,[[1,'開'],[0,'關']])}<p><small>iPhone 的瀏覽器不支援震動。</small></p>
   ${document.querySelector('link[rel=manifest]')?`<h3>加到主畫面</h3><button class="mb" data-a="pwa" style="width:100%">📱 加到手機主畫面</button><p id="pwaMsg"><small>加到主畫面後,點圖示就能全螢幕玩,像 App 一樣。</small></p>`:''}`;
@@ -1592,7 +1592,7 @@ function takePhoto(){if(mode!=='walk'||busy)return;stopInput();sfx('shake');cons
 $('#btnPhoto').addEventListener('click',takePhoto);
 function starter(){
   $('#paneX').hidden=true;
-  pane.innerHTML=`<h2>選一隻夥伴</h2><p>你是剛來到晶洞的小礦工。先選一隻怪獸陪你冒險吧!</p><div class="pick">${['ember','moss','newt'].map(k=>`<button class="mb" data-a="pick${k}"><img src="${MURL[k]}" alt="">${SP[k].n}<small>${tyTag(SP[k].t)}</small><small>${SP[k].d}</small></button>`).join('')}</div>`;
+  pane.innerHTML=`<h2>選一隻夥伴</h2><p>你是剛來到晶洞的小礦工。先選一隻怪獸陪你冒險吧!</p>${AUTH()?'<button class="mb" data-a="ac:open" style="width:100%;margin-bottom:8px">📧 已經有帳號?用信箱登入接著玩</button>':''}<div class="pick">${['ember','moss','newt'].map(k=>`<button class="mb" data-a="pick${k}"><img src="${MURL[k]}" alt="">${SP[k].n}<small>${tyTag(SP[k].t)}</small><small>${SP[k].d}</small></button>`).join('')}</div>`;
   ov.hidden=false;
 }
 
@@ -1891,6 +1891,7 @@ function applySave(s){try{
       n.opened=arr(s.opened,v=>Number.isInteger(v));n.seen=arr(s.seen,v=>SP[v]);n.caught=arr(s.caught,v=>SP[v]);n.beaten=arr(s.beaten,v=>Number.isInteger(v));n.pets=arr(s.pets,v=>v==='xixi'||v==='aniu');n.legend=s.legend?1:0;n.coins=Math.max(0,Math.min(1e8,Math.floor(+s.coins)||0));n.items={};if(s.items&&typeof s.items==='object')for(const k in ITEMS)if(k!=='orb'&&(s.items[k]|0)>0)n.items[k]=Math.min(999,s.items[k]|0);n.ach=Array.isArray(s.ach)?s.ach.filter(id=>ACH.some(a=>a[0]===id)):[];n.stats={};if(s.stats&&typeof s.stats==='object')for(const k in s.stats)if(/^[a-z]{1,12}$/.test(k))n.stats[k]=Math.max(0,Math.floor(+s.stats[k])||0);n.repel=Math.max(0,s.repel|0);if(s.annivY)n.annivY=s.annivY|0;n.hinv={};if(s.hinv&&typeof s.hinv==='object')for(const k in HELD)if((s.hinv[k]|0)>0)n.hinv[k]=Math.min(99,s.hinv[k]|0);n.eggs=Array.isArray(s.eggs)?s.eggs.filter(e=>e&&SP[e.sp]).slice(0,6).map(e=>({sp:e.sp,s0:+e.s0||0,sh:!!e.sh,mv:MOVES[e.mv]?e.mv:null})):[];if(s.dc&&s.dc.a&&s.dc.b){const a=fix(s.dc.a),b=fix(s.dc.b);if(a&&b)n.dc={a,b,s0:+s.dc.s0||0,egg:s.dc.egg?1:0,noegg:s.dc.noegg?1:0}}n.tog=Math.max(0,+s.tog||0);for(const k of['legF','legS','legU','visitedB','visitedU','seenBeach','seenSea'])if(s[k])n[k]=1;n.dgBest=Math.max(0,s.dgBest|0);for(const k of['fm','ic','pearls'])n[k]=Array.isArray(s[k])?s[k].filter(v=>Number.isInteger(v)&&v>=0&&v<4).slice(0,4):[];if(s.exp&&typeof s.exp==='object'){n.exp={};for(const w of EXPW)if(typeof s.exp[w]==='string')n.exp[w]=s.exp[w].slice(0,2000)}n.visitedF=s.visitedF?1:0;n.visitedS=s.visitedS?1:0;n.miniOff=!!s.miniOff;n.steps=Math.floor(+s.steps)||0;
       setWorld('cave');n.furn=Array.isArray(s.furn)?s.furn.filter(o=>o&&FURN[o.t]).map(o=>({t:o.t,x:o.x|0,y:o.y|0})):[];n.finv={};for(const k in FURN)if(s.finv&&s.finv[k]>0)n.finv[k]=Math.min(99,s.finv[k]|0);n.show=Array.isArray(s.show)?s.show.slice(0,3).map(v=>v&&SP[v.sp]?{sp:v.sp,shiny:!!v.shiny}:null):[null,null,null];while(n.show.length<3)n.show.push(null);if(s.egg&&typeof s.egg==='object')n.egg={s0:+s.egg.s0||0,ps:+s.egg.ps||0,done:!!s.egg.done};if(typeof s.anniv==='string')n.anniv=s.anniv.slice(0,5);G=n;resetObjs();buildHome();for(const[k,o]of CAVE_OBJ)if((o.k==='legend'&&G.legend)||(o.k==='pet'&&G.pets.includes(o.id)))CAVE_OBJ.delete(k);
       if(s.rec&&typeof s.rec==='object')n.rec={w:s.rec.w|0,l:s.rec.l|0,cw:s.rec.cw|0,cl:s.rec.cl|0,best:s.rec.best|0,streak:s.rec.streak|0,h:Array.isArray(s.rec.h)?s.rec.h.slice(-10).filter(x=>x&&typeof x==='object').map(x=>({d:String(x.d||'').slice(0,10),k:x.k==='coop'?'coop':'pvp',r:['w','l','d'].includes(x.r)?x.r:'d',o:String(x.o||'').slice(0,12)})):[]};
+      if(s.visitedD)n.visitedD=1;if(typeof s.pid==='string')n.pid=s.pid.slice(0,20);{const cs=csClean(s.cs);if(cs)n.cs=cs}n.csSeen=+s.csSeen||0;if(s.adv&&Number.isInteger(s.adv.y))n.adv={y:s.adv.y,d:arr(s.adv.d,v=>Number.isInteger(v)&&v>=1&&v<=25).slice(0,25)};n.nyY=s.nyY|0;n.tw={f:Math.max(0,(s.tw&&s.tw.f)|0)};n.twBest=Math.max(0,s.twBest|0);n.cos=arr(s.cos,v=>COS[v]);if(PTITLES.some(t=>t[0]===s.title))n.title=s.title;
       if(s.cloud&&typeof s.cloud==='object'&&typeof s.cloud.code==='string')n.cloud={code:s.cloud.code.slice(0,24),at:s.cloud.at||null};
       P.x=G.x;P.y=G.y;P.fx=G.x+.5;P.fy=G.y+.5;P.dir='down';mapInit();save();hud();return true}catch(e){return false}}
 function cloudBind(){const m=t=>{const el=$('#svMsg');if(el)el.textContent=t};
@@ -1902,6 +1903,44 @@ function cloudBind(){const m=t=>{const el=$('#svMsg');if(el)el.textContent=t};
   const fc=$('#cdForce');if(fc)fc.addEventListener('click',async()=>{const r=await cloudPush(true);savePane();m(r==='ok'?'已用這台的存檔蓋過雲端。':'失敗了,請稍後再試。')});
   const off=$('#cdOff');if(off)off.addEventListener('click',()=>{delete G.cloud;save();savePane();m('已關閉雲端存檔(雲端的資料還在)。')});
 }
+/* ---- email login + account cloud save ---- */
+const AUTH=()=>window.CAVE_AUTH||null;let acctBusy=false;const ACC={step:'email',email:'',msg:'',view:null,cloud:null,init:false};
+const acctAt=()=>{try{return localStorage.getItem('cave-acct-at')||''}catch(e){return''}},setAcctAt=t=>{try{localStorage.setItem('cave-acct-at',t)}catch(e){}};
+async function acctPush(){const A=AUTH();if(!A||!A.user()||acctBusy||!G||!G.party.length)return'no';acctBusy=true;try{save();const at=await A.save(JSON.parse(localStorage.getItem('cave-mon-1')));setAcctAt(at);acctDirty=false;return'ok'}catch(e){return'err'}finally{acctBusy=false}}
+const sumSave=s=>`圖鑑 ${(Array.isArray(s.caught)?s.caught.length:0)} 種 · 隊伍最高 Lv${Math.max(0,...(Array.isArray(s.party)?s.party:[]).map(m=>m&&m.lv|0))} · 金幣 ${s.coins|0} · 走了 ${s.steps|0} 步`;
+function acctSection(){const A=AUTH();if(!A)return`<h3>📧 信箱登入</h3><p><small>信箱登入只能在 cave-monsters.vercel.app 使用。</small></p>`;const u=A.user(),msg=`<p id="acMsg" style="color:var(--cyan)">${esc(ACC.msg)}</p>`;
+  if(u)return`<h3>📧 帳號</h3><p>已登入:<b style="color:var(--ink);word-break:break-all">${esc(u.email)}</b><br><small>進度會自動存到雲端${acctAt()?'(上次:'+fmtT(acctAt())+')':''}。換手機時用同一個信箱登入就能接著玩。</small></p><div class="row2"><button class="mb" data-a="ac:push">現在存到雲端</button><button class="mb" data-a="ac:out">登出</button></div>${msg}`;
+  if(ACC.step==='code')return`<h3>📧 信箱登入</h3><p>驗證碼已寄到 <b style="word-break:break-all">${esc(ACC.email)}</b>,請輸入信裡的數字。<br><small>沒收到?看看垃圾信件匣。也可以直接點信裡的連結。</small></p><div class="ol"><input id="acCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="驗證碼" style="font-size:22px;text-align:center;letter-spacing:4px"></div><div class="row2"><button class="mb" data-a="ac:verify">登入</button><button class="mb" data-a="ac:back">換信箱 / 重寄</button></div>${msg}`;
+  return`<h3>📧 信箱登入</h3><p>登入後進度會自動存到雲端,換手機或刪掉 App 也不怕。不用密碼,會寄驗證碼到你的信箱。</p><div class="ol"><input id="acEmail" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" value="${esc(ACC.email)}"></div><button class="mb" data-a="ac:send" style="width:100%">寄驗證碼到信箱</button>${msg}`}
+function acctPane(){ACC.view='pane';OL.view=false;stopInput();const fresh0=!G||!G.party.length;
+  pane.innerHTML=`<h2>帳號</h2>${acctSection()}${fresh0?'<button class="mb" data-a="ac:start" style="width:100%;margin-top:10px">先不登入,直接開始</button>':''}`;ov.hidden=false}
+function acctRender(){if(ov.hidden||(ACC.view!=='choose'&&!pane.querySelector('#acMsg')))return;if(ACC.view==='choose')return acctChoose();if(ACC.view==='set')return setPane();if(ACC.view==='pane')return acctPane()}
+function acctChoose(){ACC.view='choose';const c=ACC.cloud;pane.innerHTML=`<h2>雲端已經有存檔</h2><p>這個帳號在雲端已經有進度,要用哪一個?</p>
+  <div class="qrow"><div><b style="color:var(--amber)">☁️ 雲端的進度</b><br><small>${esc(sumSave(c.data||{}))}<br>存於 ${fmtT(c.at)}</small></div><span></span></div>
+  <div class="qrow"><div><b style="color:var(--cyan)">📱 這台手機的進度</b><br><small>${esc(sumSave(G||{}))}</small></div><span></span></div>
+  <button class="mb" data-a="ac:useCloud" style="width:100%;margin:8px 0 6px">用雲端的進度</button><button class="mb" data-a="ac:useLocal" style="width:100%">用這台的進度(蓋過雲端)</button>`;ov.hidden=false}
+async function acctAfterLogin(fromUI){const A=AUTH();let r;try{r=await A.load()}catch(e){ACC.msg='登入成功,但雲端存檔還沒設定好(需要在 Supabase 執行設定)。';return acctRender()}
+  const has=G&&G.party.length;
+  if(!r||!r.data){if(has){const k=await acctPush();ACC.msg=k==='ok'?'登入成功!已把這台的進度存到雲端。':'登入成功,但存到雲端失敗了。'}else ACC.msg='登入成功!雲端還沒有存檔,選一隻夥伴開始吧。';if(fromUI)acctRender();else if(has)toast('已登入,進度會自動存到雲端');return}
+  if(!has){if(applySave(r.data)){setAcctAt(r.at);$('#paneX').hidden=false;ov.hidden=true;ACC.view=null;hint();say('歡迎回來!已載入雲端的進度。',2500)}else{ACC.msg='雲端存檔讀不出來。';acctRender()}return}
+  if(r.at&&acctAt()&&new Date(r.at)<=new Date(acctAt())){if(fromUI){ACC.msg='登入成功!';acctRender()}return}
+  ACC.cloud=r;if(mode==='walk'&&!busy){stopInput();acctChoose()}else ACC.pendChoose=true}
+pane.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a||'';if(!a.startsWith('ac:'))return;const A=AUTH();
+  if(a==='ac:start'){ACC.view=null;return starter()}
+  if(a==='ac:open')return acctPane();
+  if(!A)return;
+  if(a==='ac:send'){const em=($('#acEmail').value||'').trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){ACC.msg='信箱格式不對喔。';return acctRender()}ACC.email=em;ACC.msg='寄送中…';acctRender();
+    try{await A.send(em);ACC.step='code';ACC.msg=''}catch(err){const m=String(err&&err.message||'');ACC.msg=/rate|seconds|too many/i.test(m)?'寄太多次了,請過幾分鐘再試。':'寄送失敗,請稍後再試。'}return acctRender()}
+  if(a==='ac:back'){ACC.step='email';ACC.msg='';return acctRender()}
+  if(a==='ac:verify'){const c=($('#acCode').value||'').replace(/\D/g,'');if(c.length<6){ACC.msg='請輸入完整的驗證碼。';return acctRender()}ACC.msg='登入中…';acctRender();
+    const wasInit=ACC.init;ACC.init=true;try{await A.verify(ACC.email,c)}catch(err){ACC.init=wasInit;ACC.msg='驗證碼不對或過期了,請再試一次。';return acctRender()}ACC.step='email';ACC.msg='';await acctAfterLogin(true);return}
+  if(a==='ac:push'){ACC.msg='存檔中…';acctRender();const r=await acctPush();ACC.msg=r==='ok'?'已存到雲端!':'存檔失敗,請稍後再試。';return acctRender()}
+  if(a==='ac:out'){await A.out().catch(()=>{});ACC.msg='已登出。這台手機的進度還在。';return acctRender()}
+  if(a==='ac:useCloud'){const c=ACC.cloud;ACC.cloud=null;if(c&&applySave(c.data)){setAcctAt(c.at);ov.hidden=true;ACC.view=null;hint();say('已載入雲端的進度!',2200)}return}
+  if(a==='ac:useLocal'){ACC.cloud=null;ACC.view=null;const r=await acctPush();ov.hidden=true;say(r==='ok'?'已用這台的進度存到雲端。':'存到雲端失敗,請稍後再試。',2200)}});
+addEventListener('cave-auth',()=>{const A=AUTH(),u=A&&A.user();if(!u){if(!ov.hidden&&(ACC.view==='set'||ACC.view==='pane'))acctRender();return}if(ACC.init)return;ACC.init=true;acctAfterLogin(false)});
+setInterval(()=>{const A=AUTH();if(acctDirty&&A&&A.user()&&mode==='walk'&&!ACC.cloud)acctPush();if(ACC.pendChoose&&mode==='walk'&&!busy&&ov.hidden){ACC.pendChoose=false;acctChoose()}},60000);
+document.addEventListener('visibilitychange',()=>{const A=AUTH();if(document.hidden&&acctDirty&&A&&A.user()&&!ACC.cloud)acctPush()});
 $('#saveMove').addEventListener('click',savePane);
 let rs=0;$('#reset').addEventListener('click',()=>{if(!rs){rs=1;$('#reset').textContent='確定要刪除存檔?再按一次';setTimeout(()=>{rs=0;$('#reset').textContent='重新開始(刪除存檔)'},4000);return}
   try{localStorage.removeItem('cave-mon-1')}catch(e){}rs=0;$('#reset').textContent='重新開始(刪除存檔)';if(mode==='battle')end();starter()});

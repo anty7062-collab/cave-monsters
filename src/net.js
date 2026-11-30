@@ -1,6 +1,6 @@
 // 晶洞怪獸:線上交換/對戰用的 Supabase Realtime Presence 連線。
 // 需要 Vercel 環境變數 VITE_SUPABASE_URL 與 VITE_SUPABASE_ANON_KEY(跟 SYNC 相同)。
-// 只用 Realtime Presence 與 Broadcast,不會讀寫任何資料表。
+// Realtime Presence/Broadcast;雲端存檔用 RPC;信箱登入的存檔用 cave_user_saves 資料表。
 import { createClient } from '@supabase/supabase-js';
 
 const url = import.meta.env.VITE_SUPABASE_URL;
@@ -85,6 +85,44 @@ if (url && key) {
       const { data: r, error } = await sb.rpc('cave_cloud_load', { p_code: code });
       if (error) throw error;
       return r;
+    },
+  };
+  // 信箱登入(6 位數驗證碼),登入後存檔放在 cave_user_saves(需要先執行 supabase/cave_user_saves.sql)
+  const A = createClient(url, key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: 'cave-auth' } });
+  let user = null;
+  const setU = (u) => {
+    const nu = u ? { id: u.id, email: u.email || '' } : null;
+    if ((nu && nu.id) === (user && user.id)) return;
+    user = nu;
+    window.dispatchEvent(new Event('cave-auth'));
+  };
+  A.auth.getSession().then(({ data }) => setU(data.session && data.session.user)).catch(() => {});
+  A.auth.onAuthStateChange((_e, s) => setU(s && s.user));
+  window.CAVE_AUTH = {
+    user: () => user,
+    async send(email) {
+      const { error } = await A.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: location.origin } });
+      if (error) throw error;
+    },
+    async verify(email, token) {
+      const { data, error } = await A.auth.verifyOtp({ email, token, type: 'email' });
+      if (error) throw error;
+      setU(data.user);
+      return user;
+    },
+    async out() { await A.auth.signOut(); setU(null); },
+    async save(data) {
+      if (!user) throw new Error('not signed in');
+      const at = new Date().toISOString();
+      const { error } = await A.from('cave_user_saves').upsert({ user_id: user.id, data, updated_at: at });
+      if (error) throw error;
+      return at;
+    },
+    async load() {
+      if (!user) throw new Error('not signed in');
+      const { data, error } = await A.from('cave_user_saves').select('data,updated_at').eq('user_id', user.id).maybeSingle();
+      if (error) throw error;
+      return data ? { data: data.data, at: data.updated_at } : null;
     },
   };
   window.dispatchEvent(new Event('cave-net-ready'));
