@@ -93,11 +93,12 @@ h3{margin:14px 0 4px;font-size:17px;color:var(--cyan)}
 @media(min-width:900px) and (hover:hover) and (pointer:fine){
   body{overflow:hidden}
   .game{max-width:none;height:100vh;display:flex;flex-direction:column;gap:6px;padding:6px 10px}
-  .top{margin:0;flex-wrap:nowrap}.top h1{font-size:26px;white-space:nowrap}
-  .tb{display:flex;gap:6px;align-items:center;margin-left:auto}.tb .chip{font-size:15px}.tb .kh{color:var(--muted);font-size:13px;margin-right:6px;white-space:nowrap}
+  .top{margin:0;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px}.top h1{font-size:28px;white-space:nowrap}.top .hud{justify-self:end;flex-wrap:nowrap}
+  .tb{display:flex;gap:8px;align-items:center;justify-self:center;flex-wrap:wrap;justify-content:center}.tb .chip{font-size:18px;padding:6px 16px;min-height:40px}.tb .kh{width:100%;text-align:center;color:var(--muted);font-size:13px;order:2}
   .frame{flex:1 1 0;min-height:0;display:flex;flex-direction:column;padding:4px}
   .screen{flex:1 1 0;min-height:0;align-items:flex-start;overflow:hidden}
-  #box{margin-top:4px;padding:6px 12px;min-height:2.6em}
+  #box{margin-top:4px;padding:8px 16px;min-height:2.4em;font-size:21px}
+  #bCtl.over button{font-size:19px}#bCtl.over button small{font-size:14px}
   .side{display:none}
   body.sideopen .side{display:block;position:fixed;right:12px;top:56px;bottom:12px;width:380px;overflow:auto;background:var(--panel);border:3px solid #efe6d8;padding:4px 12px;z-index:4}
   body.sideopen .ctl{display:none}body.sideopen .how{margin:0;border:0}
@@ -105,7 +106,6 @@ h3{margin:14px 0 4px;font-size:17px;color:var(--cyan)}
   #bCtl.over button::before{counter-increment:bk;content:counter(bk);display:inline-block;min-width:20px;margin-right:6px;color:var(--amber);font-size:14px}
   #emoBar.over{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:3;background:rgba(20,15,30,.88);padding:8px;border:2px solid #efe6d8;margin:0}
   .card{min-width:260px;max-width:360px;font-size:15px}#alCard{min-width:220px!important}.bar{height:9px}
-  #meCard{bottom:calc(4% + 150px)}
 }
 @media(max-width:420px){h1{font-size:26px}.joy{width:136px;height:136px}.round{width:66px;height:66px}}
 @media(prefers-reduced-motion:reduce){#box.wait::after{animation:none}.bar i{transition:none}}
@@ -116,12 +116,12 @@ h3{margin:14px 0 4px;font-size:17px;color:var(--cyan)}
 <div class="game">
   <header class="top">
     <h1>晶洞怪獸</h1>
+    <div class="tb" id="tb"><span class="kh">移動 WASD/方向鍵 · 調查 Z/空白鍵</span><button class="chip cbtn" data-t="party">隊伍</button><button class="chip cbtn" data-t="bag">背包</button><button class="chip cbtn" data-t="quest">任務</button><button class="chip cbtn" data-t="online">連線</button><button class="chip cbtn" data-t="emo">表情</button><button class="chip cbtn" data-t="help">說明</button></div>
     <div class="hud">
       <span class="chip">金幣 <b id="coins">0</b></span>
       <button class="chip cbtn" id="dexBtn">圖鑑 <b id="dex">0/10</b></button>
       <span class="chip">訓練家 <b id="trn">0/5</b></span>
       <span class="chip" id="zone">營地</span>
-      <div class="tb" id="tb"><span class="kh">移動 WASD/方向鍵 · 調查 Z/空白鍵</span><button class="chip cbtn" data-t="party">隊伍</button><button class="chip cbtn" data-t="bag">背包</button><button class="chip cbtn" data-t="quest">任務</button><button class="chip cbtn" data-t="online">連線</button><button class="chip cbtn" data-t="emo">表情</button><button class="chip cbtn" data-t="help">說明</button></div>
       <button class="chip" id="snd" style="font:inherit;font-size:15px;color:var(--ink);cursor:pointer;min-height:32px">聲音:開</button>
     </div>
   </header>
@@ -368,7 +368,7 @@ function fit(){const w=scr.clientWidth;
   placeUI();if(DESK()){const h=Math.max(200,scr.clientHeight);SC=Math.max(2,Math.round(Math.min(w/(15*TS),h/(10*TS))));LW=Math.floor(w/SC);LH=Math.floor(h/SC);if(LW*SC>w)LW--;}
   else{SC=Math.max(2,Math.round(w/(12*TS)));LW=Math.floor(w/SC);LH=Math.min(Math.floor(LW*.95),Math.floor((innerHeight*.5)/SC));LH=Math.max(LH,130)}
   cv.width=LW;cv.height=LH;cv.style.width=LW*SC+'px';cv.style.height=LH*SC+'px';lc.width=LW;lc.height=LH;g.imageSmoothingEnabled=false}
-const ro=new ResizeObserver(()=>fit());ro.observe(scr);addEventListener('resize',()=>fit());fit();
+const ro=new ResizeObserver(()=>{fit();placeCards()});ro.observe(scr);addEventListener('resize',()=>fit());fit();
 
 function drawFTile(x,y,sx,sy,tm){
   const t=tileAt(x,y),h=hsh(x,y),grass=()=>{Rr(g,sx,sy,16,16,'#5aa84a');Rr(g,sx+(h*13|0),sy+(h*97%13|0),1,2,'#6cc05a');Rr(g,sx+(h*71%13|0),sy+(h*31%11|0)+3,1,2,'#4a9640')};
@@ -559,7 +559,11 @@ function say(t,auto=1500){sayFx(t);return new Promise(res=>{box.textContent=t;bo
 function catchCard(m,where){return new Promise(res=>{OL.view=false;pane.innerHTML=`<div style="text-align:center"><h2>抓到了!</h2><img src="${MURL[m.sp]}" alt="" style="width:128px;height:128px;image-rendering:pixelated"><p style="margin:4px 0"><b style="color:var(--ink);font-size:22px">${SP[m.sp].n}</b> ${tyTag(SP[m.sp].t)} Lv${m.lv}</p><p>${SP[m.sp].d}</p><p>已經放進${where}。</p><button class="mb" id="ccOk" style="text-align:center;width:100%">太好了!</button></div>`;ov.hidden=false;$('#ccOk').addEventListener('click',()=>{ov.hidden=true;res()})})}
 function hud(){$('#coins').textContent=G.coins;checkAch();$('#dex').textContent=G.caught.length+'/'+IDS.length;const d=Math.hypot(P.x-CX,P.y-CY);$('#zone').textContent=WORLD==='forest'?'地表森林':d<7?'營地':d<14?'苔蘚洞窟':d<24?'水晶湖':'岩漿深淵';$('#trn').textContent=G.beaten.length+'/'+TRAINERS.length}
 const tyTag=t=>`<span class="ty" style="background:${TYC[t]}">${t}</span>`;
-function cards(){
+function placeCards(){if(!B)return;const sw=scr.clientWidth,sh=scr.clientHeight,off=(sw-LW*SC)/2,BO=DESK()?Math.ceil(150/SC):0,fx=LW-70,fy=Math.round(LH*.08),mx=12,my=LH-74-BO,fc=$('#foeCard'),mc=$('#meCard'),ac=$('#alCard');
+  Object.assign(fc.style,{left:'auto',bottom:'auto',top:(fy*SC+6)+'px',right:(sw-(off+(fx-2)*SC))+'px',maxWidth:Math.max(140,off+(fx-4)*SC-8)+'px',minWidth:Math.min(DESK()?260:150,off+(fx-4)*SC-8)+'px'});
+  const ml=off+(mx+68)*SC;Object.assign(mc.style,{right:'auto',top:'auto',left:ml+'px',bottom:Math.max(4,sh-(my+60)*SC)+'px',maxWidth:Math.max(140,sw-ml-8)+'px',minWidth:Math.min(DESK()?260:150,sw-ml-8)+'px'});
+  if(B.coop)Object.assign(ac.style,{right:'auto',bottom:'auto',left:(off+(mx+122)*SC)+'px',top:Math.max(4,(my-30)*SC)+'px'});}
+function cards(){placeCards();
   const f=B.foe,m=G.party[B.mi],fm=f.max||stat(f,'hp');
   $('#fN').textContent=(f.max?'頭目 ':'')+SP[f.sp].n;$('#fL').textContent='Lv'+f.lv;$('#fH').style.width=Math.max(0,f.hp/fm*100)+'%';
   $('#mN').textContent=nm(m);$('#mL').textContent='Lv'+m.lv;const mh=stat(m,'hp');$('#mH').style.width=Math.max(0,m.hp/mh*100)+'%';$('#mT').textContent=m.hp+'/'+mh;
