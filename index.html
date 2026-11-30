@@ -135,7 +135,15 @@ html.mob .pane,html.mob #pane{touch-action:pan-y}
 @media(max-width:420px){h1{font-size:26px}.joy{width:136px;height:136px}.round{width:66px;height:66px}}
 @media(prefers-reduced-motion:reduce){#box.wait::after{animation:none}.bar i{transition:none}}
 </style>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#120e18">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="晶洞怪獸">
 <script type="module" src="/src/net.js"></script>
+<script type="module" src="/src/pwa.js"></script>
 </head>
 <body>
 <div class="game">
@@ -304,6 +312,10 @@ Object.assign(SP,{
   phoenix:{n:'冰鳳凰',t:'冰',hp:95,atk:100,def:88,spd:105,xp:300,cr:.05,learn:[[1,'beam'],[1,'gust'],[1,'icesh'],[1,'slam']],d:'在極光下飛舞的傳說之鳥,翅膀由冰晶組成。',art:c=>{Tr(c,[15,14,0,2,6,20],'#8fd8ff');Tr(c,[15,14,4,8,8,18],'#e8fcff');Tr(c,[17,14,32,2,26,20],'#8fd8ff');Tr(c,[17,14,28,8,24,18],'#e8fcff');Tr(c,[14,22,10,31,16,26],'#b48cff');Tr(c,[18,22,22,31,16,26],'#b48cff');E(c,16,16,5,7,'#c8ecff');E(c,16,8,4,4,'#e8fcff');Tr(c,[15,4,16,0,18,4],'#b48cff');Tr(c,[12,8,9,9,12,10],'#ffcf3a');Rr(c,14,7,2,2,'#5a3ad0')}},
   kraken:{n:'深海王',t:'水',hp:110,atk:100,def:96,spd:70,xp:300,cr:.05,learn:[[1,'bubble'],[1,'bite'],[1,'beam'],[1,'slam']],d:'沉睡在海底巨貝中的傳說之王,一揮觸手就能掀起大浪。',art:c=>{for(const[x,h]of[[3,12],[8,14],[13,11],[18,14],[23,12],[27,13]])Rr(c,x,18,3,h,'#3a4aa8');for(const x of[4,9,14,19,24,28])E(c,x,29,1,1,'#8fd8ff');E(c,16,12,13,10,'#4a5ac8');E(c,11,8,4,3,'#6a7ae8');Tr(c,[8,4,10,-1,13,4],'#ffcf3a');Tr(c,[14,3,16,-2,18,3],'#ffcf3a');Tr(c,[19,4,22,-1,24,4],'#ffcf3a');Rr(c,9,12,4,3,'#ffe14a');Rr(c,19,12,4,3,'#ffe14a');Rr(c,10,13,2,2,'#120e18');Rr(c,20,13,2,2,'#120e18')}}
 });
+SP.reindeer={n:'雪鈴鹿',t:'冰',hp:62,atk:66,def:58,spd:84,xp:90,cr:.35,ev:1,learn:[[1,'tackle'],[1,'icesh'],[12,'gust'],[20,'beam'],[28,'slam']],d:'只在聖誕季節出現。脖子上的鈴鐺一響,就會帶來好運。',art:c=>{Rr(c,9,1,2,9,'#8a5a2e');Rr(c,5,3,5,2,'#8a5a2e');Rr(c,6,0,2,4,'#8a5a2e');Rr(c,21,1,2,9,'#8a5a2e');Rr(c,22,3,5,2,'#8a5a2e');Rr(c,24,0,2,4,'#8a5a2e');E(c,17,24,10,6,'#a06a3a');E(c,17,26,6,2,'#ecd8b8');for(const x of[9,13,20,24])Rr(c,x,28,3,4,'#5a3a24');Tr(c,[8,9,4,6,10,12],'#b07a48');Tr(c,[24,9,28,6,22,12],'#b07a48');E(c,16,13,7,6,'#b88450');E(c,16,16,4,3,'#e8c89c');E(c,16,15,2,2,'#ff3a3a');Rr(c,15,14,1,1,'#fff');Ey(c,12,11);Ey(c,18,11);Rr(c,10,19,13,2,'#d94a4a');E(c,16,22,2,2,'#ffcf3a')}};
+SP.giftbox={n:'驚喜禮盒',t:'幽',hp:56,atk:72,def:66,spd:60,xp:90,cr:.35,ev:1,learn:[[1,'tackle'],[1,'shade'],[10,'bite'],[18,'ball'],[26,'slam']],d:'聖誕節偷偷混進禮物堆裡。打開它的人會嚇一大跳。',art:c=>{Rr(c,5,12,22,17,'#d94a4a');Rr(c,3,9,26,5,'#e86060');Rr(c,14,9,4,20,'#3aa85a');Rr(c,3,11,26,2,'#2f8a4a');Tr(c,[16,10,8,3,11,10],'#3aa85a');Tr(c,[16,10,24,3,21,10],'#3aa85a');E(c,16,9,2,2,'#5ac870');Rr(c,7,15,6,5,'#120e18');Rr(c,19,15,6,5,'#120e18');Rr(c,9,16,2,2,'#ffe14a');Rr(c,21,16,2,2,'#ffe14a');Rr(c,8,23,16,3,'#3a0e14');for(const x of[9,13,17,21])Rr(c,x,23,2,1,'#fff')}};
+SP.xtree={n:'聖誕樹精',t:'草',hp:70,atk:64,def:76,spd:58,xp:110,cr:.2,ev:1,learn:[[1,'vine'],[1,'powder'],[14,'leaf'],[22,'seeds'],[30,'slam']],d:'聖誕節早上在樹下等你的禮物。身上的燈會一閃一閃。',art:c=>{Tr(c,[16,3,7,14,25,14],'#2f8a3a');Tr(c,[16,8,5,22,27,22],'#3a9a46');Tr(c,[16,13,3,29,29,29],'#46aa52');Rr(c,14,28,4,4,'#7a5236');Tr(c,[16,-1,13,5,19,5],'#ffe14a');E(c,16,3,2,2,'#fff6a0');for(const[x,y,k]of[[11,12,'#ff4a4a'],[21,13,'#6ee7ff'],[9,21,'#ffcf3a'],[23,20,'#ff7ad9'],[7,27,'#6ee7ff'],[25,27,'#ff4a4a'],[16,26,'#ffcf3a']])E(c,x,y,1.5,1.5,k);Ey(c,12,17);Ey(c,18,17);Rr(c,14,22,4,1,'#1a3a1a')}};
+SP.firework={n:'煙火精',t:'火',hp:54,atk:78,def:50,spd:88,xp:100,cr:.3,ev:1,learn:[[1,'ember'],[1,'zap'],[12,'flame'],[22,'bolt'],[30,'slam']],d:'只在跨年夜出現。開心的時候會「碰!」一聲炸成彩色的光。',art:c=>{for(let i=0;i<12;i++){const a=i*Math.PI/6,R=i%2?9:13,x=16+Math.cos(a)*R,y=16+Math.sin(a)*R;Rr(c,Math.round(x)-1,Math.round(y)-1,3,3,['#ff5a8a','#6ee7ff','#ffcf3a','#8dff8a'][i%4])}E(c,16,16,7,7,'#ff8a3a');E(c,16,16,5,5,'#ffcf3a');E(c,15,14,2,2,'#fff6a0');Ey(c,13,16);Ey(c,18,16);Rr(c,15,20,3,1,'#7a2a0a')}};
 SP.pengu.evo=['emperor',26];
 SP.chirp.evo=['hawk',16];
 for(const[sp,lv,mv]of[['shroom',8,'powder'],['king',8,'powder'],['fly',8,'wave'],['magnet',8,'wave'],['snake',12,'toxic'],['cobra',12,'toxic'],['bee',12,'toxic'],['slime',10,'toxic'],['lamp',10,'wisp'],['lantern',10,'wisp'],['cat',10,'wisp'],['xixi',11,'powder'],['ladybug',12,'powder']])if(SP[sp])SP[sp].learn=SP[sp].learn.concat([[lv,mv]]);
@@ -627,6 +639,9 @@ function drawWorld(tm){MLIGHT=[];LAVAL=[];
       else if(o.k==='ftree'){if((G.fm||[]).length>=4&&!G.legF){g.drawImage(MSPR.treant,sx-8,sy-18,32,32);lights.push([sx+8,sy,60,'#c8ffb0'])}}
       else if(o.k==='icecry'){const lit=(G.ic||[]).includes(o.id)||G.legS;Tr(g,[sx+8,sy-4,sx+3,sy+12,sx+13,sy+12],lit?'#e8fcff':'#7ab8e0');Tr(g,[sx+8,sy-2,sx+6,sy+10,sx+10,sy+10],lit?'#fff':'#a8d8f0');if(lit)lights.push([sx+8,sy+4,30,'#bfe9ff'])}
       else if(o.k==='phx'){if((G.ic||[]).length>=3&&!G.legS){const b=Math.round(Math.sin(tm*3)*2);g.drawImage(MSPR.phoenix,sx-8,sy-18+b,32,32);lights.push([sx+8,sy,60,'#bfe9ff'])}}
+      else if(o.k==='xtree'){Rr(g,sx+6,sy+10,4,5,'#7a5236');Tr(g,[sx+8,sy-14,sx+1,sy-2,sx+15,sy-2],'#2f8a3a');Tr(g,[sx+8,sy-8,sx-1,sy+5,sx+17,sy+5],'#3a9a46');Tr(g,[sx+8,sy-2,sx-3,sy+11,sx+19,sy+11],'#46aa52');Rr(g,sx+7,sy-17,3,3,'#ffe14a');lights.push([sx+8,sy-2,64,'#ffe8a0']);
+        for(let i=0;i<7;i++){const on=Math.sin(tm*4+i*1.9)>0,px2=sx+[4,11,2,13,6,0,16][i],py2=sy+[-6,-4,1,2,5,8,8][i];if(on)Rr(g,px2,py2,2,2,['#ff4a4a','#6ee7ff','#ffcf3a','#ff7ad9'][i%4])}Rr(g,sx+12,sy+11,6,5,'#d94a4a');Rr(g,sx+14,sy+11,2,5,'#3aa85a');Rr(g,sx-3,sy+12,5,4,'#3a8fd0');Rr(g,sx-1,sy+12,1,4,'#ffcf3a')}
+      else if(o.k==='nyfw'){Rr(g,sx+3,sy+6,10,9,'#d94a4a');Rr(g,sx+3,sy+8,10,2,'#ffcf3a');Rr(g,sx+7,sy+1,2,5,'#e8e2f0');if(Math.sin(tm*6)>0)Rr(g,sx+7,sy-1,2,2,'#ffcf3a');lights.push([sx+8,sy+4,44,'#ffcf7a'])}
       else if(o.k==='anniv'){const b=Math.round(Math.sin(tm*3)*2);g.drawImage(MSPR.heart,sx-4,sy-12+b,24,24);lights.push([sx+8,sy,50,'#ffb8d0']);if(Math.sin(tm*4)>0){Rr(g,sx+14,sy-14,2,2,'#ff7aa8')}}
       else if(o.k==='gate'){const sn=o.to==='snow';E(g,sx+8,sy+8,8,8,sn?'#e8f0f8':'#4a8a3a');Rr(g,sx+2,sy+2,2,13,'#8a6a4a');Rr(g,sx+12,sy+2,2,13,'#8a6a4a');Rr(g,sx+1,sy+1,14,3,'#a87a48');Rr(g,sx+5,sy+6,6,9,sn?'#c8e0f8':'#2f6a34');if(sn){Rr(g,sx+1,sy,14,2,'#fff')}}
       else if(o.k==='cave'){E(g,sx+8,sy+10,10,9,'#6b6d75');E(g,sx+8,sy+11,7,7,'#140f1c');Rr(g,sx+1,sy+12,14,4,'#140f1c');Rr(g,sx-1,sy+14,4,2,'#8b8d95');Rr(g,sx+13,sy+14,4,2,'#8b8d95')}
@@ -650,7 +665,7 @@ function drawWorld(tm){MLIGHT=[];LAVAL=[];
   if(WORLD!=='cave'&&WORLD!=='dungeon'){const ph=dayPhase(),rain=WORLD==='forest'&&isRain(),ev=nightEv();
     if(ev==='meteor'&&WORLD!=='snow'){for(let i=0;i<3;i++){const k=((tm*.6+i*.37)%1),x=(i*97+tm*30)%LW,y=k*LH*.6;g.strokeStyle='rgba(255,255,220,'+(1-k)+')';g.lineWidth=1;g.beginPath();g.moveTo(x,y);g.lineTo(x-14,y-8);g.stroke()}}
     if(ev==='aurora'&&WORLD==='snow'){for(let i=0;i<3;i++){g.fillStyle=['rgba(110,255,180,.12)','rgba(140,120,255,.1)','rgba(110,231,255,.1)'][i];g.beginPath();g.moveTo(0,10+i*14);for(let x=0;x<=LW;x+=8)g.lineTo(x,10+i*14+Math.sin(x*.05+tm+i)*8);g.lineTo(LW,40+i*14);g.lineTo(0,40+i*14);g.fill()}}
-    if(WORLD==='snow'){g.fillStyle='rgba(255,255,255,.85)';for(const[a,b,s]of RAIN){const x=((a*LW+Math.sin(tm*1.3+b*9)*8+tm*8*s)%LW+LW)%LW,y=((b*LH+tm*22*s)%LH+LH)%LH;g.fillRect(x|0,y|0,s>1?2:1,s>1?2:1)}}
+    if(WORLD==='snow'||(XMAS()&&!rain&&(WORLD==='forest'||WORLD==='beach'))){g.fillStyle='rgba(255,255,255,.85)';for(const[a,b,s]of RAIN){const x=((a*LW+Math.sin(tm*1.3+b*9)*8+tm*8*s)%LW+LW)%LW,y=((b*LH+tm*22*s)%LH+LH)%LH;g.fillRect(x|0,y|0,s>1?2:1,s>1?2:1)}}
     if(rain){g.fillStyle='rgba(40,60,90,.22)';g.fillRect(0,0,LW,LH);g.fillStyle='rgba(190,215,255,.7)';for(const[a,b,s]of RAIN){const x=((a*LW+tm*40*s)%LW+LW)%LW,y=((b*LH+tm*160*s)%LH+LH)%LH;g.fillRect(x|0,y|0,1,4)}}
     if(ph==='day'){if(!rain){g.fillStyle='rgba(255,230,160,.07)';g.fillRect(0,0,LW,LH)}return}
     if(ph==='dusk'){g.fillStyle='rgba(255,120,60,.16)';g.fillRect(0,0,LW,LH);return}
@@ -696,6 +711,7 @@ const SONGS={
   trainer:{bpm:164,tr:[['square',.055,'A5 - E5 A5 C6 - B5 A5 G#5 - E5 - B5 - - - A5 - E5 A5 C6 - D6 C6 B5 - G#5 - E5 - - -'],['sawtooth',.05,'A2 A2 A3 A2 A2 A2 A3 A2 E2 E2 E3 E2 E2 E2 G#2 E2'],['drum',.65,'k h s h k s s h']]},
   snow:{bpm:92,tr:[['triangle',.16,'E5 - B4 - G5 - F#5 - E5 - - - B4 - D5 - C5 - - - A4 - B4 - - - - - . .'],['sine',.07,'E6 . B5 . G5 . B5 . C6 . G5 . A5 . F#5 .'],['triangle',.14,'E2 - - - C2 - - - A2 - - - B2 - - -']]},
   forest:{bpm:120,tr:[['square',.045,'C5 E5 G5 - A5 G5 E5 - F5 - A5 - G5 - E5 - D5 E5 F5 - G5 - C5 - D5 - E5 - C5 - - -'],['triangle',.17,'C3 G3 C3 G3 F2 C3 F2 C3 G2 D3 G2 D3 C3 G3 C3 G3'],['sine',.05,'E5 G5 C6 G5'],['drum',.4,'k h s h k h s h']]},
+  xmas:{bpm:132,tr:[['square',.05,'E5 E5 E5 - E5 E5 E5 - E5 G5 C5 D5 E5 - - - F5 F5 F5 F5 F5 E5 E5 E5 E5 D5 D5 E5 D5 - G5 -'],['triangle',.17,'C3 - G2 - C3 - G2 - C3 - G2 - C3 - G2 - F2 - C3 - F2 - C3 - G2 - D3 - G2 - B2 -'],['drum',.35,'h h h h']]},
   legend:{bpm:112,tr:[['square',.05,'E5 - - - B4 - E5 - F#5 - - - G5 - F#5 - E5 - - - D5 - C5 - B4 - - - - - - -'],['triangle',.08,'E4 G4 B4 E5 E4 G4 B4 E5 C4 E4 G4 C5 D4 F#4 A4 D5'],['square',.04,'E2 - E2 - E2 - E2 - C2 - C2 - D2 - D2 -'],['drum',.6,'k . . . s . . . k . k . s . . h']]}
 };
 for(const s of Object.values(SONGS)){s.tr=s.tr.map(([w,v,p])=>({w,v,ev:w==='drum'?p.trim().split(/\s+/):parse(p)}));s.len=Math.max(...s.tr.map(t=>t.ev.length))}
@@ -719,8 +735,10 @@ function sched(){
     AU.next+=dt;AU.step=(AU.step+1)%S.len}
 }
 function setSong(n){if(AU.song===n)return;AU.song=n;AU.step=0;if(AU.ctx){AU.next=AU.ctx.currentTime+.08;AU.mus.gain.cancelScheduledValues(AU.ctx.currentTime);AU.mus.gain.setValueAtTime(0,AU.ctx.currentTime);AU.mus.gain.linearRampToValueAtTime(AU.mode===2?SET.mv:0,AU.ctx.currentTime+.4)}}
-function jingle(n){if(!AU.ctx||AU.mode<1)return;const[bpm,p]=JING[n],dt=60/bpm/2,t0=AU.ctx.currentTime+.03,ev=parse(p);ev.forEach((e,i)=>{if(!e)return;const m=N2M(e.n);tone(t0+i*dt,hz(m),e.len*dt,'square',.07,AU.fx);tone(t0+i*dt,hz(m)/2,e.len*dt,'triangle',.12,AU.fx)});AU.duck=t0+ev.length*dt+.1}
-function sfx(k,x){if(!AU.ctx||AU.mode<1)return;const t=AU.ctx.currentTime+.005,F=AU.fx;
+function jingle(n){if(n==='catch'||n==='evolve')buzz([40,60,90]);if(!AU.ctx||AU.mode<1)return;const[bpm,p]=JING[n],dt=60/bpm/2,t0=AU.ctx.currentTime+.03,ev=parse(p);ev.forEach((e,i)=>{if(!e)return;const m=N2M(e.n);tone(t0+i*dt,hz(m),e.len*dt,'square',.07,AU.fx);tone(t0+i*dt,hz(m)/2,e.len*dt,'triangle',.12,AU.fx)});AU.duck=t0+ev.length*dt+.1}
+const VIB={hit:30,super:[40,30,70],encounter:[30,40,30],alert:50,faint:120,chest:20,fail:40};
+function buzz(p){if(SET.vib===0)return;try{if(navigator.vibrate)navigator.vibrate(p)}catch(e){}}
+function sfx(k,x){if(VIB[k]!==undefined)buzz(VIB[k]);if(!AU.ctx||AU.mode<1)return;const t=AU.ctx.currentTime+.005,F=AU.fx;
   switch(k){
     case'click':tone(t,880,.05,'square',.05,F,1200);break;
     case'blip':tone(t,660,.04,'square',.04,F);break;
@@ -742,7 +760,7 @@ function sfx(k,x){if(!AU.ctx||AU.mode<1)return;const t=AU.ctx.currentTime+.005,F
   }}
 const SAYFX=[['全部倒下','lose',1],['倒下了','faint'],['沒有打中','miss'],['丟出了','throw'],['差一點','fail'],['抓到了','catch',1],['升到了','level',1],['進化成了','evolve',1],['的樣子…','shimmer'],['恢復了','heal',1],['寶箱,得到','chest'],['加入了','joy',1],['逃走了','run'],['經驗值','victory',1],['贏了','victory',1],['你輸了','lose',1],['去吧,','pop'],['派出了','pop'],['換上了','pop']];
 function sayFx(t){for(const[k,s,j]of SAYFX)if(t.includes(k)){j?jingle(s):sfx(s);return}}
-function wantSong(){if(mode==='battle'&&B){if(B.legend)return'legend';if(B.tr||B.pvp)return'trainer';return'wild'}if(WORLD==='forest'||WORLD==='beach')return'forest';if(WORLD==='snow')return'snow';if(WORLD==='sea')return'lake';if(WORLD==='dungeon')return'lava';if(HOMEW())return'camp';const z=zoneOf(P.x,P.y);return['camp','moss','lake','lava'][z]}
+function wantSong(){if(mode==='battle'&&B){if(B.legend)return'legend';if(B.tr||B.pvp)return'trainer';return'wild'}if(WORLD==='forest'||WORLD==='beach')return'forest';if(WORLD==='snow')return'snow';if(WORLD==='sea')return'lake';if(WORLD==='dungeon')return'lava';if(HOMEW())return XMAS()?'xmas':'camp';const z=zoneOf(P.x,P.y);return z===0&&XMAS()?'xmas':['camp','moss','lake','lava'][z]}
 function sndLabel(){$('#snd').textContent=['聲音:關','只有音效','聲音:開'][AU.mode]}
 
 /* ---------- items, achievements, daily ---------- */
@@ -827,9 +845,10 @@ const withShiny=m=>{if(Math.random()<1/80)m.shiny=true;return m};
 function pickW(pool){let tot=pool.reduce((a,b)=>a+b[1],0),x=Math.random()*tot;for(const[k,w]of pool)if((x-=w)<0)return k;return pool[0][0]}
 function wildFor(){
   const ev=nightEv();
+  if(WORLD!=='sea'&&WORLD!=='dungeon'&&(XMAS()||NYE())&&Math.random()<.1){const L=G.party.reduce((a,m)=>Math.max(a,m.lv),5);return withShiny(mkMon(NYE()?'firework':Math.random()<.5?'reindeer':'giftbox',Math.max(5,Math.min(50,L-2+Math.floor(Math.random()*3)))))}
   if(WORLD==='beach'){const d=Math.hypot(P.x-BX,P.y-BY),pool=[['crab',24],['gull',22],['starfish',dayPhase()==='night'?24:10],['newt',10],['fish',8]];if(ev==='meteor')pool.push(['star',20]);return withShiny(mkMon(pickW(pool),Math.max(18,Math.min(45,Math.round(20+d/4+(Math.random()*3-1))))))}
   if(WORLD==='sea'){const d=Math.hypot(P.x-UX,P.y-UY);return withShiny(mkMon(pickW([['clown',24],['seahorse',20],['octo',16],['jelly',12],['fish',10],['abyss',4]]),Math.max(24,Math.min(50,Math.round(26+d/4+(Math.random()*3-1))))))}
-  if(WORLD==='dungeon'){const ks=IDS.filter(k=>!SP[k].uniq&&SP[k].cr>.06&&!['treant','phoenix','kraken','dragon','star'].includes(k));return withShiny(mkMon(ks[Math.floor(Math.random()*ks.length)],Math.min(80,6+DFLOOR*3+Math.floor(Math.random()*3))))}
+  if(WORLD==='dungeon'){const ks=IDS.filter(k=>!SP[k].uniq&&SP[k].cr>.06&&!['treant','phoenix','kraken','dragon','star'].includes(k)&&!SP[k].ev);return withShiny(mkMon(ks[Math.floor(Math.random()*ks.length)],Math.min(80,6+DFLOOR*3+Math.floor(Math.random()*3))))}
   if(ev==='meteor'&&WORLD==='forest'&&Math.random()<.2)return withShiny(mkMon('star',Math.round(14+Math.hypot(P.x-FX,P.y-FY)/3.5)));
   if(ev==='aurora'&&WORLD==='snow'&&Math.random()<.3)return withShiny(mkMon(Math.random()<.15?'star':'aurora',Math.round(20+Math.hypot(P.x-SX,P.y-SY)/3.5)));
   if(WORLD==='snow'){const d=Math.hypot(P.x-SX,P.y-SY),ph=dayPhase(),pool=[['pengu',24],['snowman',18],['icefox',16],['mammoth',10],['icebun',14],['snail',10],['aurora',ph==='night'?22:5],['emperor',2],['moonbun',3]];
@@ -930,6 +949,8 @@ async function interact(){
   else if(o.k==='ped'){busy=false;return pedPane(o.i)}
   else if(o.k==='fur'){busy=false;return furRemove(P.x+dx,P.y+dy)}
   else if(o.k==='anniv'){await annivGift()}
+  else if(o.k==='xtree'){busy=false;return advPane()}
+  else if(o.k==='nyfw'){await nyGift()}
   else if(o.k==='spring'){for(const m of G.party){m.hp=stat(m,'hp');m.st=null}bump('heal');save();await say(o.hot?'泡了暖呼呼的溫泉。全隊都恢復了!':'喝了清涼的泉水。全隊都恢復了!',2500)}
   else if(o.k==='chest'){if(G.opened.includes(o.id))await say('寶箱是空的。',1500);else{G.opened.push(o.id);wev({k:'chest',id:o.id});const n=2+(o.id%3),c=60+(o.id%4)*20;G.orbs+=n;G.coins+=c;save();hud();await say('打開寶箱,得到捕捉球 ×'+n+' 和 '+c+' 金幣!',2500)}}
   busy=false;hint();
@@ -1133,6 +1154,27 @@ function useOut(k,i){const it=ITEMS[k];if(!it||itemCount(k)<1)return;
 const COOPQ=[['c','兩人合計抓 6 隻怪獸',6,300],['w','兩人合計打倒 15 隻野生怪獸',15,300],['s','兩人合計走 2000 步',2000,250]];
 function coopQ(){const me=coopProg(),pq=G.daily.pq||{c:0,w:0,s:0},cq=G.daily.cq||(G.daily.cq={});
   return(PP?`<p>和 ${esc(PP.name)} 一起進度:</p>`:'<p>連線後兩個人的進度會加在一起。</p>')+COOPQ.map(([k,t,goal,rew])=>{const v=Math.min(goal,me[k]+(pq[k]||0));return`<div class="qrow"><div><b style="color:var(--ink)">${t}</b> <small>獎勵 ${rew} 金幣</small><div class="bar"><i style="width:${v/goal*100}%;background:#ff7aa8"></i></div><small>你 ${me[k]} + 對方 ${pq[k]||0} = ${v}/${goal}</small></div>${cq[k]?'<span class="done">已領取</span>':`<button class="mb" data-a="cclaim:${k}"${v>=goal?'':' disabled'}>領取</button>`}</div>`}).join('')}
+const XMAS=()=>{const d=new Date();return d.getMonth()===11&&d.getDate()<=26};
+const NYE=()=>{const d=new Date();return(d.getMonth()===11&&d.getDate()===31&&d.getHours()>=18)||(d.getMonth()===0&&d.getDate()===1)};
+const NYYEAR=()=>{const d=new Date();return d.getMonth()===0?d.getFullYear():d.getFullYear()+1};
+function eventSetup(){const a=ix(CX-2,CY-2),b=ix(CX-1,CY+3);if(XMAS())CAVE_OBJ.set(a,{k:'xtree'});else if(CAVE_OBJ.get(a)&&CAVE_OBJ.get(a).k==='xtree')CAVE_OBJ.delete(a);
+  if(NYE())CAVE_OBJ.set(b,{k:'nyfw'});else if(CAVE_OBJ.get(b)&&CAVE_OBJ.get(b).k==='nyfw')CAVE_OBJ.delete(b)}
+function giveMon(m){if(!G.seen.includes(m.sp))G.seen.push(m.sp);if(!G.caught.includes(m.sp))G.caught.push(m.sp);if(G.party.length<6)G.party.push(m);else G.box.push(m);return G.party.includes(m)?'隊伍':'倉庫'}
+const ADVR=d=>d===25?['mon','xtree']:d%6===0?['mon','reindeer']:[['item','potion',3],['item','sball',3],['item','super',2],['coin',300],['item','hball',2],['item','revive',1],['item','cure',2],['coin',500]][d%8];
+function advLabel(d){const r=ADVR(d);return r[0]==='mon'?SP[r[1]].n:r[0]==='coin'?r[1]+' 金幣':ITEMS[r[1]].n+' ×'+r[2]}
+function advPane(msg){if(mode!=='walk')return;OL.view=false;stopInput();const y=new Date().getFullYear(),td=new Date().getDate();if(!G.adv||G.adv.y!==y)G.adv={y,d:[]};
+  const cells=Array.from({length:25},(_,i)=>{const d=i+1,op=G.adv.d.includes(d),can=!op&&d<=td;return`<button class="mb" data-a="adv:${d}" style="min-height:58px;padding:2px;${op?'opacity:.55':can?'border-color:var(--amber);color:var(--amber)':'opacity:.35'}"${can?'':' disabled'}><b style="font-size:17px">${d}</b><br><small>${op?'✓':can?'🎁':'🔒'}</small></button>`}).join('');
+  pane.innerHTML=`<h2>🎄 聖誕禮物日曆</h2><p>12/1 到 12/25,每天可以打開一格。錯過的日子也能補開喔!<br><small>12/25:聖誕樹精 · 12/6、12/12、12/18、12/24:雪鈴鹿</small></p>${msg?`<p style="color:var(--amber)"><b>${msg}</b></p>`:''}<div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px">${cells}</div>`;ov.hidden=false}
+pane.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!(b.dataset.a||'').startsWith('adv:'))return;const d=+b.dataset.a.slice(4),y=new Date().getFullYear();if(!G.adv||G.adv.y!==y)G.adv={y,d:[]};if(G.adv.d.includes(d)||d>new Date().getDate()||!XMAS())return;
+  G.adv.d.push(d);const r=ADVR(d);let t;if(r[0]==='mon'){const m=mkMon(r[1],Math.max(8,...G.party.map(x=>x.lv)));if(d===25)m.shiny=true;t=SP[r[1]].n+(d===25?'(閃光)':'')+' 加入了'+giveMon(m)+'!';jingle('evolve')}else if(r[0]==='coin'){G.coins+=r[1];t='得到 '+r[1]+' 金幣!';sfx('chest')}else{addItem(r[1],r[2]);t='得到 '+ITEMS[r[1]].n+' ×'+r[2]+'!';sfx('chest')}
+  bump('adv');save();hud();advPane(t)});
+async function nyGift(){const y=NYYEAR();if(G.nyY===y){await say('「碰!碰!」煙火好漂亮…新年快樂!',2200);return}G.nyY=y;const m=mkMon('firework',Math.max(8,...G.party.map(x=>x.lv)));const where=giveMon(m);let c=1000,tx='';
+  if(PP&&PP.w===WORLD&&Math.hypot(PP.x-P.fx,PP.y-P.fy)<8){c+=1000;tx='和'+PP.name+'一起看煙火,'}G.coins+=c;save();hud();jingle('evolve');buzz([60,60,120]);await say('新年快樂!'+tx+'得到 '+c+' 金幣,煙火精加入了'+where+'!',3500)}
+function drawFW(tm){if(!NYE()||mode!=='walk'||HOMEW()||WORLD==='sea'||WORLD==='dungeon')return;if(WORLD==='cave'&&zoneOf(P.x,P.y)>0)return;g.globalCompositeOperation='lighter';
+  for(let i=0;i<4;i++){const per=2.2+i*.37,t=tm/per+i*.31,n=Math.floor(t),k=t-n,h=Math.imul(n*7919+i*104729,2654435761)>>>0,cx=(h%1000)/1000*LW,cy=LH*(.12+((h>>10)%100)/100*.3),col=['#ff5a8a','#6ee7ff','#ffcf3a','#8dff8a','#b48cff'][(h>>20)%5];
+    if(k<.25){g.fillStyle='#fff6c8';g.fillRect(cx|0,(cy+(1-k/.25)*LH*.5)|0,1,3);continue}const kk=(k-.25)/.75,R=kk*34;g.globalAlpha=Math.max(0,1-kk);g.fillStyle=col;
+    for(let j=0;j<14;j++){const a=j/14*Math.PI*2;g.fillRect((cx+Math.cos(a)*R)|0,(cy+Math.sin(a)*R+kk*kk*10)|0,2,2)}g.globalAlpha=1}
+  g.globalCompositeOperation='source-over'}
 function isAnniv(){if(!G||!G.anniv)return false;const d=new Date();return G.anniv===String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function annivSetup(){const k=ix(CX+1,CY+3);if(isAnniv()&&G.annivY!==new Date().getFullYear())CAVE_OBJ.set(k,{k:'anniv'});else if(CAVE_OBJ.get(k)&&CAVE_OBJ.get(k).k==='anniv')CAVE_OBJ.delete(k)}
 async function annivGift(){const y=new Date().getFullYear();if(G.annivY===y)return;G.annivY=y;G.coins+=1000;addItem('hball',3);let txt='1000 金幣和高級球 ×3';
@@ -1281,12 +1323,18 @@ function setPane(){if(busy&&mode==='walk')return;OL.view=false;stopInput();
   const ch=(id,cur,opts)=>`<div class="row2" style="grid-template-columns:repeat(${opts.length},minmax(0,1fr))">${opts.map(([v,l])=>`<button class="mb" data-a="set:${id}:${v}" style="${+cur===v?'border-color:var(--amber);color:var(--amber)':''}">${l}</button>`).join('')}</div>`;
   pane.innerHTML=`<h2>設定</h2><h3>聲音</h3>${sl('sMv',SET.mv,'音樂音量')}${sl('sSv',SET.sv,'音效音量')}<p><small>上方的「聲音」按鈕可以一鍵關掉全部聲音。</small></p>
   <h3>文字速度</h3>${ch('ts',SET.ts,[[1.5,'慢'],[1,'普通'],[.6,'快']])}<h3>走路速度</h3>${ch('ws',SET.ws,[[1,'普通'],[1.3,'快'],[1.6,'超快']])}
-  <h3>小地圖</h3>${ch('mini',G.miniOff?0:1,[[1,'顯示'],[0,'隱藏']])}`;
+  <h3>小地圖</h3>${ch('mini',G.miniOff?0:1,[[1,'顯示'],[0,'隱藏']])}<h3>震動</h3>${ch('vib',SET.vib===0?0:1,[[1,'開'],[0,'關']])}<p><small>iPhone 的瀏覽器不支援震動。</small></p>
+  ${document.querySelector('link[rel=manifest]')?`<h3>加到主畫面</h3><button class="mb" data-a="pwa" style="width:100%">📱 加到手機主畫面</button><p id="pwaMsg"><small>加到主畫面後,點圖示就能全螢幕玩,像 App 一樣。</small></p>`:''}`;
   ov.hidden=false;
   for(const[id,k]of[['sMv','mv'],['sSv','sv']])$('#'+id).addEventListener('input',e=>{SET[k]=+e.target.value;$('#'+id+'V').textContent=Math.round(SET[k]*100)+'%';auInit();auVol();try{localStorage.setItem('cave-mon-set',JSON.stringify(SET))}catch(_){}if(k==='sv')sfx('blip')});
 }
 pane.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a||'';if(!a.startsWith('set:'))return;const[,k,v]=a.split(':');
   if(k==='mini'){G.miniOff=v==='0';save()}else{SET[k]=+v;try{localStorage.setItem('cave-mon-set',JSON.stringify(SET))}catch(_){}}setPane()});
+let BIP=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();BIP=e});
+pane.addEventListener('click',e=>{const b=e.target.closest('[data-a=pwa]');if(!b)return;const m=$('#pwaMsg');
+  if(matchMedia('(display-mode: standalone)').matches||navigator.standalone){m.innerHTML='已經是主畫面版本了!';return}
+  if(BIP){BIP.prompt();BIP.userChoice.then(r=>{m.innerHTML=r.outcome==='accepted'?'完成!回到主畫面就能看到圖示。':'取消了。';BIP=null});return}
+  m.innerHTML=/iPhone|iPad|iPod/.test(navigator.userAgent)?'<b>iPhone:</b>用 Safari 開這個網頁 → 點下方的「分享」按鈕(方框加箭頭)→ 往下滑點「加入主畫面」→ 右上「加入」。':'<b>Android:</b>點 Chrome 右上角「⋮」→「加到主畫面」或「安裝應用程式」。'});
 $('#btnSet').addEventListener('click',setPane);$('#helpClose').addEventListener('click',()=>{document.documentElement.classList.remove('sideopen');document.body.classList.remove('sideopen')});$('#btnHelp').addEventListener('click',()=>{$('.how').open=true;document.documentElement.classList.toggle('sideopen')});
 /* ---------- photo ---------- */
 let DLC=null;try{if(window.claude&&typeof window.claude.use==='function')window.claude.use('downloads').then(d=>{DLC=d},()=>{})}catch(e){}
@@ -1617,9 +1665,9 @@ function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;const tm=t/1000;if(
   if(B){B.t+=dt;if(B.evo)B.evo.t+=dt;if(B.anim)B.anim.t+=dt;if(B.hit)B.hit.t+=dt;if(B.orb)B.orb.t+=dt}
   g.setTransform(1,0,0,1,0,0);
   document.documentElement.classList.toggle('inbattle',mode!=='walk');
-  if(mode==='battle'&&B){drawBattle(tm);$('#ptag').hidden=$('#emoMe').hidden=$('#emoP').hidden=$('#mini').hidden=true}else{drawWorld(tm);drawMini(tm)}
+  if(mode==='battle'&&B){drawBattle(tm);$('#ptag').hidden=$('#emoMe').hidden=$('#emoP').hidden=$('#mini').hidden=true}else{drawWorld(tm);drawFW(tm);drawMini(tm)}
   requestAnimationFrame(loop)}
-mapInit();ensureDaily();annivSetup();hud();if(isAnniv())setTimeout(()=>toast('今天是你們的紀念日!營地有驚喜喔!'),1500);
+mapInit();ensureDaily();annivSetup();eventSetup();hud();if(XMAS())setTimeout(()=>toast('🎄 聖誕季節!營地的聖誕樹有禮物日曆。'),1500);if(NYE())setTimeout(()=>toast('🎆 跨年夜!到營地一起看煙火吧!'),1500);if(isAnniv())setTimeout(()=>toast('今天是你們的紀念日!營地有驚喜喔!'),1500);
 if(!G.party.length)starter();else{hint()}
 requestAnimationFrame(loop);
 }
