@@ -34,6 +34,7 @@ canvas#cv{display:block;image-rendering:pixelated;touch-action:none}
 #box{background:var(--panel);border:3px solid #efe6d8;margin-top:6px;padding:8px 12px;min-height:3.6em;font-size:16px;cursor:pointer;position:relative}
 #box.wait::after{content:"▼";position:absolute;right:10px;bottom:4px;font-size:12px;color:var(--amber);animation:b 0.8s steps(2) infinite}
 @keyframes b{50%{opacity:0}}
+#ptag{position:absolute;transform:translate(-50%,-100%);background:rgba(26,20,38,.85);color:#ffd0e4;border:1px solid #ff7ab8;font-size:12px;padding:0 6px;white-space:nowrap;pointer-events:none}
 #flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
 .ctl{margin-top:14px}
 .joy{width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,#2a2238 0 55%,#1a1426 56%);border:3px solid var(--stone);position:relative;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;box-shadow:inset 0 0 0 10px rgba(255,255,255,.03)}
@@ -95,6 +96,7 @@ h3{margin:14px 0 4px;font-size:17px;color:var(--cyan)}
       <canvas id="cv" aria-label="遊戲畫面"></canvas>
       <div class="card" id="foeCard" hidden><div class="nm"><span id="fN"></span><span id="fL"></span></div><div class="bar"><i id="fH"></i></div></div>
       <div class="card" id="meCard" hidden><div class="nm"><span id="mN"></span><span id="mL"></span></div><div class="bar"><i id="mH"></i></div><div class="nm" style="font-size:12px"><span></span><span id="mT"></span></div><div class="bar xp"><i id="mX"></i></div></div>
+      <div id="ptag" hidden></div>
       <div id="flash"></div>
     </div>
     <div id="box"></div>
@@ -122,7 +124,7 @@ h3{margin:14px 0 4px;font-size:17px;color:var(--cyan)}
       <li>對著營火按 A 會讓全隊回復。洞窟裡的寶箱有捕捉球。</li>
       <li>洞窟裡有 5 位訓練家,走進他們的視線就會被挑戰。打贏可以拿到捕捉球,最深處的岩漿區有洞窟之主。</li>
       <li>有些怪獸到了一定等級會進化:焰鼠、苔龜、泡泡蠑在 Lv14,菇菇、礦蟲在 Lv12。</li>
-      <li>按「連線」和朋友輸入同一個房間代碼,就能交換怪獸或對戰。兩個人要同時打開遊戲。</li>
+      <li>按「連線」和朋友輸入同一個房間代碼,就能在同一張地圖一起探索、交換怪獸或對戰。關掉連線視窗也會保持連線,走到對方旁邊按 A 就能交換或對戰。</li>
       <li>遊戲會自動存檔在這台裝置上。</li>
     </ol>
     <div class="row2"><button class="mb" id="saveMove">存檔搬家(匯出/匯入)</button><button class="mb" id="reset">重新開始(刪除存檔)</button></div>
@@ -223,7 +225,8 @@ function person(dir,fr,pal){return mk(16,18,c=>{
   if(dir==='left'){if(pal.lamp)Rr(c,2,2,2,2,'#fff6a0');Rr(c,9,4,4,4,pal.hair);Rr(c,4,6,1,2,'#1a1420')}
   if(dir==='right'){if(pal.lamp)Rr(c,12,2,2,2,'#fff6a0');Rr(c,3,4,4,4,pal.hair);Rr(c,11,6,1,2,'#1a1420')}
 })}
-const PSPR={},PPAL={shirt:'#2f9a8a',pants:'#2a3550',hair:'#5a3424',hat:'#e0a030',lamp:1,bag:1};
+const PSPR={},PPAL={shirt:'#2f9a8a',pants:'#2a3550',hair:'#5a3424',hat:'#e0a030',lamp:1,bag:1},PSPR2={},PPAL2={shirt:'#e86aa8',pants:'#3a2a50',hair:'#3a2418',hat:'#8fd8ff',lamp:1,bag:1};
+for(const dir of['down','up','left','right'])for(let fr=0;fr<3;fr++)PSPR2[dir+fr]=person(dir,fr,PPAL2);
 for(const dir of['down','up','left','right'])for(let fr=0;fr<3;fr++)PSPR[dir+fr]=person(dir,fr,PPAL);
 const TRAINERS=[
   {n:'小礦工阿明',d:[9,13],pal:{shirt:'#c0603a',pants:'#3a3550',hair:'#2a1a14',hat:'#e0a030',lamp:1},team:[['grub',6],['shroom',6]],orbs:3,hi:'喂!你也是來挖礦的嗎?跟我比一場!',bye:'可惡,我的礦蟲還要再練練…',after:'聽說越深的地方,寶石越大顆喔。'},
@@ -325,9 +328,11 @@ function drawWorld(tm){MLIGHT=[];LAVAL=[];
   for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)drawTile(x,y,x*TS-camX,y*TS-camY,tm);
   const lights=[];
   for(const c of CRYS){if(c.x<x0-2||c.x>x1+2||c.y<y0-2||c.y>y1+2)continue;const sx=c.x*TS-camX+c.o,sy=c.y*TS-camY+10;Rr(g,sx,sy-1,2,5,c.c);Rr(g,sx+2,sy+1,2,3,c.c);Rr(g,sx,sy,1,2,'#fff');lights.push([sx+1,sy+2,30,c.c])}
-  const pRow=P.y;let drawn=false;const drawP=()=>{const f=P.moving?(Math.floor(P.walk*3)%2?1:2):0;Rr(g,Math.round(px-camX)+4,Math.round(py-camY)+13,8,2,'rgba(0,0,0,.4)');g.drawImage(PSPR[P.dir+f],Math.round(px-camX),Math.round(py-camY)-3)};
+  const pRow=P.y;let drawn=false,drawnQ=false;const Q=PP&&mode==='walk'?PP:null,qx=Q?Math.round((Q.x-.5)*TS-camX):0,qy=Q?Math.round((Q.y-.5)*TS-camY):0;
+  const drawQ=()=>{if(!Q)return;const f=Q.m?(Math.floor(performance.now()/160)%2?1:2):0;Rr(g,qx+4,qy+13,8,2,'rgba(0,0,0,.4)');g.drawImage(PSPR2[Q.d+f],qx,qy-3);if(Q.b){Rr(g,qx+5,qy-14,7,10,'#fff');Rr(g,qx+7,qy-12,3,4,'#ff7a1a');Rr(g,qx+7,qy-7,3,2,'#ff7a1a')}};const drawP=()=>{const f=P.moving?(Math.floor(P.walk*3)%2?1:2):0;Rr(g,Math.round(px-camX)+4,Math.round(py-camY)+13,8,2,'rgba(0,0,0,.4)');g.drawImage(PSPR[P.dir+f],Math.round(px-camX),Math.round(py-camY)-3)};
   for(let y=y0;y<=y1;y++){
     if(!drawn&&y>pRow){drawP();drawn=true}
+    if(Q&&!drawnQ&&y>Math.floor(Q.y)){drawQ();drawnQ=true}
     for(let x=x0;x<=x1;x++){const o=OBJ.get(ix(x,y));if(!o||x<0||y<0||x>=MW||y>=MH)continue;const sx=x*TS-camX,sy=y*TS-camY;
       if(o.k==='chest')g.drawImage(CHEST[G.opened.includes(o.id)?1:0],sx,sy);
       else if(o.k==='sign')g.drawImage(SIGN,sx,sy);
@@ -338,8 +343,9 @@ function drawWorld(tm){MLIGHT=[];LAVAL=[];
       else if(o.k==='torch'){Rr(g,sx+7,sy+6,2,9,'#6a4a2a');flame(sx+8,sy+6,tm,1);lights.push([sx+8,sy+4,58+Math.sin(tm*9+x)*3,'#ff9a3a'])}
       else if(o.k==='fire'){Rr(g,sx+2,sy+11,12,3,'#5a3a24');Rr(g,sx+4,sy+9,8,2,'#7a5236');for(let i=0;i<4;i++)Rr(g,sx+1+i*4,sy+13,3,2,'#6b6d75');flame(sx+8,sy+9,tm,2);lights.push([sx+8,sy+6,96+Math.sin(tm*7)*5,'#ffa040'])}}
   }
-  if(!drawn)drawP();
-  lights.push([px-camX+8,py-camY+4,92,'#fff0c0']);for(const[mx,my,mc]of MLIGHT)lights.push([mx,my,22,mc]);for(const[lx,ly]of LAVAL)lights.push([lx,ly,34,'#ff6a1a']);
+  if(!drawn)drawP();if(Q&&!drawnQ)drawQ();
+  lights.push([px-camX+8,py-camY+4,92,'#fff0c0']);if(Q)lights.push([qx+8,qy+4,80,'#ffd0e8']);
+  placeTag(Q,qx,qy);for(const[mx,my,mc]of MLIGHT)lights.push([mx,my,22,mc]);for(const[lx,ly]of LAVAL)lights.push([lx,ly,34,'#ff6a1a']);
   lg.globalCompositeOperation='source-over';lg.clearRect(0,0,LW,LH);lg.fillStyle='rgba(5,3,12,.9)';lg.fillRect(0,0,LW,LH);
   lg.globalCompositeOperation='destination-out';for(const l of lights)drawLightHole(l[0],l[1],l[2]);
   g.drawImage(lc,0,0);
@@ -439,6 +445,7 @@ function cards(){
 }
 function hint(){
   if(mode!=='walk'||busy)return;const[dx,dy]=DIR[P.dir],o=OBJ.get(ix(P.x+dx,P.y+dy));
+  if(!o&&PP&&Math.hypot(PP.x-P.fx,PP.y-P.fy)<1.6){box.textContent=PP.name+':按 A 交換或對戰。';return}
   box.textContent=o&&o.k==='fire'?'營火:按 A 休息,全隊回復。':o&&o.k==='chest'&&!G.opened.includes(o.id)?'寶箱:按 A 打開。':o&&o.k==='sign'?'告示牌:按 A 閱讀。':o&&o.k==='pet'?SP[o.id].n+'正開心地看著你!按 A 打招呼。':o&&o.k==='legend'?'一隻巨大的水晶龍在沉睡…按 A 靠近。':o&&o.k==='npc'?TRAINERS[o.id].n+':按 A 說話。':tileAt(P.x,P.y)===MOSS?'發光的苔蘚沙沙作響…':'探索洞窟吧!在發光的苔蘚上會遇到怪獸。';
 }
 
@@ -464,7 +471,9 @@ async function challenge(id){
 }
 async function interact(){
   if(sayRes){sfx('blip');sayRes();return}
-  if(mode!=='walk'||busy)return;const[dx,dy]=DIR[P.dir],o=OBJ.get(ix(P.x+dx,P.y+dy));if(!o)return;
+  if(mode!=='walk'||busy)return;const[dx,dy]=DIR[P.dir],o=OBJ.get(ix(P.x+dx,P.y+dy));
+  if(!o&&PP&&Math.hypot(PP.x-P.fx,PP.y-P.fy)<1.6){stopInput();return olPane()}
+  if(!o)return;
   busy=true;
   if(o.k==='fire'){for(const m of G.party)m.hp=stat(m,'hp');save();await say('你在營火旁休息了一下。全隊都恢復了!',2500)}
   else if(o.k==='sign')await say('「苔蘚會發光的地方,就有怪獸住著。越往深處走,越危險。」',3500);
@@ -606,10 +615,29 @@ async function joinRoom(code,name){
   OL.err='';OL.name=name;OL.code=code;try{localStorage.setItem('cave-mon-nick',name)}catch(e){}
   if(!LOBBY){OL.err='這裡目前沒辦法連線(連線設定還沒完成,或網路有問題)。';return olPane()}
   try{OL.room=await LOBBY.join('cm-'+code)}catch(e){OL.room=null;OL.err='進不了房間,請稍後再試。';return olPane()}
-  OL.room.onPeers(()=>sync(),()=>{OL.room=null;OL.err='連線中斷了,請重新進入房間。';if(OL.view)olPane()});
+  try{OL.room.on('pos',onPos)}catch(e){}OL.lastSend=0;
+  OL.room.onPeers(()=>{OL.lastSend=0;sync()},()=>{OL.room=null;OL.err='連線中斷了,請重新進入房間。';if(OL.view)olPane()});
   pres();olPane();
 }
-async function leaveRoom(){const r=OL.room;OL.room=null;OL.trade=null;OL.offerRef=null;OL.duel=null;OL.msg='';if(r){try{await r.leave()}catch(e){}}olPane()}
+let PP=null;OL.lastSend=0;OL.lastPos='';
+function onPos(msg){if(!msg||msg.sameTab||msg.isMe&&msg.sameTab)return;const d=msg.data;if(!d||typeof d!=='object')return;const x=+d.x,y=+d.y;if(!(x>=0&&y>=0&&x<MW&&y<MH))return;
+  const dir=['up','down','left','right'].includes(d.d)?d.d:'down';
+  if(!PP||PP.peer!==msg.peer)PP={peer:msg.peer,x,y};Object.assign(PP,{tx:x,ty:y,d:dir,m:d.m?1:0,b:d.b?1:0,at:performance.now()});}
+function netTick(dt){
+  if(!OL.room){PP=null;return}
+  const o=opp();if(!o||(PP&&performance.now()-PP.at>8000))PP=null;
+  if(PP){const k=Math.min(1,dt*10);PP.x+=(PP.tx-PP.x)*k;PP.y+=(PP.ty-PP.y)*k;if(Math.hypot(PP.tx-PP.x,PP.ty-PP.y)>4){PP.x=PP.tx;PP.y=PP.ty}PP.name=String((o&&o.presence&&o.presence.name)||'朋友').slice(0,12)}
+  const now=performance.now(),st={x:Math.round(P.fx*100)/100,y:Math.round(P.fy*100)/100,d:P.dir,m:P.moving&&mode==='walk'?1:0,b:mode==='battle'?1:0},sig=JSON.stringify(st);
+  if((sig!==OL.lastPos&&now-OL.lastSend>150)||now-OL.lastSend>2000){OL.lastPos=sig;OL.lastSend=now;try{OL.room.emit('pos',st).catch(()=>{})}catch(e){}}
+}
+function placeTag(Q,qx,qy){const el=$('#ptag');if(!Q||mode!=='walk'){el.hidden=true;return}
+  const off=(scr.clientWidth-LW*SC)/2,inside=qx>-8&&qx<LW-8&&qy>-8&&qy<LH;let x=(qx+8)*SC+off,y=(qy-6)*SC,txt=PP.name;
+  if(!inside){const cx=LW/2,cy=LH/2,dx=qx+8-cx,dy=qy-cy,s=Math.min((LW/2-28)/Math.abs(dx||1e-6),(LH/2-14)/Math.abs(dy||1e-6));x=(cx+dx*s)*SC+off;y=(cy+dy*s+10)*SC;
+    const a=Math.atan2(dy,dx),ar=['→','↘','↓','↙','←','↖','↑','↗'][(Math.round(a/(Math.PI/4))+8)%8];txt=ar+' '+PP.name+' '+Math.round(Math.hypot(PP.x-P.fx,PP.y-P.fy))+'格'}
+  el.textContent=txt;el.style.left=x+'px';el.style.top=y+'px';el.hidden=false}
+function goToPartner(){if(!PP||mode!=='walk')return;const bx=Math.floor(PP.tx),by=Math.floor(PP.ty);
+  for(let r=1;r<4;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){const x=bx+dx,y=by+dy;if(walk(x,y)){P.x=x;P.y=y;P.fx=x+.5;P.fy=y+.5;G.x=x;G.y=y;ov.hidden=true;OL.view=false;hud();hint();sfx('pop');return}}}
+async function leaveRoom(){const r=OL.room;OL.room=null;PP=null;OL.trade=null;OL.offerRef=null;OL.duel=null;OL.msg='';if(r){try{await r.leave()}catch(e){}}olPane()}
 function olPane(){
   OL.view=OL.room?'room':'form';const o=opp(),op=o?o.presence||{}:{},on=esc(op.name||'朋友');
   if(!OL.room){pane.innerHTML=`<div class="ol"><h2>和朋友連線</h2><p>兩個人同時打開遊戲,輸入<b>同一個房間代碼</b>,就能交換怪獸或對戰。</p>
@@ -621,7 +649,7 @@ function olPane(){
   if(!o)h+=`<p>等對方進入房間…請對方也輸入代碼「${esc(OL.code)}」。</p>`;
   else{const L=cleanMon(op.lead);h+=`<div class="peer">${L?`<img src="${MURL[L.sp]}" alt="">`:''}<div><b>${on}</b> 在房間裡<br><small>${L?'首發:'+SP[L.sp].n+' Lv'+L.lv:''}</small></div></div>`;
     const ot=op.trade,om=ot&&cleanMon(ot.mon),mm=OL.trade&&OL.offerRef,waiting=OL.trade&&OL.trade.ok;
-    h+=`<h3>交換怪獸</h3><div class="offer"><div><small>你要給的</small><br>${mm?`<img src="${MURL[mm.sp]}" alt=""><br>${SP[mm.sp].n} Lv${mm.lv}`:'還沒選'}</div><div><small>${on} 要給的</small><br>${om?`<img src="${MURL[om.sp]}" alt=""><br>${SP[om.sp].n} Lv${om.lv}${ot.ok?'<br><small>對方已確定</small>':''}`:'還沒選'}</div></div>
+    h+=`${PP?`<button class="mb" data-a="olGo" style="width:100%;margin-bottom:6px">傳送到 ${on} 身邊</button>`:''}<h3>交換怪獸</h3><div class="offer"><div><small>你要給的</small><br>${mm?`<img src="${MURL[mm.sp]}" alt=""><br>${SP[mm.sp].n} Lv${mm.lv}`:'還沒選'}</div><div><small>${on} 要給的</small><br>${om?`<img src="${MURL[om.sp]}" alt=""><br>${SP[om.sp].n} Lv${om.lv}${ot.ok?'<br><small>對方已確定</small>':''}`:'還沒選'}</div></div>
     <div class="row2"><button class="mb" data-a="olPick">${mm?'換一隻':'選一隻怪獸'}</button><button class="mb" data-a="olOk"${mm&&om&&!waiting?'':' disabled'}>${waiting?'等對方確定…':'確定交換'}</button></div>`;
     const od=op.duel&&!op.duel.quit;
     h+=`<h3>對戰</h3><p>${OL.duel?'已經發出挑戰,等對方也按「對戰」…':od?on+' 想跟你對戰!按「對戰」接受。':'兩個人都按「對戰」就會開始。用的是隊伍裡的怪獸,打完會恢復原狀,不會影響存檔。'}</p>
@@ -635,6 +663,7 @@ function olPickPane(){OL.view='pick';const rows=[...G.party.map((m,i)=>['p',i,m]
 pane.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a||'';if(!a.startsWith('ol'))return;
   if(a==='olJoin'){const nm=$('#olName').value.trim().slice(0,10)||'訓練家',cd=$('#olCode').value.trim().toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,12);if(!cd){OL.name=nm;OL.err='請輸入房間代碼(英文或數字)。';return olPane()}joinRoom(cd,nm)}
   else if(a==='olLeave')leaveRoom();
+  else if(a==='olGo')goToPartner();
   else if(a==='olPick')olPickPane();
   else if(a==='olBack')olPane();
   else if(a.startsWith('olOff')){const w=a[5],m=(w==='p'?G.party:G.box)[+a.slice(6)];if(!m)return;OL.offerRef=m;OL.trade={n:rid(),mon:packMon(m),ok:null,done:false};OL.msg='';pres();olPane()}
@@ -763,6 +792,7 @@ function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;const tm=t/1000;if(
   if(mode==='walk'&&!busy&&ov.hidden){
     moveStep(dt);
   }
+  netTick(dt);
   if(B){B.t+=dt;if(B.evo)B.evo.t+=dt;if(B.anim)B.anim.t+=dt;if(B.hit)B.hit.t+=dt;if(B.orb)B.orb.t+=dt}
   g.setTransform(1,0,0,1,0,0);
   if(mode==='battle'&&B)drawBattle(tm);else drawWorld(tm);

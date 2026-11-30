@@ -1,6 +1,6 @@
 // 晶洞怪獸:線上交換/對戰用的 Supabase Realtime Presence 連線。
 // 需要 Vercel 環境變數 VITE_SUPABASE_URL 與 VITE_SUPABASE_ANON_KEY(跟 SYNC 相同)。
-// 只用 Realtime Presence,不會讀寫任何資料表。
+// 只用 Realtime Presence 與 Broadcast,不會讀寫任何資料表。
 import { createClient } from '@supabase/supabase-js';
 
 const url = import.meta.env.VITE_SUPABASE_URL;
@@ -29,6 +29,16 @@ if (url && key) {
       for (const h of handlers) { try { h({ peers, joined: [], left: [], updated: [] }); } catch (e) { console.error(e); } }
     };
 
+    // 位置等即時訊息用 Broadcast(event 'm' 包著 topic),要在 subscribe 前註冊。
+    const topicHandlers = {};
+    ch.on('broadcast', { event: 'm' }, ({ payload }) => {
+      if (!payload || typeof payload.t !== 'string') return;
+      const list = topicHandlers[payload.t];
+      if (!list) return;
+      const msg = { topic: payload.t, data: payload.d, peer: String(payload.p || ''), by: null, isMe: payload.p === myId, sameTab: payload.p === myId, kind: 'viewer', guest: false };
+      for (const h of list) { try { h(msg); } catch (e) { console.error(e); } }
+    });
+
     ch.on('presence', { event: 'sync' }, rebuild)
       .on('presence', { event: 'join' }, rebuild)
       .on('presence', { event: 'leave' }, rebuild);
@@ -43,8 +53,13 @@ if (url && key) {
       onPeers(h) { handlers.push(h); return () => { handlers = handlers.filter((x) => x !== h); }; },
       connected: () => ch.state === 'joined',
       async leave() { handlers = []; await sb.removeChannel(ch); },
-      async emit() {},
-      on: () => () => {},
+      async emit(topic, data) {
+        if (ch.state === 'joined') await ch.send({ type: 'broadcast', event: 'm', payload: { t: topic, d: data, p: myId } });
+      },
+      on(topic, h) {
+        (topicHandlers[topic] = topicHandlers[topic] || []).push(h);
+        return () => { topicHandlers[topic] = topicHandlers[topic].filter((x) => x !== h); };
+      },
     };
 
     ch.subscribe(async (status) => {
