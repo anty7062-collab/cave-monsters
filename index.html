@@ -127,7 +127,7 @@ html.mob .side{flex:none}html.mob .ctl{margin-top:0}html.mob .how{display:none}
 html.mob.sideopen .how{display:block;position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top));bottom:calc(8px + env(safe-area-inset-bottom));overflow:auto;z-index:4;margin:0;touch-action:pan-y}
 html.mob .ow{display:block}html.mob .ab{display:block}
 html.mob .sbtns{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}html.mob .sbtns .round.sm{height:38px;font-size:13px;padding:0 2px;border-radius:10px}
-html.mob .joy.over{position:absolute;left:10px;bottom:10px;width:124px;height:124px;opacity:.5;z-index:3;border-width:2px}html.mob .joy.over:active,html.mob .joy.over.on{opacity:.85}
+html.mob .joy.over{position:absolute;left:10px;bottom:10px;width:124px;height:124px;opacity:.5;z-index:3;border-width:2px}html.mob .joy.over:active,html.mob .joy.over.on{opacity:.85}html.mob .joy.over.float{transition:none}html.mob .screen{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 html.mob .joy.over .knob{width:54px;height:54px;margin:-27px 0 0 -27px}
 html.mob #btnA.over{position:absolute;right:14px;bottom:22px;width:72px;height:72px;opacity:.75;z-index:3;font-size:24px}
 html.mob #bCtl{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}html.mob #bCtl button.mb{min-height:46px;font-size:15px;padding:3px 8px}html.mob #bCtl button.mb small{font-size:11px}
@@ -1766,7 +1766,15 @@ joy.addEventListener('pointerdown',e=>{e.preventDefault();joy.classList.add('on'
 joy.addEventListener('pointermove',e=>{if(e.pointerId===jid)joyAt(e)});
 for(const ev of['pointerup','pointercancel','lostpointercapture'])joy.addEventListener(ev,e=>{if(e.pointerId===jid){jid=null;JV.x=JV.y=0;knob.style.transform='';joy.classList.remove('on')}});
 document.addEventListener('touchmove',e=>{if(!document.documentElement.classList.contains('mob'))return;if(e.target.closest('#pane,.how,.hud,#emoBar'))return;e.preventDefault()},{passive:false});
-function stopInput(){KD.clear();JV.x=JV.y=0;jid=null;knob.style.transform=''}
+/* floating joystick on phones: touch anywhere on the game screen and the stick appears under your finger */
+let jfloat=false;
+function joyHome(){jfloat=false;joy.style.left=joy.style.top=joy.style.bottom='';joy.classList.remove('float')}
+scr.addEventListener('pointerdown',e=>{if(!document.documentElement.classList.contains('mob')||mode!=='walk'||!ov.hidden||jid!==null)return;if(e.target.closest('button,#mini,#joy,a,input'))return;
+  e.preventDefault();const r=scr.getBoundingClientRect(),h=joy.offsetWidth/2||62,x=Math.max(h-20,Math.min(r.width-h+20,e.clientX-r.left)),y=Math.max(h-20,Math.min(r.height-h+20,e.clientY-r.top));
+  joy.style.left=(x-h)+'px';joy.style.top=(y-h)+'px';joy.style.bottom='auto';joy.classList.add('on','float');jfloat=true;jid=e.pointerId;try{scr.setPointerCapture(jid)}catch(_){}joyAt(e)});
+scr.addEventListener('pointermove',e=>{if(jfloat&&e.pointerId===jid)joyAt(e)});
+for(const ev of['pointerup','pointercancel','lostpointercapture'])scr.addEventListener(ev,e=>{if(jfloat&&e.pointerId===jid){jid=null;JV.x=JV.y=0;knob.style.transform='';joy.classList.remove('on');joyHome()}});
+function stopInput(){KD.clear();JV.x=JV.y=0;jid=null;knob.style.transform='';if(jfloat)joyHome()}
 function inputVec(){let x=JV.x,y=JV.y;for(const k of KD){x+=KV[k][0];y+=KV[k][1]}const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}return[x,y,Math.min(1,m)]}
 const freeAt=(x,y)=>walk(Math.floor(x-.3),Math.floor(y-.2))&&walk(Math.floor(x+.3),Math.floor(y-.2))&&walk(Math.floor(x-.3),Math.floor(y+.3))&&walk(Math.floor(x+.3),Math.floor(y+.3));
 function rideRole(){if(!OL.room||!OL.ride||!PP)return null;const o=opp(),r=o&&o.presence&&o.presence.ride;if(!r||typeof r.id!=='string')return null;if(PP.w!==WORLD&&!(OL.ride.id<r.id))return'passenger';if(PP.w!==WORLD)return null;return OL.ride.id<r.id?'driver':'passenger'}
