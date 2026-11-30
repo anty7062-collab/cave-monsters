@@ -1375,9 +1375,9 @@ async function plotAct(id){csInit();const q=G.cs.plots[id],now=Date.now(),who=PP
     if(q.h.length>=2||pids(q)<2)G.cs.plots[id]={c:null,pt:now,w:[],h:[]};bump('harvest');csChanged();hud();jingle('joy');await say('收成了'+CROPS[c].n+'!得到 '+t+'!',2500);return}
   const last=myLastW(q);
   if(now-last<W_CD){const h=Math.ceil((W_CD-(now-last))/36e5*10)/10;await say(CROPS[q.c].n+'已經澆過水了('+q.w.length+'/'+(pids(q)>=2?W_NEED:6)+')。大約 '+h+' 小時後可以再澆。',2800);return}
-  q.w.push([G.pid,now]);bump('water');csChanged();sfx('pop');await say('幫'+CROPS[q.c].n+'澆了水!('+q.w.length+'/'+(pids(q)>=2?W_NEED:6)+')'+(ripe(q)?'可以收成了!':pids(q)<2?'兩個人都澆水會長得更快喔。':''),2500)}
+  q.w.push([G.pid,now]);bump('water');csChanged();if(ripe(q)&&!opp())pushNotify('farm');sfx('pop');await say('幫'+CROPS[q.c].n+'澆了水!('+q.w.length+'/'+(pids(q)>=2?W_NEED:6)+')'+(ripe(q)?'可以收成了!':pids(q)<2?'兩個人都澆水會長得更快喔。':''),2500)}
 pane.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a||'';
-  if(a==='bdSend'){const tx=($('#bdTxt').value||'').trim().slice(0,100);if(!tx)return;csInit();G.cs.notes.push({id:rid(),pid:G.pid,from:(OL.name||'我').slice(0,12),t:Date.now(),txt:tx});G.cs.notes=G.cs.notes.slice(-40);$('#bdTxt').value='';csChanged();sfx('pop');boardPane(1)}
+  if(a==='bdSend'){const tx=($('#bdTxt').value||'').trim().slice(0,100);if(!tx)return;csInit();G.cs.notes.push({id:rid(),pid:G.pid,from:(OL.name||'我').slice(0,12),t:Date.now(),txt:tx});G.cs.notes=G.cs.notes.slice(-40);$('#bdTxt').value='';csChanged();if(!opp())pushNotify('note');sfx('pop');boardPane(1)}
   else if(a.startsWith('plant:')){const[,i,c]=a.split(':');csInit();if(!CROPS[c])return;const q=G.cs.plots[+i];if(q&&q.c&&!(ripe(q)&&q.h.includes(G.pid)))return;const now=Date.now();G.cs.plots[+i]={c,pt:now,w:[[G.pid,now]],h:[]};bump('plant');csChanged();ov.hidden=true;box.textContent='種下了'+CROPS[c].n+',也順便澆了水!';sfx('pop')}});
 /* ---- mini games ---- */
 let MG=null;const MGSEEN=new Set(),MGN={race:'賽跑',fish:'釣魚比賽',rps:'猜拳'},RPS={r:1,my:{},op:{},res:null},FPT={fish:1,newt:2,jelly:2,crab:2,starfish:2,clown:3,torrent:5,abyss:5};
@@ -1663,11 +1663,11 @@ $('#btnMap').addEventListener('click',()=>mapPane());
 function setPane(){if(busy&&mode==='walk')return;OL.view=false;stopInput();
   const sl=(id,v,l)=>`<label style="display:block;margin:10px 0"><span>${l}:<b id="${id}V">${Math.round(v*100)}%</b></span><input type="range" id="${id}" min="0" max="1" step="0.05" value="${v}" style="width:100%;height:32px"></label>`;
   const ch=(id,cur,opts)=>`<div class="row2" style="grid-template-columns:repeat(${opts.length},minmax(0,1fr))">${opts.map(([v,l])=>`<button class="mb" data-a="set:${id}:${v}" style="${+cur===v?'border-color:var(--amber);color:var(--amber)':''}">${l}</button>`).join('')}</div>`;
-  ACC.view='set';pane.innerHTML=`<h2>設定</h2>${acctSection()}<h3>聲音</h3>${sl('sMv',SET.mv,'音樂音量')}${sl('sSv',SET.sv,'音效音量')}<p><small>上方的「聲音」按鈕可以一鍵關掉全部聲音。</small></p>
+  ACC.view='set';pane.innerHTML=`<h2>設定</h2>${acctSection()}${pushSection()}<h3>聲音</h3>${sl('sMv',SET.mv,'音樂音量')}${sl('sSv',SET.sv,'音效音量')}<p><small>上方的「聲音」按鈕可以一鍵關掉全部聲音。</small></p>
   <h3>文字速度</h3>${ch('ts',SET.ts,[[1.5,'慢'],[1,'普通'],[.6,'快']])}<h3>走路速度</h3>${ch('ws',SET.ws,[[1,'普通'],[1.3,'快'],[1.6,'超快']])}
   <h3>小地圖</h3>${ch('mini',G.miniOff?0:1,[[1,'顯示'],[0,'隱藏']])}<h3>震動</h3>${ch('vib',SET.vib===0?0:1,[[1,'開'],[0,'關']])}<p><small>iPhone 的瀏覽器不支援震動。</small></p>
   ${document.querySelector('link[rel=manifest]')?`<h3>加到主畫面</h3><button class="mb" data-a="pwa" style="width:100%">📱 加到手機主畫面</button><p id="pwaMsg"><small>加到主畫面後,點圖示就能全螢幕玩,像 App 一樣。</small></p>`:''}`;
-  ov.hidden=false;
+  ov.hidden=false;pushStatus();
   for(const[id,k]of[['sMv','mv'],['sSv','sv']])$('#'+id).addEventListener('input',e=>{SET[k]=+e.target.value;$('#'+id+'V').textContent=Math.round(SET[k]*100)+'%';auInit();auVol();try{localStorage.setItem('cave-mon-set',JSON.stringify(SET))}catch(_){}if(k==='sv')sfx('blip')});
 }
 pane.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a||'';if(!a.startsWith('set:'))return;const[,k,v]=a.split(':');
@@ -1700,6 +1700,7 @@ function starter(){
 }
 
 /* ---------- online: trade & duel ---------- */
+setTimeout(()=>{const j0=joinRoom;joinRoom=async function(c,n){const r=await j0(c,n);if(OL.room)pushOnJoin();return r}},0);
 const OL={gifts:new Set(),pend:null,room:null,code:'',name:'',trade:null,offerRef:null,duel:null,fair:true,view:false,err:'',msg:'',sig:'',noted:''};
 try{OL.name=localStorage.getItem('cave-mon-nick')||''}catch(e){}
 let LOBBY=null;
@@ -2006,6 +2007,21 @@ function cloudBind(){const m=t=>{const el=$('#svMsg');if(el)el.textContent=t};
   const fc=$('#cdForce');if(fc)fc.addEventListener('click',async()=>{const r=await cloudPush(true);savePane();m(r==='ok'?'已用這台的存檔蓋過雲端。':'失敗了,請稍後再試。')});
   const off=$('#cdOff');if(off)off.addEventListener('click',()=>{delete G.cloud;save();savePane();m('已關閉雲端存檔(雲端的資料還在)。')});
 }
+/* ---- push notifications ---- */
+const PUSH=()=>window.CAVE_PUSH||null;
+function devId(){let d='';try{d=localStorage.getItem('cave-dev')||''}catch(e){}if(!d){d=rid()+rid()+rid();try{localStorage.setItem('cave-dev',d)}catch(e){}}return d}
+function pushNotify(kind){const P=PUSH();if(!P||!OL.code)return;P.notify(OL.code,devId(),kind,(OL.name||'朋友').slice(0,12))}
+function pushSection(){const P=PUSH();let body;if(!P)body='<p><small>手機通知只能在 cave-monsters.vercel.app 使用。</small></p>';
+  else if(!P.supported())body='<p><small>這個瀏覽器不支援通知。iPhone 要先「加入主畫面」,再從主畫面的圖示打開遊戲才可以。</small></p>';
+  else if(!OL.code)body='<p><small>先到「連線」進入你們的房間,再回來開啟通知。</small></p>';
+  else body=`<p id="puSt"><small>檢查中…</small></p><div class="row2"><button class="mb" data-a="pu:on">開啟通知</button><button class="mb" data-a="pu:off">關閉通知</button></div>`;
+  return`<h3>🔔 手機通知</h3><p><small>對方上線、在留言板留言、菜園成熟時,手機會跳出通知(房間 ${esc(OL.code||'-')})。</small></p>${body}`}
+async function pushStatus(){const el=$('#puSt'),P=PUSH();if(!el||!P)return;let on=false;try{on=await P.enabled()}catch(e){}el.innerHTML=on?'<b style="color:var(--cyan)">通知已開啟 ✓</b>':'<small>通知還沒開啟。</small>'}
+async function pushOnJoin(){const P=PUSH();if(!P||!P.supported()||!OL.code)return;try{if(await P.enabled())await P.subscribe(OL.code,devId())}catch(e){}
+  setTimeout(()=>{if(!OL.room||opp())return;let t=0;try{t=+localStorage.getItem('cave-push-on')||0}catch(e){}if(Date.now()-t<20*60e3)return;try{localStorage.setItem('cave-push-on',String(Date.now()))}catch(e){}pushNotify('online')},4000)}
+pane.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a||'';if(!a.startsWith('pu:'))return;const P=PUSH(),el=$('#puSt');if(!P)return;
+  if(a==='pu:on'){if(el)el.innerHTML='<small>開啟中…</small>';try{await P.subscribe(OL.code,devId());if(el)el.innerHTML='<b style="color:var(--cyan)">通知已開啟 ✓</b>'}catch(err){if(el)el.innerHTML=String(err&&err.message)==='denied'?'<small>通知被拒絕了。請到手機的「設定 → 通知」允許這個 App。</small>':'<small>開啟失敗,請稍後再試。</small>'}}
+  else{try{await P.unsubscribe(devId())}catch(err){}if(el)el.innerHTML='<small>通知已關閉。</small>'}});
 /* ---- email login + account cloud save ---- */
 const AUTH=()=>window.CAVE_AUTH||null;let acctBusy=false;const ACC={step:'email',email:'',msg:'',view:null,cloud:null,init:false};
 const acctAt=()=>{try{return localStorage.getItem('cave-acct-at')||''}catch(e){return''}},setAcctAt=t=>{try{localStorage.setItem('cave-acct-at',t)}catch(e){}};
