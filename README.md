@@ -22,3 +22,8 @@
 npm install
 npm run dev
 ```
+
+## 雲端存檔
+
+在 Supabase 的 SQL Editor 執行一次 `supabase/cave_cloud_save.sql`。遊戲裡「存檔搬家」可以開啟雲端存檔,
+會拿到一組代碼;在另一台裝置輸入代碼就能載入。資料表只能透過兩個 RPC 函式存取,代碼只以雜湊值存放。

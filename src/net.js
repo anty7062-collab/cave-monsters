@@ -74,5 +74,18 @@ if (url && key) {
   });
 
   window.CAVE_NET = { join };
+  // 雲端存檔(需要先在 Supabase 執行 supabase/cave_cloud_save.sql)
+  window.CAVE_CLOUD = {
+    async save(code, data, prev, force) {
+      const { data: r, error } = await sb.rpc('cave_cloud_save', { p_code: code, p_data: data, p_prev: prev, p_force: !!force });
+      if (error) throw error;
+      return r;
+    },
+    async load(code) {
+      const { data: r, error } = await sb.rpc('cave_cloud_load', { p_code: code });
+      if (error) throw error;
+      return r;
+    },
+  };
   window.dispatchEvent(new Event('cave-net-ready'));
 }
