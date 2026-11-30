@@ -120,7 +120,7 @@ h3{margin:14px 0 4px;font-size:17px;color:var(--cyan)}
 /* ---- mobile full-screen layout ---- */
 html.mob,html.mob body{height:100%;overflow:hidden;overscroll-behavior:none;touch-action:none}
 html.mob body{position:fixed;inset:0;width:100%}
-html.mob .game{max-width:none;height:100dvh;height:100svh;display:flex;flex-direction:column;gap:4px;padding:calc(4px + env(safe-area-inset-top)) 6px calc(6px + env(safe-area-inset-bottom))}
+html.mob .game{max-width:none;height:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:4px;padding:calc(4px + env(safe-area-inset-top)) 6px calc(6px + env(safe-area-inset-bottom))}
 html.mob .top{margin:0;flex-wrap:nowrap;gap:6px}html.mob .top h1{font-size:18px;white-space:nowrap}html.mob .tb{display:none}
 html.mob .hud{flex-wrap:nowrap;overflow-x:auto;gap:4px;scrollbar-width:none;touch-action:pan-x}html.mob .hud .chip,html.mob #snd{font-size:12px;padding:1px 6px;min-height:24px}html.mob .st b,html.mob .chip b{font-size:13px}
 html.mob .frame{flex:1 1 0;min-height:0;display:flex;flex-direction:column;padding:3px}
@@ -144,7 +144,7 @@ html.mob .pane,html.mob #pane{touch-action:pan-y}
 <meta name="theme-color" content="#120e18">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="晶洞怪獸">
 <script type="module" src="/src/net.js"></script>
 <script type="module" src="/src/pwa.js"></script>
