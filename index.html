@@ -34,6 +34,7 @@ canvas#cv{display:block;image-rendering:pixelated;touch-action:none}
 #box{background:var(--panel);border:3px solid #efe6d8;margin-top:6px;padding:8px 12px;min-height:3.6em;font-size:16px;cursor:pointer;position:relative}
 #box.wait::after{content:"▼";position:absolute;right:10px;bottom:4px;font-size:12px;color:var(--amber);animation:b 0.8s steps(2) infinite}
 @keyframes b{50%{opacity:0}}
+#ntag{position:absolute;transform:translate(-50%,-100%);background:rgba(20,15,30,.9);color:#fff6e0;border:2px solid #ffcf3a;border-radius:6px;font-size:13px;line-height:1.25;padding:2px 8px;white-space:nowrap;pointer-events:none;text-align:center;z-index:3;box-shadow:0 2px 0 rgba(0,0,0,.4)}#ntag b{display:block;font-weight:700}#ntag small{display:block;color:#ffcf3a;font-size:11px}#ntag small:empty{display:none}#ntag::after{content:'';position:absolute;left:50%;bottom:-6px;margin-left:-5px;border:5px solid transparent;border-top-color:#ffcf3a;border-bottom:0}
 #ptag{position:absolute;transform:translate(-50%,-100%);background:rgba(26,20,38,.85);color:#ffd0e4;border:1px solid #ff7ab8;font-size:12px;padding:0 6px;white-space:nowrap;pointer-events:none}
 .cbtn{font:inherit;font-size:15px;color:var(--ink);cursor:pointer;min-height:32px}
 .sbtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.sbtns .round.sm{padding:0 6px;height:40px;font-size:14px}
@@ -183,7 +184,7 @@ html.mob .pane,html.mob #pane{touch-action:pan-y}
       <div class="card" id="foeCard" hidden><div class="nm"><span id="fN"></span><span id="fL"></span></div><div class="bar"><i id="fH"></i></div></div>
       <div class="card" id="alCard" hidden style="left:3%;top:30%;min-width:38%;font-size:12px"><div class="nm"><span id="aN"></span><span id="aL"></span></div><div class="bar"><i id="aH"></i></div></div>
       <div class="card" id="meCard" hidden><div class="nm"><span id="mN"></span><span id="mL"></span></div><div class="bar"><i id="mH"></i></div><div class="nm" style="font-size:12px"><span></span><span id="mT"></span></div><div class="bar xp"><i id="mX"></i></div></div>
-      <canvas id="mini" width="96" height="96" hidden></canvas><div id="ptag" hidden></div><div class="emo" id="emoMe" hidden></div><div class="emo" id="emoP" hidden></div><div id="toast" hidden></div>
+      <canvas id="mini" width="96" height="96" hidden></canvas><div id="ptag" hidden></div><div id="ntag" hidden><b></b><small></small></div><div class="emo" id="emoMe" hidden></div><div class="emo" id="emoP" hidden></div><div id="toast" hidden></div>
       <div id="flash"></div>
     </div>
     <div id="box"></div>
@@ -988,7 +989,7 @@ function drawWorld(tm){MLIGHT=[];LAVAL=[];
   }
   if(FW&&!drawnF&&!RD)drawF();if(!drawn)drawP();if(Q&&!drawnQ)drawQ();if(RD&&!drawnR)drawR();if(Q&&!RD)petPlay(tm,px-camX,py-camY,qx,qy,Q,lead);if(INTRO_SH){const sx=INTRO_SH.x*TS-camX,sy=INTRO_SH.y*TS-camY;g.globalAlpha=.4;E(g,sx+8,sy+8,10,10,'#8a4ad0');g.globalAlpha=1;g.drawImage(INTRO_SH.spr,sx,sy-3);lights.push([sx+8,sy,40,'#b48cff'])}ambient(tm,lights);
   lights.push([px-camX+8,py-camY+4,92,'#fff0c0']);if(Q)lights.push([qx+8,qy+4,80,'#ffd0e8']);
-  placeTag(Q,qx,qy);bubble($('#emoMe'),EM.me,rsn(px-camX),rsn(py-camY));bubble($('#emoP'),Q?EM.p:null,qx,qy);if(G.tmap&&G.tmap.w===WORLD&&Math.hypot(G.tmap.x-P.fx,G.tmap.y-P.fy)<5){const tx=G.tmap.x*TS-camX,ty=G.tmap.y*TS-camY;if(Math.sin(tm*5)>0){Rr(g,tx+4,ty+7,8,2,'#d94a4a');Rr(g,tx+7,ty+4,2,8,'#d94a4a')}if(Math.sin(tm*3+1)>.5)Rr(g,tx+(tm*7|0)%12+2,ty+2,1,1,'#fff');lights.push([tx+8,ty+8,24,'#ffe14a'])}for(const[mx,my,mc]of MLIGHT)lights.push([mx,my,22,mc]);for(const[lx,ly]of LAVAL)lights.push([lx,ly,34,'#ff6a1a']);
+  placeTag(Q,qx,qy);placeNTag(camX,camY);bubble($('#emoMe'),EM.me,rsn(px-camX),rsn(py-camY));bubble($('#emoP'),Q?EM.p:null,qx,qy);if(G.tmap&&G.tmap.w===WORLD&&Math.hypot(G.tmap.x-P.fx,G.tmap.y-P.fy)<5){const tx=G.tmap.x*TS-camX,ty=G.tmap.y*TS-camY;if(Math.sin(tm*5)>0){Rr(g,tx+4,ty+7,8,2,'#d94a4a');Rr(g,tx+7,ty+4,2,8,'#d94a4a')}if(Math.sin(tm*3+1)>.5)Rr(g,tx+(tm*7|0)%12+2,ty+2,1,1,'#fff');lights.push([tx+8,ty+8,24,'#ffe14a'])}for(const[mx,my,mc]of MLIGHT)lights.push([mx,my,22,mc]);for(const[lx,ly]of LAVAL)lights.push([lx,ly,34,'#ff6a1a']);
   if(HOMEW()){g.fillStyle='rgba(255,220,160,.08)';g.fillRect(0,0,LW,LH);return}
   if(isAnniv()){g.fillStyle='rgba(255,122,168,.85)';for(const[a,b,s]of RAIN.slice(0,24)){const x=((a*LW+Math.sin(tm+b*7)*10)%LW+LW)%LW,y=((b*LH+tm*14*s)%LH+LH)%LH;g.fillRect(x|0,y|0,2,2);g.fillRect((x|0)+3,y|0,2,2);g.fillRect((x|0)+1,(y|0)+2,3,2)}}
   if(WORLD==='sea'){g.fillStyle='rgba(20,60,140,.28)';g.fillRect(0,0,LW,LH);for(let i=0;i<5;i++){const x=(i*61+tm*6)%(LW+40)-20;g.fillStyle='rgba(200,240,255,.07)';g.beginPath();g.moveTo(x,0);g.lineTo(x+14,0);g.lineTo(x+40,LH);g.lineTo(x+20,LH);g.fill()}for(let i=0;i<10;i++){const bx=(i*37)%LW,by=LH-((tm*18+i*29)%LH);g.fillStyle='rgba(230,250,255,.6)';g.fillRect(bx|0,by|0,1,1)}return}
@@ -1184,10 +1185,18 @@ function cards(){placeCards();
   $('#mX').style.width=Math.min(100,(m.xp-m.lv**3)/((m.lv+1)**3-m.lv**3)*100)+'%';
   for(const[id,v]of[['fH',f.hp/fm],['mH',m.hp/mh]])$('#'+id).style.background=v>.5?'#5ee36a':v>.2?'#f2cf4c':'#ff5a4a';
 }
-function hint(){hint0();if(DESK()&&mode==='walk')box.textContent=box.textContent.replace(/按 A/g,'按 Z')}
+let HT=null;
+function hint(){hint0();if(DESK()&&mode==='walk')box.textContent=box.textContent.replace(/按 A/g,'按 Z');
+  const el=$('#ntag');if(!el)return;const t=box.textContent;if(!HT||!t){HT=null;el.hidden=true;return}
+  const i=t.search(/按 [AZ]/);let nm=(i>=0?t.slice(0,i):t).replace(/[:!。…\s]+$/,''),act=i>=0?t.slice(i).replace(/。$/,''):'';
+  if(!HT.face)act='轉向這邊'+(act?'再'+act:'');HT.nm=nm;HT.act=act;el.children[0].textContent=nm;el.children[1].textContent=act;box.textContent='';box.classList.add('ntag-on')}
+function placeNTag(camX,camY){const el=$('#ntag');if(!el)return;if(!HT||mode!=='walk'||busy||!ov.hidden){el.hidden=true;return}
+  const off=(scr.clientWidth-LW*SC)/2,qx=HT.x*TS-camX,qy=HT.y*TS-camY;el.style.left=((qx+8)*SC+off)+'px';el.style.top=((qy-3)*SC)+'px';el.hidden=false}
 function hint0(){
-  if(mode!=='walk'||busy)return;const[dx,dy]=DIR[P.dir],o=OBJ.get(ix(P.x+dx,P.y+dy));
-  if(!o&&PP&&Math.hypot(PP.x-P.fx,PP.y-P.fy)<1.6){box.textContent=PP.name+':按 A 交換或對戰。';return}
+  HT=null;if(mode!=='walk'||busy)return;let[dx,dy]=DIR[P.dir],o=OBJ.get(ix(P.x+dx,P.y+dy)),face=true;
+  if(!o)for(const[ax,ay]of[[0,1],[0,-1],[-1,0],[1,0],[-1,-1],[1,-1],[-1,1],[1,1]]){const q=OBJ.get(ix(P.x+ax,P.y+ay));if(q&&q.k!=='torch'&&!(q.k==='chest'&&G.opened.includes(q.id))){o=q;dx=ax;dy=ay;face=false;break}}
+  if(o)HT={x:P.x+dx,y:P.y+dy,face};
+  if(!o&&PP&&PP.w===WORLD&&Math.hypot(PP.x-P.fx,PP.y-P.fy)<1.6){HT={x:PP.x-.5,y:PP.y-.5,face:true};box.textContent=PP.name+':按 A 交換或對戰。';return}
   if(!o&&tileAt(P.x+dx,P.y+dy)===WATER){box.textContent=itemCount('rod')?'水邊:按 A 釣魚。':'水很清澈,好像有魚在游…';return}
   box.textContent=o&&o.k==='stairs'?'地下城的入口:按 A 挑戰。':o&&o.k==='ddown'?'往下一層的樓梯:按 A 前進。':o&&o.k==='dup'?'出口:按 A 回到營地。':o&&o.k==='dchest'?(DOPEN.has(o.id)?'空的寶箱。':'寶箱:按 A 打開。'):o&&o.k==='shack'?'海邊小屋:按 A 逛逛。':o&&o.k==='dive'?'深深的海水:按 A 潛水。':o&&o.k==='surface'?'往上游:按 A 回到海面。':o&&o.k==='pearl'?'閃閃發亮的珍珠:按 A 撿起來。':o&&o.k==='clam'?'巨大的貝殼:按 A 調查。':o&&o.k==='fmush'?'奇怪的蘑菇:按 A 摸摸看。':o&&o.k==='ftree'?'巨大的古樹在看著你…按 A 靠近。':o&&o.k==='icecry'?'冰晶:按 A 點亮。':o&&o.k==='phx'?'冰鳳凰在極光下飛舞!按 A 靠近。':o&&o.k==='care'?'培育屋的奶奶:按 A 寄放怪獸。':o&&o.k==='house'?'我的小屋:按 A 進去。':o&&o.k==='exit'?'門口:按 A 出去。':o&&o.k==='ped'?(WORLD==='visit'?'朋友的展示台:按 A 看看。':'展示台:按 A 擺上喜歡的怪獸。'):o&&o.k==='fur'?FURN[o.t].n+(WORLD==='visit'?'':':按 A 收起來。'):o&&o.k==='anniv'?'紀念日精靈正閃閃發光!按 A 打招呼。':!o&&WORLD==='home'&&tileAt(P.x+dx,P.y+dy)===FLOOR?'空地:按 A 擺家具。':o&&o.k==='gate'?(o.to==='snow'?'往雪山的小路:按 A 前進。':o.to==='beach'?'往海邊的小路:按 A 前進。':'往森林的小路:按 A 回到森林。'):o&&o.k==='npc'&&o.champ&&!champReady()?'':o&&o.k==='ladder'?'往地面的梯子:按 A 爬上去。':o&&o.k==='cave'?'洞窟入口:按 A 回到晶洞營地。':o&&o.k==='spring'?'清澈的泉水:按 A 休息,全隊回復。':o&&o.k==='sign'&&o.f?'告示牌:按 A 閱讀。':o&&o.k==='shop'?'商人:按 A 買東西。':o&&o.k==='fire'?'營火:按 A 休息,全隊回復。':o&&o.k==='chest'&&!G.opened.includes(o.id)?'寶箱:按 A 打開。':o&&o.k==='sign'?'告示牌:按 A 閱讀。':o&&o.k==='pet'?SP[o.id].n+'正開心地看著你!按 A 打招呼。':o&&o.k==='legend'?'一隻巨大的水晶龍在沉睡…按 A 靠近。':o&&o.k==='npc'?TRAINERS[o.id].n+':按 A 說話。':tileAt(P.x,P.y)===MOSS?(WORLD==='forest'?'草叢沙沙作響…':'發光的苔蘚沙沙作響…'):(WORLD==='dungeon'?'找到往下的樓梯!踩到發光的地板會遇到怪獸。':WORLD==='sea'?'在搖曳的海草裡會遇到海底的怪獸。':WORLD==='beach'?'走進海邊的草叢會遇到怪獸。也可以對著海釣魚。':WORLD==='snow'?'走進深深的雪地會遇到雪山的怪獸。':WORLD==='forest'?'走進高高的草叢會遇到森林的怪獸。':'探索洞窟吧!在發光的苔蘚上會遇到怪獸。');
 }
