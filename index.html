@@ -34,6 +34,8 @@ canvas#cv{display:block;image-rendering:pixelated;touch-action:none}
 #box{background:var(--panel);border:3px solid #efe6d8;margin-top:6px;padding:8px 12px;min-height:3.6em;font-size:16px;cursor:pointer;position:relative}
 #box.wait::after{content:"▼";position:absolute;right:10px;bottom:4px;font-size:12px;color:var(--amber);animation:b 0.8s steps(2) infinite}
 @keyframes b{50%{opacity:0}}
+.screen>#box{position:absolute;margin:0;order:0;min-height:0;width:max-content;max-width:min(82%,360px);transform:translate(-50%,-100%);font-size:15px;line-height:1.4;padding:7px 12px 9px;border-radius:10px;z-index:4;box-shadow:0 3px 0 rgba(0,0,0,.45);white-space:pre-wrap;word-break:break-word}
+.screen>#box:empty{display:none}.screen>#box::before{content:'';position:absolute;left:var(--tl,50%);bottom:-9px;margin-left:-7px;border:7px solid transparent;border-top-color:#efe6d8;border-bottom:0}.screen>#box.below{transform:translate(-50%,0)}.screen>#box.below::before{bottom:auto;top:-9px;border-top:0;border-bottom:7px solid #efe6d8}.screen>#box.wait::after{right:6px;bottom:1px}
 #ntag{position:absolute;transform:translate(-50%,-100%);background:rgba(20,15,30,.9);color:#fff6e0;border:2px solid #ffcf3a;border-radius:6px;font-size:13px;line-height:1.25;padding:2px 8px;white-space:nowrap;pointer-events:none;text-align:center;z-index:3;box-shadow:0 2px 0 rgba(0,0,0,.4)}#ntag b{display:block;font-weight:700}#ntag small{display:block;color:#ffcf3a;font-size:11px}#ntag small:empty{display:none}#ntag::after{content:'';position:absolute;left:50%;bottom:-6px;margin-left:-5px;border:5px solid transparent;border-top-color:#ffcf3a;border-bottom:0}
 #ptag{position:absolute;transform:translate(-50%,-100%);background:rgba(26,20,38,.85);color:#ffd0e4;border:1px solid #ff7ab8;font-size:12px;padding:0 6px;white-space:nowrap;pointer-events:none}
 .cbtn{font:inherit;font-size:15px;color:var(--ink);cursor:pointer;min-height:32px}
@@ -635,7 +637,7 @@ function spotNear(w,x,y){const m=WORLDS[w].map,O=WORLDS[w].obj;for(let r=0;r<24;
 {const place=(st,w,x,y)=>{const i=TRAINERS.findIndex(t=>t.story===st),[X,Y]=spotNear(w,x,y),t=TRAINERS[i];t.x=X;t.y=Y;t.dir='down';t.w=w;WORLDS[w].obj.set(ix(X,Y),{k:'snpc',id:i,st})};
   place(1,'cave',CX+15,CY+2);place(2,'forest',FX+6,22);place(3,'snow',SX+7,SY-26);place(4,'desert',30,DY+5);
   {const gi=TRAINERS.findIndex(t=>t.gym==='sky'),g0=TRAINERS[gi];place(5,'sky',g0.x+4,g0.y+3)}
-  const ei=TRAINERS.findIndex(t=>t.elder),[ex,ey]=spotNear('cave',CX-5,CY+5),te=TRAINERS[ei];te.x=ex;te.y=ey;te.dir='down';CAVE_OBJ.set(ix(ex,ey),{k:'elder',id:ei})}
+  const ei=TRAINERS.findIndex(t=>t.elder),[ex,ey]=spotNear('cave',CX-2,CY+4),te=TRAINERS[ei];te.x=ex;te.y=ey;te.dir='down';CAVE_OBJ.set(ix(ex,ey),{k:'elder',id:ei})}
 const snpcOn=o=>G&&(G.story|0)===o.st;
 {const[x,y]=spotNear('cave',CX-9,CY+2);CAVE_OBJ.set(ix(x,y),{k:'craft'})}
 {const[x,y]=spotNear('beach',BX+7,BY-3);BOBJ.set(ix(x,y),{k:'racer'})}
@@ -989,7 +991,7 @@ function drawWorld(tm){MLIGHT=[];LAVAL=[];
   }
   if(FW&&!drawnF&&!RD)drawF();if(!drawn)drawP();if(Q&&!drawnQ)drawQ();if(RD&&!drawnR)drawR();if(Q&&!RD)petPlay(tm,px-camX,py-camY,qx,qy,Q,lead);if(INTRO_SH){const sx=INTRO_SH.x*TS-camX,sy=INTRO_SH.y*TS-camY;g.globalAlpha=.4;E(g,sx+8,sy+8,10,10,'#8a4ad0');g.globalAlpha=1;g.drawImage(INTRO_SH.spr,sx,sy-3);lights.push([sx+8,sy,40,'#b48cff'])}ambient(tm,lights);
   lights.push([px-camX+8,py-camY+4,92,'#fff0c0']);if(Q)lights.push([qx+8,qy+4,80,'#ffd0e8']);
-  placeTag(Q,qx,qy);placeNTag(camX,camY);bubble($('#emoMe'),EM.me,rsn(px-camX),rsn(py-camY));bubble($('#emoP'),Q?EM.p:null,qx,qy);if(G.tmap&&G.tmap.w===WORLD&&Math.hypot(G.tmap.x-P.fx,G.tmap.y-P.fy)<5){const tx=G.tmap.x*TS-camX,ty=G.tmap.y*TS-camY;if(Math.sin(tm*5)>0){Rr(g,tx+4,ty+7,8,2,'#d94a4a');Rr(g,tx+7,ty+4,2,8,'#d94a4a')}if(Math.sin(tm*3+1)>.5)Rr(g,tx+(tm*7|0)%12+2,ty+2,1,1,'#fff');lights.push([tx+8,ty+8,24,'#ffe14a'])}for(const[mx,my,mc]of MLIGHT)lights.push([mx,my,22,mc]);for(const[lx,ly]of LAVAL)lights.push([lx,ly,34,'#ff6a1a']);
+  placeTag(Q,qx,qy);placeNTag(camX,camY);placeBox(camX,camY,rsn(px-camX),rsn(py-camY));bubble($('#emoMe'),EM.me,rsn(px-camX),rsn(py-camY));bubble($('#emoP'),Q?EM.p:null,qx,qy);if(G.tmap&&G.tmap.w===WORLD&&Math.hypot(G.tmap.x-P.fx,G.tmap.y-P.fy)<5){const tx=G.tmap.x*TS-camX,ty=G.tmap.y*TS-camY;if(Math.sin(tm*5)>0){Rr(g,tx+4,ty+7,8,2,'#d94a4a');Rr(g,tx+7,ty+4,2,8,'#d94a4a')}if(Math.sin(tm*3+1)>.5)Rr(g,tx+(tm*7|0)%12+2,ty+2,1,1,'#fff');lights.push([tx+8,ty+8,24,'#ffe14a'])}for(const[mx,my,mc]of MLIGHT)lights.push([mx,my,22,mc]);for(const[lx,ly]of LAVAL)lights.push([lx,ly,34,'#ff6a1a']);
   if(HOMEW()){g.fillStyle='rgba(255,220,160,.08)';g.fillRect(0,0,LW,LH);return}
   if(isAnniv()){g.fillStyle='rgba(255,122,168,.85)';for(const[a,b,s]of RAIN.slice(0,24)){const x=((a*LW+Math.sin(tm+b*7)*10)%LW+LW)%LW,y=((b*LH+tm*14*s)%LH+LH)%LH;g.fillRect(x|0,y|0,2,2);g.fillRect((x|0)+3,y|0,2,2);g.fillRect((x|0)+1,(y|0)+2,3,2)}}
   if(WORLD==='sea'){g.fillStyle='rgba(20,60,140,.28)';g.fillRect(0,0,LW,LH);for(let i=0;i<5;i++){const x=(i*61+tm*6)%(LW+40)-20;g.fillStyle='rgba(200,240,255,.07)';g.beginPath();g.moveTo(x,0);g.lineTo(x+14,0);g.lineTo(x+40,LH);g.lineTo(x+20,LH);g.fill()}for(let i=0;i<10;i++){const bx=(i*37)%LW,by=LH-((tm*18+i*29)%LH);g.fillStyle='rgba(230,250,255,.6)';g.fillRect(bx|0,by|0,1,1)}return}
@@ -1166,7 +1168,7 @@ function checkAch(){if(!G.party.length)return;for(const[id,n,,c,r]of ACH)if(!G.a
 /* ---------- UI helpers ---------- */
 const box=$('#box');let sayRes=null;
 const HOLD=/成為你的夥伴|進化成了|你贏了|你輸了|平手|全部倒下|被送到倉庫|洞窟之主,成為/;
-function say(t,auto=1500){sayFx(t);return new Promise(res=>{box.textContent=t;box.classList.add('wait');let done=false;const t0=performance.now(),fin=()=>{if(done)return;done=true;sayRes=null;box.classList.remove('wait');res()};
+function say(t,auto=1500){sayFx(t);return new Promise(res=>{box.textContent=t;box.classList.add('wait');let done=false;const t0=performance.now(),fin=()=>{if(done)return;done=true;sayRes=null;box.classList.remove('wait');if(mode==='walk'&&box.textContent===t)box.textContent='';res()};
   sayRes=()=>{if(performance.now()-t0>150)fin()};if(!HOLD.test(t))setTimeout(fin,auto*SET.ts*BSP*.85)})}
 function catchCard(m,where){return new Promise(res=>{OL.view=false;pane.innerHTML=`<div style="text-align:center"><h2>抓到了!${m.shiny?' ✦閃光✦':''}</h2><img src="${urlOf(m)}" alt="" style="width:128px;height:128px;image-rendering:pixelated"><p style="margin:4px 0"><b style="color:var(--ink);font-size:22px">${SP[m.sp].n}</b>${gTag(m)} ${tyTag(SP[m.sp].t)} Lv${m.lv}</p>${m.iv?'<p style="margin:2px 0"><b style="color:var(--amber)">資質:'+ivGrade(m)+'</b></p>':''}<p>${SP[m.sp].d}</p><p>已經放進${where}。</p><button class="mb" id="ccOk" style="text-align:center;width:100%">太好了!</button></div>`;ov.hidden=false;$('#ccOk').addEventListener('click',()=>{ov.hidden=true;res()})})}
 function hud(){$('#coins').textContent=G.coins;checkAch();$('#dex').textContent=G.caught.length+'/'+IDS.length;const d=Math.hypot(P.x-CX,P.y-CY);$('#zone').textContent=WORLD==='dungeon'?'地下城 B'+DFLOOR:WORLD==='sea'?'海底':HOMEW()?(WORLD==='visit'&&PP?PP.name+'的小屋':WN[WORLD]):WORLD!=='cave'?WN[WORLD]+({day:'',dusk:'・黃昏',night:'・夜晚'}[dayPhase()])+(WORLD==='snow'?'・下雪':WORLD==='forest'&&isRain()?'・下雨':'')+(nightEv()==='meteor'&&WORLD!=='snow'?'・流星雨':nightEv()==='aurora'&&WORLD==='snow'?'・極光':''):d<7?'營地':d<14?'苔蘚洞窟':d<24?'水晶湖':'岩漿深淵';$('#trn').textContent=G.beaten.length+'/'+TRAINERS.length}
@@ -1187,9 +1189,18 @@ function cards(){placeCards();
 }
 let HT=null;
 function hint(){hint0();if(DESK()&&mode==='walk')box.textContent=box.textContent.replace(/按 A/g,'按 Z');
-  const el=$('#ntag');if(!el)return;const t=box.textContent;if(!HT||!t){HT=null;el.hidden=true;return}
+  const el=$('#ntag');if(!el)return;const t=box.textContent;if(!HT||!t){HT=null;el.hidden=true;if(mode==='walk'&&!busy&&!sayRes)box.textContent='';return}
   const i=t.search(/按 [AZ]/);let nm=(i>=0?t.slice(0,i):t).replace(/[:!。…\s]+$/,''),act=i>=0?t.slice(i).replace(/。$/,''):'';
   if(!HT.face)act='轉向這邊'+(act?'再'+act:'');HT.nm=nm;HT.act=act;el.children[0].textContent=nm;el.children[1].textContent=act;box.textContent='';box.classList.add('ntag-on')}
+let SPK=null;const FRAME=box.parentNode;
+function placeBox(camX,camY,px,py){const walk=mode==='walk';if(walk&&box.parentNode!==scr)scr.appendChild(box);else if(!walk&&box.parentNode!==FRAME){FRAME.appendChild(box);box.style.left=box.style.top='';box.classList.remove('below')}
+  if(!walk||!box.textContent)return;const t=box.textContent;let sx=px,sy=py;
+  let S=SPK&&t.includes('「')?SPK:null;const mm=t.match(/^(.{1,8}?)[::]「/);
+  if(mm){if(mm[1]==='???'&&typeof INTRO_SH!=='undefined'&&INTRO_SH)S={x:INTRO_SH.x,y:INTRO_SH.y};else{const tr=TRAINERS.find(q=>q.n===mm[1]&&q.x!=null&&Math.hypot(q.x+.5-P.fx,q.y+.5-P.fy)<7);if(tr)S={x:tr.x,y:tr.y}}}
+  if(S&&Math.hypot(S.x+.5-P.fx,S.y+.5-P.fy)<7){sx=S.x*TS-camX;sy=S.y*TS-camY}
+  const sw=scr.clientWidth,off=(sw-LW*SC)/2,bw=box.offsetWidth,bh=box.offsetHeight,ax=(sx+8)*SC+off;let top=(sy-2)*SC;
+  const below=top-bh<6;box.classList.toggle('below',below);if(below)top=(sy+17)*SC;
+  const cx=Math.max(bw/2+6,Math.min(sw-bw/2-6,ax));box.style.left=cx+'px';box.style.top=top+'px';box.style.setProperty('--tl',Math.max(12,Math.min(bw-12,ax-cx+bw/2))+'px')}
 function placeNTag(camX,camY){const el=$('#ntag');if(!el)return;if(!HT||mode!=='walk'||busy||!ov.hidden){el.hidden=true;return}
   const off=(scr.clientWidth-LW*SC)/2,qx=HT.x*TS-camX,qy=HT.y*TS-camY;el.style.left=((qx+8)*SC+off)+'px';el.style.top=((qy-3)*SC)+'px';el.hidden=false}
 function hint0(){
@@ -1197,7 +1208,7 @@ function hint0(){
   if(!o)for(const[ax,ay]of[[0,1],[0,-1],[-1,0],[1,0],[-1,-1],[1,-1],[-1,1],[1,1]]){const q=OBJ.get(ix(P.x+ax,P.y+ay));if(q&&q.k!=='torch'&&!(q.k==='chest'&&G.opened.includes(q.id))){o=q;dx=ax;dy=ay;face=false;break}}
   if(o)HT={x:P.x+dx,y:P.y+dy,face};
   if(!o&&PP&&PP.w===WORLD&&Math.hypot(PP.x-P.fx,PP.y-P.fy)<1.6){HT={x:PP.x-.5,y:PP.y-.5,face:true};box.textContent=PP.name+':按 A 交換或對戰。';return}
-  if(!o&&tileAt(P.x+dx,P.y+dy)===WATER){box.textContent=itemCount('rod')?'水邊:按 A 釣魚。':'水很清澈,好像有魚在游…';return}
+  if(!o&&tileAt(P.x+dx,P.y+dy)===WATER){HT={x:P.x+dx,y:P.y+dy,face:true};box.textContent=itemCount('rod')?'水邊:按 A 釣魚。':'水很清澈,好像有魚在游…';return}
   box.textContent=o&&o.k==='stairs'?'地下城的入口:按 A 挑戰。':o&&o.k==='ddown'?'往下一層的樓梯:按 A 前進。':o&&o.k==='dup'?'出口:按 A 回到營地。':o&&o.k==='dchest'?(DOPEN.has(o.id)?'空的寶箱。':'寶箱:按 A 打開。'):o&&o.k==='shack'?'海邊小屋:按 A 逛逛。':o&&o.k==='dive'?'深深的海水:按 A 潛水。':o&&o.k==='surface'?'往上游:按 A 回到海面。':o&&o.k==='pearl'?'閃閃發亮的珍珠:按 A 撿起來。':o&&o.k==='clam'?'巨大的貝殼:按 A 調查。':o&&o.k==='fmush'?'奇怪的蘑菇:按 A 摸摸看。':o&&o.k==='ftree'?'巨大的古樹在看著你…按 A 靠近。':o&&o.k==='icecry'?'冰晶:按 A 點亮。':o&&o.k==='phx'?'冰鳳凰在極光下飛舞!按 A 靠近。':o&&o.k==='care'?'培育屋的奶奶:按 A 寄放怪獸。':o&&o.k==='house'?'我的小屋:按 A 進去。':o&&o.k==='exit'?'門口:按 A 出去。':o&&o.k==='ped'?(WORLD==='visit'?'朋友的展示台:按 A 看看。':'展示台:按 A 擺上喜歡的怪獸。'):o&&o.k==='fur'?FURN[o.t].n+(WORLD==='visit'?'':':按 A 收起來。'):o&&o.k==='anniv'?'紀念日精靈正閃閃發光!按 A 打招呼。':!o&&WORLD==='home'&&tileAt(P.x+dx,P.y+dy)===FLOOR?'空地:按 A 擺家具。':o&&o.k==='gate'?(o.to==='snow'?'往雪山的小路:按 A 前進。':o.to==='beach'?'往海邊的小路:按 A 前進。':'往森林的小路:按 A 回到森林。'):o&&o.k==='npc'&&o.champ&&!champReady()?'':o&&o.k==='ladder'?'往地面的梯子:按 A 爬上去。':o&&o.k==='cave'?'洞窟入口:按 A 回到晶洞營地。':o&&o.k==='spring'?'清澈的泉水:按 A 休息,全隊回復。':o&&o.k==='sign'&&o.f?'告示牌:按 A 閱讀。':o&&o.k==='shop'?'商人:按 A 買東西。':o&&o.k==='fire'?'營火:按 A 休息,全隊回復。':o&&o.k==='chest'&&!G.opened.includes(o.id)?'寶箱:按 A 打開。':o&&o.k==='sign'?'告示牌:按 A 閱讀。':o&&o.k==='pet'?SP[o.id].n+'正開心地看著你!按 A 打招呼。':o&&o.k==='legend'?'一隻巨大的水晶龍在沉睡…按 A 靠近。':o&&o.k==='npc'?TRAINERS[o.id].n+':按 A 說話。':tileAt(P.x,P.y)===MOSS?(WORLD==='forest'?'草叢沙沙作響…':'發光的苔蘚沙沙作響…'):(WORLD==='dungeon'?'找到往下的樓梯!踩到發光的地板會遇到怪獸。':WORLD==='sea'?'在搖曳的海草裡會遇到海底的怪獸。':WORLD==='beach'?'走進海邊的草叢會遇到怪獸。也可以對著海釣魚。':WORLD==='snow'?'走進深深的雪地會遇到雪山的怪獸。':WORLD==='forest'?'走進高高的草叢會遇到森林的怪獸。':'探索洞窟吧!在發光的苔蘚上會遇到怪獸。');
 }
 
@@ -1242,7 +1253,7 @@ function onStep(){explore();G.steps++;evtStep();stepCare();eggCheck();togetherSt
 async function challenge(id){
   const t=TRAINERS[id];busy=true;stopInput();SPOT=id;sfx('alert');await wait(700);SPOT=-1;
   P.dir={up:'down',down:'up',left:'right',right:'left'}[t.dir]||P.dir;
-  await say(t.n+':「'+t.hi+'」',3000);busy=false;
+  SPK={x:t.x,y:t.y};await say(t.n+':「'+t.hi+'」',3000);busy=false;
   startBattle(mkMon(...t.team[0]),{id,i:0});
 }
 const SPAWN={volcano:[VX,VY,'up'],chome:[HX0+6,HY0+8,'up'],sky:[KX,KY,'up'],desert:[DX,DY,'left'],beach:[BX,BY,'right'],sea:[UX,UY,'up'],dungeon:[3,4,'down'],visit:[HX0+6,HY0+8,'up'],home:[HX0+6,HY0+8,'up'],cave:[CX,CY-3,'down'],forest:[FX,FY,'up'],snow:[SX,SY,'up']};
@@ -1272,7 +1283,7 @@ async function hookFish(){const f=FISH;FISH=null;EM.me=null;if(f.st!=='bite'){aw
 async function interact(){
   if(FISH){return hookFish()}
   if(sayRes){sfx('blip');sayRes();return}
-  if(mode!=='walk'||busy)return;const[dx,dy]=DIR[P.dir],o=OBJ.get(ix(P.x+dx,P.y+dy));
+  if(mode!=='walk'||busy)return;const[dx,dy]=DIR[P.dir],o=OBJ.get(ix(P.x+dx,P.y+dy));SPK=o?{x:P.x+dx,y:P.y+dy}:null;
   if(!o&&PP&&Math.hypot(PP.x-P.fx,PP.y-P.fy)<1.6){stopInput();return olPane()}
   if(!o&&(WORLD==='home'||WORLD==='chome')&&tileAt(P.x+dx,P.y+dy)===FLOOR){return furPane(P.x+dx,P.y+dy,WORLD==='chome')}
   if(!o&&tileAt(P.x+dx,P.y+dy)===WATER){if(!itemCount('rod')&&!(MG&&MG.g==='fish'&&MG.st==='run')){busy=true;await say('水很清澈…營地的商人好像有賣釣竿。',2200);busy=false;return}return fish()}
@@ -2418,7 +2429,7 @@ function moveStep(dt){if(rideFollow())return;
 }
 document.addEventListener('click',e=>{if(e.target.closest('button'))sfx('click')},true);
 $('#snd').addEventListener('click',()=>{AU.mode=(AU.mode+2)%3;try{localStorage.setItem('cave-mon-snd',AU.mode)}catch(e){}auInit();auVol();sndLabel()});sndLabel();
-$('#btnA').addEventListener('click',interact);$('#btnOnline').addEventListener('click',()=>{if(mode==='walk'&&!busy){stopInput();olPane()}});$('#btnParty').addEventListener('click',party);box.addEventListener('click',()=>{if(sayRes){sfx('blip');sayRes()}});cv.addEventListener('click',()=>{if(sayRes){sfx('blip');sayRes()}});
+$('#btnA').addEventListener('click',interact);$('#btnOnline').addEventListener('click',()=>{if(mode==='walk'&&!busy){stopInput();olPane()}});$('#btnParty').addEventListener('click',party);box.addEventListener('click',()=>{if(sayRes){sfx('blip');sayRes()}});let BOXT=0;box.addEventListener('pointerdown',e=>{if(box.parentNode!==scr)return;e.stopPropagation();e.preventDefault();BOXT=performance.now();if(sayRes){sfx('blip');sayRes()}});document.addEventListener('click',e=>{if(performance.now()-BOXT<250&&e.target!==box){e.stopPropagation();e.preventDefault()}},true);cv.addEventListener('click',()=>{if(sayRes){sfx('blip');sayRes()}});
 const CLOUD=()=>window.CAVE_CLOUD||null;let cloudBusy=false;
 function fmtT(t){try{const d=new Date(t);return(d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}catch(e){return''}}
 function newCode(){const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789',b=new Uint8Array(16);crypto.getRandomValues(b);let s='';for(let i=0;i<16;i++){s+=A[b[i]%A.length];if(i%4===3&&i<15)s+='-'}return s}
@@ -2534,7 +2545,7 @@ function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;const tm=t/1000;if(
   if(B&&B.part&&!B.pvp)B.part.add(B.mi);AUTOB.hidden=!(mode==='battle'&&B&&B.auto);
   if(B){B.t+=dt;if(B.fx){B.fx.t+=dt;if(B.fx.t>.9)B.fx=null}if(B.evo)B.evo.t+=dt;if(B.anim)B.anim.t+=dt;if(B.hit)B.hit.t+=dt;if(B.orb)B.orb.t+=dt}
   g.setTransform(RS,0,0,RS,0,0);g.imageSmoothingEnabled=false;
-  document.documentElement.classList.toggle('inbattle',mode!=='walk');
+  document.documentElement.classList.toggle('inbattle',mode!=='walk');if(mode!=='walk'&&box.parentNode!==FRAME){FRAME.appendChild(box);box.style.left=box.style.top='';box.classList.remove('below')}
   if(mode==='battle'&&B){drawBattle(tm);$('#ptag').hidden=$('#emoMe').hidden=$('#emoP').hidden=$('#mini').hidden=true}else{drawWorld(tm);drawFW(tm);drawGoal(tm);drawMini(tm)}
   requestAnimationFrame(loop)}
 Object.assign(HAB,{steamy:'培育屋的秘密配方',flutter:'培育屋的秘密配方',frostshroom:'培育屋的秘密配方',voltortle:'培育屋的秘密配方',starcat:'培育屋的秘密配方',seadrake:'培育屋的秘密配方',lavaslug:'火山遺跡',obsidian:'火山遺跡',magmadragon:'火山遺跡深處',stormbird:'雷雨天的野外',yeti:'暴風雪的雪山',sandworm:'沙暴的沙漠',shadowking:'主線劇情',fluff:'天空之城',thunderram:'天空之城(很少見)',rainbird:'天空之城',cherub:'天空之城',skywhale:'天空之城(很少見)',scorp:'沙漠',cactus:'沙漠',cactking:'沙漠(很少見)',fennec:'沙漠',sunfox:'沙漠(很少見)',scarab:'沙漠',mirage:'沙漠的夜晚',camel:'沙漠',reindeer:'聖誕季節的野外',giftbox:'聖誕季節的野外',xtree:'聖誕禮物日曆 12/25',firework:'跨年夜的野外'});
