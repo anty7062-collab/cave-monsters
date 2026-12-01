@@ -204,7 +204,7 @@ html.mob .pane,html.mob #pane{touch-action:pan-y}
       <li>森林小路的最東邊通往海邊;在海邊小屋買潛水裝,就能從深水處潛到海底。營地的石階是地下城入口,每層都是隨機迷宮,越深越難、獎勵越好。</li>
       <li>有些夜晚會有流星雨(森林、海邊)或極光(雪山),會出現特別的怪獸。每張地圖都藏著一隻傳說怪獸,要解開謎題才會出現。</li>
       <li>營地的紅屋頂小屋是你的家:在商人那裡買家具,在屋裡對著空地按 A 擺放,展示台可以擺喜歡的怪獸。</li>
-      <li>和朋友連線時:寶箱各開各的;打倒訓練家兩人共用,合作任務會加總兩人的進度,還會一起得到「情侶蛋」,兩人一起走路就會孵化。在「任務」可以設定紀念日。</li>
+      <li>和朋友連線時:寶箱、訓練家、任務進度都是各自的。兩人會一起得到「情侶蛋」,兩人一起走路就會孵化。在「任務」可以設定紀念日。</li>
       <li>營地北邊有往地面的梯子,爬上去是「地表森林」,有新的怪獸。森林的泉水可以回復。</li>
       <li>營地裡的希希和阿妞在等你,走過去按 A 就會加入隊伍。</li>
       <li>岩漿深淵的盡頭,傳說中沉睡著一隻水晶龍…</li>
@@ -1382,7 +1382,7 @@ async function after(){
       if(t.dboss){await dbossWin();return end()}
       if(B.tr.re){await rematchWin(t);return end()}
       if(t.tower){await towerWin();return end()}
-      const tc=100+Math.max(...t.team.map(x=>x[1]))*15;G.beaten.push(t.id);wev({k:'tr',id:t.id});G.orbs+=t.orbs;G.coins+=tc;bump('tbattle');await say(t.n+':「'+t.bye+'」',2600);await say('贏了!得到捕捉球 ×'+t.orbs+' 和 '+tc+' 金幣!',2200);if(t.boss)await say('恭喜!你打倒了洞窟之主,成為晶洞最強的訓練家!',4000)}
+      const tc=100+Math.max(...t.team.map(x=>x[1]))*15;G.beaten.push(t.id);G.orbs+=t.orbs;G.coins+=tc;bump('tbattle');await say(t.n+':「'+t.bye+'」',2600);await say('贏了!得到捕捉球 ×'+t.orbs+' 和 '+tc+' 金幣!',2200);if(t.boss)await say('恭喜!你打倒了洞窟之主,成為晶洞最強的訓練家!',4000)}
     return end()}
   if(me.hp<=0){me.fr=Math.max(0,(me.fr|0)-1);await say(nm(me)+'倒下了!');
     if(alive()>=0){busy=false;box.textContent='換哪一隻上場?';return swapMenu(true)}
@@ -1482,9 +1482,9 @@ function useOut(k,i){const it=ITEMS[k];if(!it||itemCount(k)<1)return;
   if(it.use==='cure'){m.st=null;save();return bagPane(nm(m)+'恢復正常了!')}
   const b=m.hp;m.hp=Math.min(stat(m,'hp'),m.hp+it.v);if(k==='full')m.st=null;save();bagPane(nm(m)+'回復了 '+(m.hp-b)+' HP!');
 }
-const COOPQ=[['c','兩人合計抓 6 隻怪獸',6,300],['w','兩人合計打倒 15 隻野生怪獸',15,300],['s','兩人合計走 2000 步',2000,250]];
+const COOPQ=[['c','抓 6 隻怪獸',6,300],['w','打倒 15 隻野生怪獸',15,300],['s','走 2000 步',2000,250]];
 function coopQ(){const me=coopProg(),pq=G.daily.pq||{c:0,w:0,s:0},cq=G.daily.cq||(G.daily.cq={});
-  return(PP?`<p>和 ${esc(PP.name)} 一起進度:</p>`:'<p>連線後兩個人的進度會加在一起。</p>')+COOPQ.map(([k,t,goal,rew])=>{const v=Math.min(goal,me[k]+(pq[k]||0));return`<div class="qrow"><div><b style="color:var(--ink)">${t}</b> <small>獎勵 ${rew} 金幣</small><div class="bar"><i style="width:${v/goal*100}%;background:#ff7aa8"></i></div><small>你 ${me[k]} + 對方 ${pq[k]||0} = ${v}/${goal}</small></div>${cq[k]?'<span class="done">已領取</span>':`<button class="mb" data-a="cclaim:${k}"${v>=goal?'':' disabled'}>領取</button>`}</div>`}).join('')}
+  return'<p><small>每個人的進度各自計算。</small></p>'+COOPQ.map(([k,t,goal,rew])=>{const v=Math.min(goal,me[k]);return`<div class="qrow"><div><b style="color:var(--ink)">${t}</b> <small>獎勵 ${rew} 金幣</small><div class="bar"><i style="width:${v/goal*100}%;background:#ff7aa8"></i></div><small>${v}/${goal}</small></div>${cq[k]?'<span class="done">已領取</span>':`<button class="mb" data-a="cclaim:${k}"${v>=goal?'':' disabled'}>領取</button>`}</div>`}).join('')}
 /* ---- couple space: message board + shared farm ---- */
 const CROPS={berry:{n:'莓果',d:'收成:傷藥 ×2、好傷藥 ×1',col:'#e8455a'},pumpkin:{n:'南瓜',d:'收成:400 金幣',col:'#f08a2a'},starf:{n:'星星花',d:'收成:高級球 ×2、200 金幣',col:'#ffe14a'}};
 const W_CD=3*3600e3,W_NEED=4;
@@ -1762,7 +1762,7 @@ function questPane(){
   const qs=G.daily.q.map((q,i)=>{const v=Math.min(q.goal,prog(q.k)-q.base);return`<div class="qrow"><div><b style="color:var(--ink)">${q.t}</b> <small>獎勵 ${q.rew} 金幣</small><div class="bar"><i style="width:${v/q.goal*100}%"></i></div><small>${v}/${q.goal}</small></div>${q.got?'<span class="done">已領取</span>':`<button class="mb" data-a="claim:${i}"${v>=q.goal?'':' disabled'}>領取</button>`}</div>`}).join('');
   const ac=ACH.map(([id,n,d,,r])=>{const ok=G.ach.includes(id);return`<div class="qrow"><div><b style="color:${ok?'var(--cyan)':'var(--ink)'}">${ok?'★ ':'☆ '}${n}</b><br><small>${d} · ${r} 金幣</small></div><span class="${ok?'done':''}">${ok?'達成':''}</span></div>`}).join('');
   const BG=[['cave','岩漿徽章','#ff7a3a'],['forest','森林徽章','#5ac850'],['snow','雪山徽章','#8fd8ff'],['desert','沙漠徽章','#e0b050'],['sky','天空徽章','#ffb0d0']],hb=badges();
-  pane.innerHTML=`<h2>任務</h2><div class="row2"><button class="mb" data-a="wall">🏅 徽章牆和稱號</button><button class="mb" data-a="album">📷 回憶相簿</button><button class="mb" data-a="fishrec">🎣 釣魚紀錄</button><button class="mb" data-a="tmap">🗺️ 藏寶圖${G.tmap?' ❗':''}</button></div><div class="qrow"><div><b style="color:var(--amber)">📖 主線 ${Math.min(5,G.story|0)}/5</b><br><small>${STORY_GOAL[Math.min(6,G.story|0)]}</small></div><span></span></div><div class="ckb">${ckBox()}</div>${sqBox()}<details style="margin:6px 0"><summary style="cursor:pointer;color:var(--cyan)">📚 圖鑑主題收集(${(G.dexR||[]).length}/${DEXT.length})</summary>${dexThemes()}</details><h3>道館徽章(${hb.length}/5)</h3><div style="display:flex;gap:14px;flex-wrap:wrap">${BG.map(([k,n,c])=>`<div style="text-align:center;opacity:${hb.includes(k)?1:.3}"><svg viewBox="0 0 20 20" width="44" height="44"><path d="M10 1l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6L1 8l6-1z" fill="${c}" stroke="#140f1c" stroke-width="1.2"/></svg><br><small>${n}</small></div>`).join('')}</div><p>${hb.length>=3?'冠軍在營地等你!(集滿 3 個徽章就能挑戰冠軍)':'岩漿徽章:打倒洞窟之主。森林、雪山、沙漠、天空之城各有一位館主。集滿 3 個就能挑戰冠軍。'}</p><h3>情侶稱號</h3>${titleBox()}<h3>合作任務(和朋友一起累積)</h3>${coopQ()}<h3>今日任務</h3><p>每天會換新的任務。</p>${qs}<h3>成就(${G.ach.length}/${ACH.length})</h3>${ac}<h3>紀念日</h3><p>設定你們的紀念日,那天營地會出現紀念日精靈,地圖上也會飄愛心。</p><div class="row2"><select id="anM" class="mb">${Array.from({length:12},(_,i)=>`<option value="${String(i+1).padStart(2,'0')}"${G.anniv&&G.anniv.slice(0,2)===String(i+1).padStart(2,'0')?' selected':''}>${i+1} 月</option>`).join('')}</select><select id="anD" class="mb">${Array.from({length:31},(_,i)=>`<option value="${String(i+1).padStart(2,'0')}"${G.anniv&&G.anniv.slice(3)===String(i+1).padStart(2,'0')?' selected':''}>${i+1} 日</option>`).join('')}</select></div><button class="mb" data-a="anSave" style="width:100%">${G.anniv?'更新紀念日('+G.anniv.replace('-','/')+')':'儲存紀念日'}</button><button class="mb" data-a="close" style="width:100%;margin-top:10px">關閉</button>`;
+  pane.innerHTML=`<h2>任務</h2><div class="row2"><button class="mb" data-a="wall">🏅 徽章牆和稱號</button><button class="mb" data-a="album">📷 回憶相簿</button><button class="mb" data-a="fishrec">🎣 釣魚紀錄</button><button class="mb" data-a="tmap">🗺️ 藏寶圖${G.tmap?' ❗':''}</button></div><div class="qrow"><div><b style="color:var(--amber)">📖 主線 ${Math.min(5,G.story|0)}/5</b><br><small>${STORY_GOAL[Math.min(6,G.story|0)]}</small></div><span></span></div><div class="ckb">${ckBox()}</div>${sqBox()}<details style="margin:6px 0"><summary style="cursor:pointer;color:var(--cyan)">📚 圖鑑主題收集(${(G.dexR||[]).length}/${DEXT.length})</summary>${dexThemes()}</details><h3>道館徽章(${hb.length}/5)</h3><div style="display:flex;gap:14px;flex-wrap:wrap">${BG.map(([k,n,c])=>`<div style="text-align:center;opacity:${hb.includes(k)?1:.3}"><svg viewBox="0 0 20 20" width="44" height="44"><path d="M10 1l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6L1 8l6-1z" fill="${c}" stroke="#140f1c" stroke-width="1.2"/></svg><br><small>${n}</small></div>`).join('')}</div><p>${hb.length>=3?'冠軍在營地等你!(集滿 3 個徽章就能挑戰冠軍)':'岩漿徽章:打倒洞窟之主。森林、雪山、沙漠、天空之城各有一位館主。集滿 3 個就能挑戰冠軍。'}</p><h3>情侶稱號</h3>${titleBox()}<h3>每日挑戰</h3>${coopQ()}<h3>今日任務</h3><p>每天會換新的任務。</p>${qs}<h3>成就(${G.ach.length}/${ACH.length})</h3>${ac}<h3>紀念日</h3><p>設定你們的紀念日,那天營地會出現紀念日精靈,地圖上也會飄愛心。</p><div class="row2"><select id="anM" class="mb">${Array.from({length:12},(_,i)=>`<option value="${String(i+1).padStart(2,'0')}"${G.anniv&&G.anniv.slice(0,2)===String(i+1).padStart(2,'0')?' selected':''}>${i+1} 月</option>`).join('')}</select><select id="anD" class="mb">${Array.from({length:31},(_,i)=>`<option value="${String(i+1).padStart(2,'0')}"${G.anniv&&G.anniv.slice(3)===String(i+1).padStart(2,'0')?' selected':''}>${i+1} 日</option>`).join('')}</select></div><button class="mb" data-a="anSave" style="width:100%">${G.anniv?'更新紀念日('+G.anniv.replace('-','/')+')':'儲存紀念日'}</button><button class="mb" data-a="close" style="width:100%;margin-top:10px">關閉</button>`;
   ov.hidden=false;
 }
 const EVOFROM={};for(const k of IDS){const e=SP[k].evo;if(e)EVOFROM[e[0]]=[k,e[1]]}
@@ -1793,7 +1793,7 @@ pane.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)retur
   else if(a.startsWith('bagUse:'))useOut(a.slice(7));
   else if(a.startsWith('bagOn:')){const[,k,i]=a.split(':');useOut(k,+i)}
   else if(a==='bagBack')bagPane();
-  else if(a.startsWith('cclaim:')){const k=a.slice(7),q=COOPQ.find(x=>x[0]===k),me=coopProg(),pq=G.daily.pq||{};if(!q||(G.daily.cq||{})[k]||me[k]+(pq[k]||0)<q[2])return;G.daily.cq[k]=true;G.coins+=q[3];save();hud();jingle('joy');questPane()}
+  else if(a.startsWith('cclaim:')){const k=a.slice(7),q=COOPQ.find(x=>x[0]===k),me=coopProg(),pq=G.daily.pq||{};if(!q||(G.daily.cq||{})[k]||me[k]<q[2])return;G.daily.cq[k]=true;G.coins+=q[3];save();hud();jingle('joy');questPane()}
   else if(a==='anSave'){G.anniv=$('#anM').value+'-'+$('#anD').value;annivSetup();save();toast('紀念日設定為 '+G.anniv.replace('-','/')+'!');questPane()}
   else if(a.startsWith('claim:')){const q=G.daily&&G.daily.q[+a.slice(6)];if(!q||q.got||prog(q.k)-q.base<q.goal)return;q.got=true;G.coins+=q.rew;save();hud();jingle('joy');questPane()}
   else if(a==='dex')dexPane();else if(a.startsWith('dex:'))dexPane(a.slice(4));
@@ -2038,7 +2038,7 @@ function wev(d){if(!OL.room||!opp())return;for(const ms of[0,1500])setTimeout(()
 function onWev(msg){if(!msg||msg.sameTab)return;const d=msg.data||{},who=PP?PP.name:'朋友',id=d.id|0;
   if(d.k==='mg')return onMg(d);if(d.k==='cs')return csIn(d.cs);if(d.k==='alb')return albIn(d.a);
   if(false&&d.k==='chest'){G.opened.push(id);const n=2+(id%3),c=60+(id%4)*20;G.orbs+=n;G.coins+=c;save();hud();toast(who+' 打開了寶箱!你也拿到捕捉球 ×'+n+' 和 '+c+' 金幣')}
-  else if(d.k==='tr'&&TRAINERS[id]&&!G.beaten.includes(id)){const t=TRAINERS[id];G.beaten.push(id);G.orbs+=t.orbs;G.coins+=100;save();hud();toast(who+' 打倒了'+t.n+'!一起算你贏(+'+t.orbs+' 球)')}}
+  else if(false&&d.k==='tr'){const t=TRAINERS[id];G.beaten.push(id);G.orbs+=t.orbs;G.coins+=100;save();hud();toast(who+' 打倒了'+t.n+'!一起算你贏(+'+t.orbs+' 球)')}}
 function coopProg(){const cb=G.daily&&G.daily.cb;if(!cb)return{c:0,w:0,s:0};return{c:S('catch')-cb.catch,w:S('wins')-cb.wins,s:G.steps-cb.steps}}
 function recSum(){const r=G.rec||{};return{w:r.w|0,l:r.l|0,cw:r.cw|0}}
 function addRec(res,opp,kind){const r=G.rec||(G.rec={w:0,l:0,cw:0,cl:0,h:[]});if(kind==='coop'){if(res==='w')r.cw++;else r.cl=(r.cl|0)+1}else{if(res==='w')r.w++;else if(res==='l')r.l++}
