@@ -93,6 +93,7 @@ html.mob .side,html.mob .ctl,html.mob .sbtns{width:100%;box-sizing:border-box}ht
 html.tmode #moreMenu[hidden]{display:grid!important;position:static}
 #celeb{position:fixed;inset:0;z-index:15;pointer-events:none;display:flex;align-items:center;justify-content:center;overflow:hidden}#celeb .cbox{background:rgba(18,14,24,.92);border:3px solid #ffcf3a;border-radius:16px;padding:12px 22px;text-align:center;animation:cpop .45s cubic-bezier(.2,1.6,.4,1);box-shadow:0 0 40px #ffcf3a66}#celeb .cbox b{display:block;font-size:24px;color:#ffcf3a;text-shadow:0 0 12px #ff9a3a}#celeb .cbox span{color:#efe6d8;font-size:15px}#celeb img{width:96px;height:96px;image-rendering:pixelated;display:block;margin:0 auto 4px;animation:tHop .8s ease-in-out infinite}
 #celeb i{position:absolute;top:-10px;width:8px;height:12px;animation:cfall 1.9s linear forwards}@keyframes cpop{from{transform:scale(.3);opacity:0}}@keyframes cfall{to{transform:translateY(110vh) rotate(720deg)}}#celeb.out{opacity:0;transition:opacity .4s}
+#autoStop{position:absolute;right:6px;top:6px;z-index:5;min-height:34px;font-size:13px;padding:4px 10px;background:#b8432f;color:#fff;border-color:#efe6d8;animation:tGlow 1.6s infinite}
 #paneX:hover{background:#d0503a}
 .pane{background:var(--panel);border:3px solid #efe6d8;padding:16px;width:min(520px,100%);max-height:92vh;overflow:auto}
 html.mob .pane{max-height:calc(100dvh - 84px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
@@ -1297,7 +1298,7 @@ function menu(){
   if(B.coop&&m.hp<=0)return pvpChoose({k:'skip'});
   if(B.pvp)return bc(`<button class="mb" data-a="fight">戰鬥<small>選擇招式</small></button><button class="mb" data-a="swap">換怪<small>隊伍 ${G.party.length} 隻</small></button><button class="mb" data-a="run">${B.coop?'放棄':'投降'}<small>${B.coop?'放棄這場雙打':'認輸結束對戰'}</small></button>`);
   const canMega=G.megaRing&&MEGA[m.sp]&&!B.megaUsed&&!m.mega&&m.hp>0;const tools=`<div class="btools"><button class="mb" data-a="bfast">⏩ 快速:${SET.bfast===0?'關':'開'}</button>${B.tr||B.legend?'':`<button class="mb" data-a="bauto">🤖 自動:${B.auto?'開':'關'}</button>`}</div>`;
-  if(B.auto&&!B.tr&&!B.legend){bc(tools+'<p style="grid-column:1/-1;margin:4px;text-align:center"><small>自動戰鬥中…(按「自動」可以停止)</small></p>');clearTimeout(B.autoT);B.autoT=setTimeout(()=>{if(B&&B.auto&&!busy&&mode==='battle'){const k=ai(m,B.foe),i=Math.max(0,m.moves.indexOf(k));turn(i)}},500*BSP);return}
+  if(B.auto&&!B.tr&&!B.legend){bc(tools+'<p style="grid-column:1/-1;margin:4px;text-align:center"><small>自動戰鬥中…(按「自動」可以停止)</small></p>');clearTimeout(B.autoT);B.autoT=setTimeout(()=>{if(B&&B.auto&&!busy&&mode==='battle'&&!FORGET){const k=ai(m,B.foe),i=Math.max(0,m.moves.indexOf(k));turn(i)}},700*BSP);return}
   bc((canMega?`<button class="mb" data-a="mega" style="border-color:var(--amber);color:var(--amber)">✨ 超進化<small>這場戰鬥一次</small></button>`:'')+`<button class="mb" data-a="fight">戰鬥<small>選擇招式</small></button><button class="mb" data-a="bag">背包<small>${B.tr?'道具(不能抓)':'捕捉球 ×'+G.orbs+' · 道具'}</small></button><button class="mb" data-a="swap">換怪<small>隊伍 ${G.party.length} 隻</small></button><button class="mb" data-a="run"${B.tr?' disabled':''}>逃跑<small>${B.tr?'訓練家對戰不能逃':'離開戰鬥'}</small></button>`+tools);
 }
 function fightMenu(){
@@ -1308,6 +1309,9 @@ function swapMenu(forced){
   bc(G.party.map((m,i)=>`<button class="mb" data-a="sw${i}"${m.hp<=0||i===B.mi?' disabled':''}>${SP[m.sp].n} Lv${m.lv}<small>HP ${m.hp}/${stat(m,'hp')}</small></button>`).join('')+(forced?'':`<button class="mb" data-a="back">返回</button>`));
   B.forced=forced;
 }
+function stopAuto(){if(!B)return;B.auto=false;SET.bauto=0;try{localStorage.setItem('cave-mon-set',JSON.stringify(SET))}catch(_){}clearTimeout(B.autoT);if(!busy&&mode==='battle')menu()}
+const AUTOB=document.createElement('button');AUTOB.id='autoStop';AUTOB.className='mb';AUTOB.hidden=true;AUTOB.textContent='🤖 自動中 · 點我停止';scr.appendChild(AUTOB);AUTOB.addEventListener('click',e=>{e.stopPropagation();stopAuto();sfx('blip')});
+$('#bCtl').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&mode==='battle'&&B&&b.dataset.a==='bauto'&&B.auto){e.stopImmediatePropagation();stopAuto();return}if(b&&mode==='battle'&&B&&b.dataset.a==='bfast'){e.stopImmediatePropagation();SET.bfast=SET.bfast===0?1:0;BSP=SET.bfast===0?1:.5;try{localStorage.setItem('cave-mon-set',JSON.stringify(SET))}catch(_){}if(!busy)menu();else b.textContent='⏩ 快速:'+(SET.bfast===0?'關':'開');return}},true);
 $('#bCtl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||busy||mode!=='battle')return;const a=b.dataset.a;
   if(a==='bag')bagMenu();else if(a.startsWith('ball:'))throwOrb(a.slice(5));else if(a.startsWith('use:'))battleUse(a.slice(4));else if(a.startsWith('rev:'))battleRevive(+a.slice(4));
   else if(a==='mega')megaGo();
@@ -2425,7 +2429,7 @@ function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;const tm=t/1000;if(
     moveStep(dt);
   }
   netTick(dt);
-  if(B&&B.part&&!B.pvp)B.part.add(B.mi);
+  if(B&&B.part&&!B.pvp)B.part.add(B.mi);AUTOB.hidden=!(mode==='battle'&&B&&B.auto);
   if(B){B.t+=dt;if(B.fx){B.fx.t+=dt;if(B.fx.t>.9)B.fx=null}if(B.evo)B.evo.t+=dt;if(B.anim)B.anim.t+=dt;if(B.hit)B.hit.t+=dt;if(B.orb)B.orb.t+=dt}
   g.setTransform(RS,0,0,RS,0,0);g.imageSmoothingEnabled=false;
   document.documentElement.classList.toggle('inbattle',mode!=='walk');
