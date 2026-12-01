@@ -1047,6 +1047,12 @@ function sfx(k,x){if(VIB[k]!==undefined)buzz(VIB[k]);if(!AU.ctx||AU.mode<1)retur
     case'shimmer':for(let i=0;i<10;i++)tone(t+i*.12,800+(i%4)*200,.1,'sine',.06,F);break;
   }}
 const SAYFX=[['全部倒下','lose',1],['倒下了','faint'],['沒有打中','miss'],['丟出了','throw'],['差一點','fail'],['抓到了','catch',1],['升到了','level',1],['進化成了','evolve',1],['的樣子…','shimmer'],['恢復了','heal',1],['寶箱,得到','chest'],['加入了','joy',1],['逃走了','run'],['經驗值','victory',1],['贏了','victory',1],['你輸了','lose',1],['去吧,','pop'],['派出了','pop'],['換上了','pop']];
+/* ---- monster cries: each species gets its own procedurally generated call ---- */
+const CRYW={'火':'sawtooth','水':'sine','草':'triangle','電':'square','岩':'square','冰':'sine','毒':'sawtooth','幽':'triangle','一般':'square'};
+function cry(sp,shiny){if(!AU.ctx||AU.mode<1||!SP[sp])return;const s=SP[sp];let h=2166136261;for(const c of sp)h=Math.imul(h^c.charCodeAt(0),16777619);const r=k=>((h>>>(k*3))&255)/255;
+  const size=(s.hp+s.def)/2,base=Math.max(110,Math.min(900,(1100-size*6.5)*(.75+r(1)*.5)))*(shiny?1.15:1),w=CRYW[s.t]||'square',n=2+Math.floor(r(2)*3),F=AU.fx,t0=AU.ctx.currentTime+.02,dur=.07+r(3)*.08,vol=s.t==='水'||s.t==='冰'?.09:.06;let t=t0;
+  for(let i=0;i<n;i++){const up=r(4+i)>.5,f1=base*(1+(r(5+i)-.4)*.6),f2=f1*(up?1.25+r(6+i)*.5:.6+r(7+i)*.3),d=dur*(i===n-1?1.8:1);tone(t,f1,d,w,vol,F,f2);if(s.t==='幽')tone(t,f1*1.01,d,'sine',vol*.6,F,f2*.98);if(s.t==='岩'||s.t==='毒')nz(t,d*.6,.05,F,'bandpass',f1*2);t+=d*(.7+r(8+i)*.3)}
+  if(s.t==='電')for(let i=0;i<3;i++)tone(t0+i*.03,base*3,.02,'square',.03,F);if(s.t==='冰')tone(t,base*2.5,.12,'sine',.04,F,base*3)}
 function sayFx(t){for(const[k,s,j]of SAYFX)if(t.includes(k)){j?jingle(s):sfx(s);return}}
 function wantSong(){if(mode==='battle'&&B){if(B.legend||(B.tr&&TRAINERS[B.tr.id]&&TRAINERS[B.tr.id].story===5))return'legend';if(B.tr||B.pvp)return'trainer';return'wild'}if(WORLD==='forest'||WORLD==='beach')return'forest';if(WORLD==='snow')return'snow';if(WORLD==='desert')return'desert';if(WORLD==='sky')return'sky';if(WORLD==='volcano')return'lava';if(WORLD==='sea')return'lake';if(WORLD==='dungeon')return'lava';if(HOMEW())return XMAS()?'xmas':'camp';const z=zoneOf(P.x,P.y);return z===0&&XMAS()?'xmas':['camp','moss','lake','lava'][z]}
 function sndLabel(){$('#snd').textContent=['聲音:關','只有音效','聲音:開'][AU.mode]}
@@ -1287,10 +1293,11 @@ async function startBattle(foe,tr,legend){
   mode='trans';busy=true;sfx('encounter');const fl=$('#flash');for(let i=0;i<3;i++){fl.style.opacity=.9;await wait(90);fl.style.opacity=0;await wait(90)}
   if(!G.seen.includes(foe.sp))G.seen.push(foe.sp);
   for(const m of G.party)delete m.stg;BSP=SET.bfast===0?1:.5;B={foe,tr,legend,mi:alive(),t:0,anim:null,hit:null,orb:null,part:new Set(),auto:!!SET.bauto&&!tr&&!legend};B.part.add(B.mi);mode='battle';$('#owCtl').hidden=true;$('#foeCard').hidden=$('#meCard').hidden=false;cards();
+  setTimeout(()=>cry(foe.sp,foe.shiny),250);
   if(tr)await say(TRAINERS[tr.id].n+'派出了'+SP[foe.sp].n+'(Lv'+foe.lv+')!');
   else if(legend)await say('傳說的'+SP[foe.sp].n+'(Lv'+foe.lv+')擋住了去路!',2200);
   else{if(foe.shiny){jingle('evolve');await say('咦?!這隻'+SP[foe.sp].n+'閃閃發光!是稀有的閃光怪獸!',2600)}await say('野生的'+SP[foe.sp].n+'(Lv'+foe.lv+')跳出來了!'+(G.caught.includes(foe.sp)?'':'(還沒抓過)'))}
-  await say('去吧,'+nm(G.party[B.mi])+'!',1000);busy=false;menu();
+  {const mm=G.party[B.mi];setTimeout(()=>mm&&cry(mm.sp,mm.shiny),300)}await say('去吧,'+nm(G.party[B.mi])+'!',1000);busy=false;menu();
 }
 function bc(html){const c=$('#bCtl');c.innerHTML=html;c.hidden=false}
 function menu(){
@@ -1393,7 +1400,7 @@ async function after(){
     if(!B.tr&&!G.tmap&&Math.random()<.04)setTimeout(()=>newTmap('野生怪獸掉了一張舊地圖'),1500);
     if(!B.tr)bump('w_'+WORLD);
     if(!B.tr){G.coins+=wc;bump('wins');bump('tbattle')}
-    if(B.tr){const t=TRAINERS[B.tr.id];if(++B.tr.i<t.team.length){B.foe=mkMon(...t.team[B.tr.i]);B.part=new Set([B.mi]);B.t=0;if(!G.seen.includes(B.foe.sp))G.seen.push(B.foe.sp);cards();await say(t.n+'派出了'+SP[B.foe.sp].n+'(Lv'+B.foe.lv+')!');busy=false;return menu()}
+    if(B.tr){const t=TRAINERS[B.tr.id];if(++B.tr.i<t.team.length){B.foe=mkMon(...t.team[B.tr.i]);B.part=new Set([B.mi]);B.t=0;if(!G.seen.includes(B.foe.sp))G.seen.push(B.foe.sp);cards();cry(B.foe.sp,B.foe.shiny);await say(t.n+'派出了'+SP[B.foe.sp].n+'(Lv'+B.foe.lv+')!');busy=false;return menu()}
       if(t.story){return storyWin(t)}
       if(t.dboss){await dbossWin();return end()}
       if(B.tr.re){await rematchWin(t);return end()}
@@ -1788,7 +1795,7 @@ const HAB={ember:'最初的夥伴,野外很少見',moss:'最初的夥伴,野外�
 function dexPane(k){
   if(mode!=='walk'||busy)return;OL.view=false;stopInput();
   if(k&&SP[k]){const s=SP[k],seen=G.seen.includes(k)||G.caught.includes(k),ef=EVOFROM[k],to=s.evo;
-    pane.innerHTML=`<div style="text-align:center"><h2>${seen?s.n:'???'}</h2><img src="${MURL[k]}" alt="" style="width:128px;height:128px;image-rendering:pixelated;${seen?'':'filter:brightness(0);opacity:.6'}"><p>${seen?tyTag(s.t)+' '+s.d:'還沒遇到過。'}</p>${seen?`<p>出沒:${HAB[k]||(ef?'由'+SP[ef[0]].n+'進化':'岩漿深淵')}${ef?'<br>由 '+SP[ef[0]].n+' 在 Lv'+ef[1]+' 進化':''}${to?'<br>Lv'+to[1]+' 會進化成 '+(G.seen.includes(to[0])?SP[to[0]].n:'???'):''}</p><p>基礎能力:HP ${s.hp} · 攻擊 ${s.atk} · 防禦 ${s.def} · 敏捷 ${s.spd}</p><p>特性:${abil({sp:k})[0]}(${abil({sp:k})[1]})</p>`:''}<p>${G.caught.includes(k)?'<span class="done">已收集</span>':seen?'看過,還沒抓到':''}</p></div><button class="mb" data-a="dex" style="width:100%">返回圖鑑</button>`;ov.hidden=false;return}
+    if(seen)setTimeout(()=>cry(k),150);pane.innerHTML=`<div style="text-align:center"><h2>${seen?s.n:'???'}</h2><img src="${MURL[k]}" alt="" style="width:128px;height:128px;image-rendering:pixelated;${seen?'':'filter:brightness(0);opacity:.6'}">${seen?`<br><button class="mb" data-a="cry:${k}" style="min-height:34px;padding:2px 14px">🔊 聽叫聲</button>`:''}<p>${seen?tyTag(s.t)+' '+s.d:'還沒遇到過。'}</p>${seen?`<p>出沒:${HAB[k]||(ef?'由'+SP[ef[0]].n+'進化':'岩漿深淵')}${ef?'<br>由 '+SP[ef[0]].n+' 在 Lv'+ef[1]+' 進化':''}${to?'<br>Lv'+to[1]+' 會進化成 '+(G.seen.includes(to[0])?SP[to[0]].n:'???'):''}</p><p>基礎能力:HP ${s.hp} · 攻擊 ${s.atk} · 防禦 ${s.def} · 敏捷 ${s.spd}</p><p>特性:${abil({sp:k})[0]}(${abil({sp:k})[1]})</p>`:''}<p>${G.caught.includes(k)?'<span class="done">已收集</span>':seen?'看過,還沒抓到':''}</p></div><button class="mb" data-a="dex" style="width:100%">返回圖鑑</button>`;ov.hidden=false;return}
   pane.innerHTML=`<h2>圖鑑 ${G.caught.length}/${IDS.length}</h2><p>點怪獸看詳細資料。黑影是還沒遇到的。</p><div class="dexgrid">${IDS.map((id,i)=>{const seen=G.seen.includes(id)||G.caught.includes(id);return`<button class="mb ${seen?'':'unk'}" data-a="dex:${id}"><img src="${MURL[id]}" alt=""><span>${String(i+1).padStart(2,'0')} ${seen?SP[id].n:'???'}</span>${G.caught.includes(id)?'<small class="done">●</small>':''}</button>`}).join('')}</div><button class="mb" data-a="close" style="width:100%">關閉</button>`;
   ov.hidden=false;
 }
@@ -1844,7 +1851,7 @@ pane.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!INF
   if(a==='heldPick')heldPane(m);else if(a==='infoBack')infoPane(m);
   else if(a.startsWith('eqh:')){const k=a.slice(4);G.hinv=G.hinv||{};if(heldOf(m))G.hinv[m.held]=(G.hinv[m.held]||0)+1;delete m.held;if(k!=='-'&&G.hinv[k]>0){G.hinv[k]--;m.held=k}save();sfx('pop');infoPane(m)}
   else if(a==='care')monCarePane(m);
-  else if(a.startsWith('cr:')){const k=a.slice(3),c=CARE.find(x=>x[0]===k);if(!c||careV(m,k,c[2])>90)return;if(k==='ft'){if(G.coins<20)return monCarePane(m,'金幣不夠了…');G.coins-=20;hud()}m[k]=Date.now();m.fr=Math.min(255,(m.fr|0)+2);bump('care');save();sfx(k==='lt'?'pop':'heal');monCarePane(m,k==='ft'?nm(m)+'吃得好開心!':k==='bt'?nm(m)+'洗得香噴噴的!':nm(m)+'玩得好開心!',k)}
+  else if(a.startsWith('cr:')){const k=a.slice(3),c=CARE.find(x=>x[0]===k);if(!c||careV(m,k,c[2])>90)return;if(k==='ft'){if(G.coins<20)return monCarePane(m,'金幣不夠了…');G.coins-=20;hud()}m[k]=Date.now();m.fr=Math.min(255,(m.fr|0)+2);bump('care');save();setTimeout(()=>cry(m.sp,m.shiny),200);sfx(k==='lt'?'pop':'heal');monCarePane(m,k==='ft'?nm(m)+'吃得好開心!':k==='bt'?nm(m)+'洗得香噴噴的!':nm(m)+'玩得好開心!',k)}
   else if(a==='petPet'){const t=today();if(m.pd===t)return;m.pd=t;m.fr=Math.min(255,(m.fr|0)+3);save();jingle('joy');infoPane(m)}});
 const baseOf=sp=>{let s=sp,g=0;while(EVOFROM[s]&&g++<4)s=EVOFROM[s][0];return s};
 function stepCare(){for(const m of G.party)if(m.baby&&(m.lv>=(m.bg|0||13)||(m.fr|0)>=160)){delete m.baby;delete m.bg;jingle('evolve');toast('🎉 '+nm(m)+'長大了!');save()}if(G.steps%10===0)for(const m of G.party)if(m.hp>0)m.fr=Math.min(255,(m.fr|0)+1);
@@ -1870,7 +1877,7 @@ function monCarePane(m,msg,fx){INFO_M=m;const bar=([k,n,hr,c])=>{const v=careV(m
   ${CARE.map(bar).join('')}<p><small>三項都高(平均 70 以上)時,戰鬥經驗值 +10%。照顧也會讓牠更親近你。數值會隨時間慢慢下降。</small></p>
   <div class="row2" style="grid-template-columns:repeat(3,minmax(0,1fr))"><button class="mb" data-a="cr:ft"${careV(m,'ft',6)>90?' disabled':''}>🍎 餵食<small>20 金幣</small></button><button class="mb" data-a="cr:bt"${careV(m,'bt',12)>90?' disabled':''}>🛁 洗澡</button><button class="mb" data-a="cr:lt"${careV(m,'lt',4)>90?' disabled':''}>🎾 玩耍</button></div>
   <button class="mb" data-a="infoBack" style="width:100%;margin-top:8px">返回</button>`;ov.hidden=false}
-function infoPane(m){INFO_M=m;const s=SP[m.sp],n=NAT[natOf(m)],ab=abil(m),nx=(m.lv+1)**3,cur=m.lv**3;
+function infoPane(m){INFO_M=m;setTimeout(()=>cry(m.sp,m.shiny),150);const s=SP[m.sp],n=NAT[natOf(m)],ab=abil(m),nx=(m.lv+1)**3,cur=m.lv**3;
   const row=k=>{const v=stat(m,k),mx=k==='hp'?Math.max(60,stat({sp:m.sp,lv:m.lv,nat:'serious'},k)*1.6):Math.max(40,stat({sp:m.sp,lv:m.lv,nat:'serious'},k)*1.6);const up=n[1]===k,dn=n[2]===k;
     return`<div class="qrow" style="grid-template-columns:4.5em minmax(0,1fr) 3.5em"><b style="color:${up?'#ff8a7a':dn?'#7ab8ff':'var(--ink)'}">${SNAME[k]}${up?' ▲':dn?' ▼':''}</b><div class="bar" style="height:10px"><i style="width:${Math.min(100,v/mx*100)}%;background:${up?'#ff8a7a':dn?'#7ab8ff':'#5ee36a'}"></i></div><span style="text-align:right">${v}</span></div>`};
   pane.innerHTML=`<div style="text-align:center"><img src="${urlOf(m)}" alt="" style="width:112px;height:112px;image-rendering:pixelated"><h2>${esc(nm(m))}${m.shiny?' ✦':''}${m.baby?' 🍼':''}</h2>${m.baby?'<p><small>還是寶寶!升到 Lv'+(m.bg|0||13)+' 或親密度很高時會長大。寶寶的能力稍微弱一點。</small></p>':''}<p>${s.n} ${tyTag(s.t)} Lv${m.lv}${m.st?' · <b style="color:'+ST[m.st][1]+'">'+ST[m.st][0]+'</b>':''}</p></div>
@@ -1884,7 +1891,7 @@ function infoPane(m){INFO_M=m;const s=SP[m.sp],n=NAT[natOf(m)],ab=abil(m),nx=(m.
   <h3>經驗值</h3><div class="bar" style="height:8px"><i style="width:${Math.min(100,(m.xp-cur)/(nx-cur)*100)}%;background:var(--cyan)"></i></div><p><small>升到 Lv${m.lv+1} 還需要 ${Math.max(0,nx-m.xp)} 經驗值</small></p>
   <h3>招式</h3>${m.moves.map(k=>{const M=MOVES[k];return`<div class="qrow"><div><b style="color:var(--ink)">${M.n}</b> ${tyTag(M.t)}<br><small>${M.p?'威力 '+M.p+(M.s?' · 有機會'+ST[M.s[0]][2].replace('了!',''):''):'變化 · '+M.d}</small></div><span></span></div>`}).join('')}
   <button class="mb" data-a="partyBack" style="width:100%;margin-top:10px">返回隊伍</button>`;ov.hidden=false;pane.scrollTop=0}
-pane.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.a==='partyBack')party()});
+pane.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.a==='partyBack')party();if(b&&(b.dataset.a||'').startsWith('cry:')){auInit();cry(b.dataset.a.slice(4))}});
 function mapCol(w,x,y){const W=WORLDS[w],t=W.map[ix(x,y)];
   if(w==='cave'){if(t===WALL)return'#2a2236';if(t===WATER)return'#2a5a9a';if(t===LAVA)return'#e05a1a';const z=zoneOf(x,y);if(t===MOSS)return['#3a9a5a','#3a9a5a','#3ab0c0','#c07a3a'][z];return['#7a5a44','#5a4a60','#4a5070','#5a3a34'][z]}
   if(w==='forest'){if(t===WALL)return'#2f6a34';if(t===WATER)return'#3a8ad0';if(PATHS.has(ix(x,y)))return'#c8a46a';return t===MOSS?'#3f8a3a':'#6cc05a'}
