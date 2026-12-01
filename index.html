@@ -204,7 +204,7 @@ html.mob .pane,html.mob #pane{touch-action:pan-y}
       <li>森林小路的最東邊通往海邊;在海邊小屋買潛水裝,就能從深水處潛到海底。營地的石階是地下城入口,每層都是隨機迷宮,越深越難、獎勵越好。</li>
       <li>有些夜晚會有流星雨(森林、海邊)或極光(雪山),會出現特別的怪獸。每張地圖都藏著一隻傳說怪獸,要解開謎題才會出現。</li>
       <li>營地的紅屋頂小屋是你的家:在商人那裡買家具,在屋裡對著空地按 A 擺放,展示台可以擺喜歡的怪獸。</li>
-      <li>和朋友連線時:寶箱和訓練家兩人共用,合作任務會加總兩人的進度,還會一起得到「情侶蛋」,兩人一起走路就會孵化。在「任務」可以設定紀念日。</li>
+      <li>和朋友連線時:寶箱各開各的;打倒訓練家兩人共用,合作任務會加總兩人的進度,還會一起得到「情侶蛋」,兩人一起走路就會孵化。在「任務」可以設定紀念日。</li>
       <li>營地北邊有往地面的梯子,爬上去是「地表森林」,有新的怪獸。森林的泉水可以回復。</li>
       <li>營地裡的希希和阿妞在等你,走過去按 A 就會加入隊伍。</li>
       <li>岩漿深淵的盡頭,傳說中沉睡著一隻水晶龍…</li>
@@ -1267,7 +1267,7 @@ async function interact(){
   else if(o.k==='plot'){await plotAct(o.id)}
   else if(o.k==='nyfw'){await nyGift()}
   else if(o.k==='spring'){for(const m of G.party){m.hp=stat(m,'hp');m.st=null}bump('heal');save();await say(o.hot?'泡了暖呼呼的溫泉。全隊都恢復了!':'喝了清涼的泉水。全隊都恢復了!',2500)}
-  else if(o.k==='chest'){if(G.opened.includes(o.id))await say('寶箱是空的。',1500);else{G.opened.push(o.id);wev({k:'chest',id:o.id});if(!G.tmap&&Math.random()<.25)setTimeout(()=>newTmap('寶箱裡還有一張舊地圖'),2800);const n=2+(o.id%3),c=60+(o.id%4)*20;G.orbs+=n;G.coins+=c;save();hud();await say('打開寶箱,得到捕捉球 ×'+n+' 和 '+c+' 金幣!',2500)}}
+  else if(o.k==='chest'){if(G.opened.includes(o.id))await say('寶箱是空的。',1500);else{G.opened.push(o.id);if(!G.tmap&&Math.random()<.25)setTimeout(()=>newTmap('寶箱裡還有一張舊地圖'),2800);const n=2+(o.id%3),c=60+(o.id%4)*20;G.orbs+=n;G.coins+=c;save();hud();await say('打開寶箱,得到捕捉球 ×'+n+' 和 '+c+' 金幣!',2500)}}
   busy=false;hint();
 }
 
@@ -2037,7 +2037,7 @@ function opp(){if(!OL.room)return null;try{return OL.room.peers().find(p=>!p.sam
 function wev(d){if(!OL.room||!opp())return;for(const ms of[0,1500])setTimeout(()=>{try{OL.room.emit('wev',d).catch(()=>{})}catch(_){}},ms)}
 function onWev(msg){if(!msg||msg.sameTab)return;const d=msg.data||{},who=PP?PP.name:'朋友',id=d.id|0;
   if(d.k==='mg')return onMg(d);if(d.k==='cs')return csIn(d.cs);if(d.k==='alb')return albIn(d.a);
-  if(d.k==='chest'&&Number.isInteger(d.id)&&!G.opened.includes(id)){G.opened.push(id);const n=2+(id%3),c=60+(id%4)*20;G.orbs+=n;G.coins+=c;save();hud();toast(who+' 打開了寶箱!你也拿到捕捉球 ×'+n+' 和 '+c+' 金幣')}
+  if(false&&d.k==='chest'){G.opened.push(id);const n=2+(id%3),c=60+(id%4)*20;G.orbs+=n;G.coins+=c;save();hud();toast(who+' 打開了寶箱!你也拿到捕捉球 ×'+n+' 和 '+c+' 金幣')}
   else if(d.k==='tr'&&TRAINERS[id]&&!G.beaten.includes(id)){const t=TRAINERS[id];G.beaten.push(id);G.orbs+=t.orbs;G.coins+=100;save();hud();toast(who+' 打倒了'+t.n+'!一起算你贏(+'+t.orbs+' 球)')}}
 function coopProg(){const cb=G.daily&&G.daily.cb;if(!cb)return{c:0,w:0,s:0};return{c:S('catch')-cb.catch,w:S('wins')-cb.wins,s:G.steps-cb.steps}}
 function recSum(){const r=G.rec||{};return{w:r.w|0,l:r.l|0,cw:r.cw|0}}
