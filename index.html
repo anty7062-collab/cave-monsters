@@ -1247,7 +1247,7 @@ function eggCheck(){const e=G.egg;if(!e||e.done)return;if(G.steps-e.s0+e.ps>=EGG
 const EGG_N=1500;let TOG=0;
 function togetherStep(){if(!PP||PP.w!==WORLD||Math.hypot(PP.x-P.fx,PP.y-P.fy)>6)return;if(++TOG%40)return;for(const m of G.party)if(m.sp==='heart'){const ol=m.lv;m.xp+=Math.round(10+m.lv*1.5);while(m.xp>=(m.lv+1)**3&&m.lv<100){const oh=stat(m,'hp');m.lv++;m.hp+=stat(m,'hp')-oh}if(m.lv>ol)toast(nm(m)+'和你們一起散步,升到了 Lv'+m.lv+'!')}}
 function onStep(){explore();G.steps++;evtStep();stepCare();eggCheck();togetherStep();G.x=P.x;G.y=P.y;G.dir=P.dir;hud();if(G.steps%15===0)save();
-  if(WORLD==='cave')for(const t of TRAINERS){if(t.noplace||G.beaten.includes(t.id))continue;const[dx,dy]=DIR[t.dir];for(let l=1;l<=5;l++){const x=t.x+dx*l,y=t.y+dy*l;if(x===P.x&&y===P.y){challenge(t.id);return}if(!walk(x,y))break}}
+  if(WORLD==='cave')for(const t of TRAINERS){if(t.noplace||G.beaten.includes(t.id)||(TLEAVE[t.id]!=null&&G.steps-TLEAVE[t.id]<12))continue;const[dx,dy]=DIR[t.dir];for(let l=1;l<=5;l++){const x=t.x+dx*l,y=t.y+dy*l;if(x===P.x&&y===P.y){challenge(t.id);return}if(!walk(x,y))break}}
   if(G.repel>0){G.repel--;if(!G.repel)box.textContent='驅蟲噴霧的效果消失了。'}
   else if(!MG&&tileAt(P.x,P.y)===MOSS&&Math.random()<(WORLD==='dungeon'?.07*Math.pow(.6,dgHas('calm')):.1)){stopInput();P.moving=false;startBattle(wildFor());return}hint()}
 async function challenge(id){
@@ -1384,7 +1384,7 @@ function menu(){
   if(B.pvp)return bc(`<button class="mb" data-a="fight">戰鬥<small>選擇招式</small></button><button class="mb" data-a="swap">換怪<small>隊伍 ${G.party.length} 隻</small></button><button class="mb" data-a="run">${B.coop?'放棄':'投降'}<small>${B.coop?'放棄這場雙打':'認輸結束對戰'}</small></button>`);
   const canMega=G.megaRing&&MEGA[m.sp]&&!B.megaUsed&&!m.mega&&m.hp>0;const tools=`<div class="btools"><button class="mb" data-a="bfast">⏩ 快速:${SET.bfast===0?'關':'開'}</button>${B.tr||B.legend?'':`<button class="mb" data-a="bauto">🤖 自動:${B.auto?'開':'關'}</button>`}</div>`;
   if(B.auto&&!B.tr&&!B.legend){bc(tools+'<p style="grid-column:1/-1;margin:4px;text-align:center"><small>自動戰鬥中…(按「自動」可以停止)</small></p>');clearTimeout(B.autoT);B.autoT=setTimeout(()=>{if(B&&B.auto&&!busy&&mode==='battle'&&!FORGET){const k=ai(m,B.foe),i=Math.max(0,m.moves.indexOf(k));turn(i)}},700*BSP);return}
-  bc((canMega?`<button class="mb" data-a="mega" style="border-color:var(--amber);color:var(--amber)">✨ 超進化<small>這場戰鬥一次</small></button>`:'')+`<button class="mb" data-a="fight">戰鬥<small>選擇招式</small></button><button class="mb" data-a="bag">背包<small>${B.tr?'道具(不能抓)':'捕捉球 ×'+G.orbs+' · 道具'}</small></button><button class="mb" data-a="swap">換怪<small>隊伍 ${G.party.length} 隻</small></button><button class="mb" data-a="run"${B.tr?' disabled':''}>逃跑<small>${B.tr?'訓練家對戰不能逃':'離開戰鬥'}</small></button>`+tools);
+  bc((canMega?`<button class="mb" data-a="mega" style="border-color:var(--amber);color:var(--amber)">✨ 超進化<small>這場戰鬥一次</small></button>`:'')+`<button class="mb" data-a="fight">戰鬥<small>選擇招式</small></button><button class="mb" data-a="bag">背包<small>${B.tr?'道具(不能抓)':'捕捉球 ×'+G.orbs+' · 道具'}</small></button><button class="mb" data-a="swap">換怪<small>隊伍 ${G.party.length} 隻</small></button><button class="mb" data-a="run">${B.tr?'離開':'逃跑'}<small>${B.tr?'下次再來挑戰':'離開戰鬥'}</small></button>`+tools);
 }
 function fightMenu(){
   const m=G.party[B.mi],ft=SP[B.foe.sp].t;
@@ -1402,7 +1402,7 @@ $('#bCtl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   else if(a==='mega')megaGo();
   else if(a==='bfast'){SET.bfast=SET.bfast===0?1:0;BSP=SET.bfast===0?1:.5;try{localStorage.setItem('cave-mon-set',JSON.stringify(SET))}catch(_){}menu()}
   else if(a==='bauto'){B.auto=!B.auto;SET.bauto=B.auto?1:0;try{localStorage.setItem('cave-mon-set',JSON.stringify(SET))}catch(_){}if(!B.auto)clearTimeout(B.autoT);menu()}
-  else if(a==='fight')fightMenu();else if(a==='back')menu();else if(a==='swap')swapMenu(false);else if(a==='run')confirmRun();else if(a==='runYes')(B.pvp?forfeit():run());else if(a==='orb')throwOrb();
+  else if(a==='fight')fightMenu();else if(a==='back')menu();else if(a==='swap')swapMenu(false);else if(a==='run')confirmRun();else if(a==='runYes')(B.pvp?forfeit():B.tr&&!B.coop?leaveTr():run());else if(a==='orb')throwOrb();
   else if(a.startsWith('mv'))turn(+a.slice(2));else if(a.startsWith('sw'))doSwap(+a.slice(2));});
 const hideMenu=()=>{$('#bCtl').innerHTML=''};
 let FORGET=null;
@@ -1412,7 +1412,7 @@ addEventListener('keydown',e=>{if(!ov.hidden&&e.key==='Escape'&&e.target.tagName
 function askForget(m,k){return new Promise(res=>{box.textContent=nm(m)+'想學'+MOVES[k].n+'('+MOVES[k].t+' 威力'+MOVES[k].p+'),但已經會 4 招了。要忘記哪一招?';
   bc(m.moves.map((x,i)=>`<button class="mb" data-f="${i}">忘記 ${MOVES[x].n}<small>${tyTag(MOVES[x].t)} 威力 ${MOVES[x].p}</small></button>`).join('')+`<button class="mb" data-f="-1">不學 ${MOVES[k].n}</button>`);FORGET=v=>{FORGET=null;hideMenu();res(v)}})}
 $('#bCtl').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b&&FORGET){e.stopPropagation();FORGET(+b.dataset.f)}},true);
-function confirmRun(){box.textContent=B.coop?'確定要放棄嗎?雙打會直接失敗。':B.pvp?'確定要投降嗎?投降就算輸了。':'確定要逃跑嗎?';bc(`<button class="mb" data-a="runYes">${B.coop?'確定放棄':B.pvp?'確定投降':'確定逃跑'}</button><button class="mb" data-a="back">取消</button>`)}
+function confirmRun(){if(B.tr&&!B.pvp&&!B.coop){box.textContent='要離開這場對戰嗎?不算輸,之後可以再來挑戰。';return bc(`<button class="mb" data-a="runYes">確定離開</button><button class="mb" data-a="back">繼續打</button>`)}box.textContent=B.coop?'確定要放棄嗎?雙打會直接失敗。':B.pvp?'確定要投降嗎?投降就算輸了。':'確定要逃跑嗎?';bc(`<button class="mb" data-a="runYes">${B.coop?'確定放棄':B.pvp?'確定投降':'確定逃跑'}</button><button class="mb" data-a="back">取消</button>`)}
 const ST={psn:['毒','#b884d8','中毒了!'],brn:['燒','#ff8a4a','燒傷了!'],par:['麻','#f2cf4c','麻痺了!'],slp:['睡','#9a9ab0','睡著了!']};
 const ABT={'火':['猛火','HP 剩 1/3 以下時,火系招式威力 ×1.5','pinch'],'水':['激流','HP 剩 1/3 以下時,水系招式威力 ×1.5','pinch'],'草':['茂盛','HP 剩 1/3 以下時,草系招式威力 ×1.5','pinch'],'岩':['堅硬','受到的傷害減少 15%','hard'],'電':['靜電','被攻擊時,20% 讓對手麻痺','static'],'毒':['毒刺','被攻擊時,20% 讓對手中毒','spike'],'冰':['厚脂肪','火系招式的傷害減半','fat'],'幽':['鬼影','有 10% 機率閃開攻擊','ghost'],'一般':['不屈','HP 全滿時受到致命傷害,會剩 1 HP 撐住','sturdy']};
 function abil(m){if(m.sp==='heart')return['牽絆','和朋友連線時,攻擊力提高 20%','bond'];if(m.sp==='xixi')return['囤糧','每回合結束回復一點 HP','hoard'];if(m.sp==='aniu')return['熱情','攻擊力提高 15%','passion'];if(m.sp==='dragon')return['晶光護盾','受到的傷害減少 20%','shield'];return ABT[SP[m.sp].t]||ABT['一般']}
@@ -1510,6 +1510,10 @@ async function doSwap(i){
   if(!forced){await say('回來吧,'+nm(old)+'!',900)}B.swap=true;await wait(250);B.mi=i;B.swap=false;B.t=.3;cards();await say('去吧,'+nm(G.party[i])+'!',900);
   if(forced){busy=false;return menu()}await foeOnly();
 }
+const TLEAVE={};
+async function leaveTr(){busy=true;hideMenu();const id=B.tr.id,t=TRAINERS[id];if(t){if(B.tr.re&&t.team0)t.team=t.team0;TLEAVE[id]=G.steps;
+  if(t.tower){const fl=G.tw&&G.tw.f||1;G.tw={f:0};await say('離開了對戰塔。這次突破了 '+(fl-1)+' 層。',2000)}else await say(t.n+':「好吧,準備好了再來找我!」',2000)}
+  return end()}
 async function run(){busy=true;hideMenu();if(Math.random()<.85){await say('順利逃走了!',1000);return end()}await say('逃不掉!',900);await foeOnly()}
 function bagMenu(){
   const balls=B.tr?[]:['orb','sball','hball'].filter(k=>itemCount(k)>0),heals=['potion','super','full','cure','revive'].filter(k=>itemCount(k)>0);
