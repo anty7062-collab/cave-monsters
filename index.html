@@ -623,7 +623,7 @@ function volcanoSetup(){for(const[k,o]of[...VOBJ2])if(o.k==='boulder')VOBJ2.dele
   cs.forEach(([x,y],i)=>{SMAP[ix(x,y)]=FLOOR;SOBJ.set(ix(x,y),{k:'icecry',id:i})});SMAP[ix(g0.x,g0.y+4)]=FLOOR;SOBJ.set(ix(g0.x+2,g0.y+5),{k:'sign',f:5});SMAP[ix(g0.x+2,g0.y+5)]=FLOOR;var PHX=[g0.x,g0.y+4];SOBJ.set(ix(PHX[0],PHX[1]),{k:'phx'});}
 /* ---- dungeon ---- */
 const DOBJ=new Map(),DMAP=new Uint8Array(MW*MH);let DFLOOR=0,DSTART=[3,3];const DOPEN=new Set();
-function genDungeon(fl){DFLOOR=fl;DOBJ.clear();DOPEN.clear();DMAP.fill(WALL);const r=rng((Date.now()&0xffffff)^(fl*7919)),N=Math.min(14,6+fl),W2=N*2+1,ox=3,oy=3,seen=new Uint8Array(N*N),st=[[0,0]];seen[0]=1;
+let DGEN=0;function genDungeon(fl){DGEN++;DFLOOR=fl;DOBJ.clear();DOPEN.clear();DMAP.fill(WALL);const r=rng((Date.now()&0xffffff)^(fl*7919)),N=Math.min(14,6+fl),W2=N*2+1,ox=3,oy=3,seen=new Uint8Array(N*N),st=[[0,0]];seen[0]=1;
   const cell=(cx,cy)=>{DMAP[ix(ox+cx*2+1,oy+cy*2+1)]=FLOOR};cell(0,0);
   while(st.length){const[cx,cy]=st[st.length-1],nb=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>[cx+dx,cy+dy,dx,dy]).filter(([x,y])=>x>=0&&y>=0&&x<N&&y<N&&!seen[y*N+x]);
     if(!nb.length){st.pop();continue}const[nx,ny,dx,dy]=nb[Math.floor(r()*nb.length)];seen[ny*N+nx]=1;DMAP[ix(ox+cx*2+1+dx,oy+cy*2+1+dy)]=FLOOR;cell(nx,ny);st.push([nx,ny])}
@@ -863,7 +863,7 @@ function petPlay(tm,mx,my,qx,qy,Q,lead){const o=opp(),L=o&&o.presence&&o.presenc
 /* ---------- baked scenery: ground layer + canopy/cliff layer per world ---------- */
 let BKW=null;const BAKE={};
 const vn=(x,y,s)=>{const gx=x/s,gy=y/s,ix0=Math.floor(gx),iy0=Math.floor(gy),fx=gx-ix0,fy=gy-iy0,sm=t=>t*t*(3-2*t),a=hsh(ix0*7+3,iy0*13+5),b=hsh(ix0*7+10,iy0*13+5),c=hsh(ix0*7+3,iy0*13+18),d=hsh(ix0*7+10,iy0*13+18),u=sm(fx),v=sm(fy);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v};
-function bakeStyle(w){const s=season();
+function bakeStyle(w){const s=season();if(w==='sky')return{key:'sky'+dayPhase()};if(w==='dungeon')return{key:'dg'+DGEN};
   if(w==='forest'){const Q=FP();return{key:'forest'+s,gnd:[Q[0],Q[1],Q[2]],path:['#c8a46a','#b08a50','#e0c08a'],paths:PATHS,kind:'canopy',can:[Q[3],Q[4],Q[5]],ol:'#142a16',trunk:'#5a3a20',snow:s===3,bloom:s===0?'#ffb0d0':s===1?'#ff5a4a':null}}
   if(w==='snow')return{key:'snow',gnd:['#e6eef8','#d4e0ee','#ffffff'],path:['#c8d2de','#b0bccc','#dde4ee'],paths:SPATHS,kind:'canopy',can:['#2f5a44','#3f6a54','#24443a'],ol:'#142a20',trunk:'#4a3020',snow:true,shade:'rgba(90,120,170,.12)'};
   if(w==='beach')return{key:'beach',gnd:['#f2dca8','#e6cc94','#fff6d8'],path:['#e0c890','#c8a870','#ecd8a8'],paths:BPATHS,kind:'canopy',can:['#3a9a4a','#5ac05a','#2a7a3a'],ol:'#1a4a24',trunk:'#8a6a3a',fruit:'#7a4a2a'};
@@ -888,6 +888,8 @@ function niceCfg(w,S){const s=season(),win=s===3,Q=FP();
     obst:'cliff',top:['#c8986a','#b8885a','#dcac7e'],face:['#a8784a','#8a5a34','#6a4224'],ol:'#4a2a14',topDet:'shrub',iso:'cactus'};
   if(w==='cave')return{zone:1,under:'#251d2e',dirt:null,paths:null,tuft:null,pebble:1,
     obst:'cliff',top:['#3a3046','#2f2638','#4c4060'],face:['#251d2e','#1c1524','#140f1a'],ol:'#0e0a12',topDet:'crys',ore:1,iso:'rock',rock:['#1c1524','#4c4060','#6a5a80']};
+  if(w==='dungeon')return{pal:['#4a4250','#423a48','#544c5c','#4a4250'],under:'#141018',dirt:null,paths:null,tuft:null,flag:1,
+    obst:'cliff',top:['#2e2a38','#26222e','#38344a'],face:['#1e1a26','#16121c','#0d0b14'],ol:'#08060c',topDet:'brick',iso:'rock',rock:['#0d0b14','#3a3446','#585068']};
   if(w==='volcano')return{pal:['#4a3434','#3e2a2a','#5a4242','#4a3030'],under:'#1a1012',dirt:['#6a4a3e','#5e4034','#7a5a4a','#3a2420'],paths:VPATH,tuft:null,ember:1,
     obst:'cliff',top:['#2a1a1e','#1e1214','#3a2a2e'],face:['#1a1012','#120a0c','#0a0606'],ol:'#050303',topDet:'lava',drip:1,iso:'rock',rock:['#0a0606','#3a2a2e','#5a4448']};
   return null}
@@ -912,6 +914,7 @@ function bakeNice(w,S){const C=niceCfg(w,S),m=WORLDS[w].map,W=MW*TS,H=MH*TS,mkc=
     if(C.sparkle){if(h<.3)Rr(gx,sx+(h*50|0)%14+1,sy+(h2*14|0)+1,1,1,'#ffffff');if(h2<.2)Rr(gx,sx+(h2*70|0)%14+1,sy+(h*30|0)%14+1,1,1,'#b8d0ee')}
     if(C.ripple&&h<.45){const rx=sx+(h2*8|0)+1,ry=sy+(h*30|0)%12+2;Rr(gx,rx,ry,5,1,C.pal[1]);Rr(gx,rx+1,ry+1,4,1,C.pal[2])}
     if(C.pebble){if(h<.25)Rr(gx,sx+(h*60|0)%13+1,sy+(h2*13|0)+1,2,1,'rgba(255,255,255,.1)');if(h2<.12){Rr(gx,sx+(h2*80|0)%11+2,sy+(h*44|0)%10+3,3,1,'rgba(0,0,0,.25)');Rr(gx,sx+(h2*80|0)%11+4,sy+(h*44|0)%10+4,2,1,'rgba(0,0,0,.25)')}}
+    if(C.flag){gx.fillStyle='rgba(10,8,16,.35)';gx.fillRect(sx,sy,16,1);gx.fillRect(sx+((y&1)?8:0),sy,1,8);gx.fillRect(sx+((y&1)?0:8),sy+8,1,8);gx.fillRect(sx,sy+8,16,1);if(h<.15){gx.fillRect(sx+3,sy+4,3,1);gx.fillRect(sx+5,sy+5,2,1)}if(h2<.1){gx.fillStyle='rgba(140,200,120,.25)';gx.fillRect(sx+1,sy+9,3,2)}}
     if(C.ember){if(h<.08)Rr(gx,sx+(h2*13|0)+1,sy+(h*90|0)%13+1,1,1,'#ff6a2a');if(h2<.15){const rx=sx+(h*70|0)%10+2,ry=sy+(h2*60|0)%10+3;Rr(gx,rx,ry,3,1,'#2a1818');Rr(gx,rx+2,ry+1,2,1,'#2a1818')}}}
   // obstacles
   const walls=[];for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(isW(x,y))walls.push([x,y]);
@@ -938,6 +941,7 @@ function bakeNice(w,S){const C=niceCfg(w,S),m=WORLDS[w].map,W=MW*TS,H=MH*TS,mkc=
       for(let j=0;j<8;j++)for(let i=0;i<8;i++){const v=vn(x*8+i,y*8+j,4);Rr(tx,sx+i*2,sy+j*2,2,2,v<.36?top[1]:v>.66?top[2]:top[0])}
       if(C.topDet==='shrub'&&h<.14){E(tx,sx+6,sy+6,2.5,2,'#8a7a3a');E(tx,sx+8,sy+5,2,1.6,'#a89448');Rr(tx,sx+5,sy+8,5,1,'rgba(0,0,0,.2)')}
       if(C.topDet==='crys'&&h<.1){const cx=sx+(h*90|0)%10+3;Rr(tx,cx,sy+3,1,3,'#8ff0ff');Rr(tx,cx+1,sy+4,1,2,'#6ee7ff');Rr(tx,cx,sy+3,1,1,'#fff')}
+      if(C.topDet==='brick'){tx.fillStyle='rgba(0,0,0,.3)';for(let r=0;r<4;r++){tx.fillRect(sx,sy+r*4+3,16,1);const o=(r+y)&1?2:6;tx.fillRect(sx+o,sy+r*4,1,3);tx.fillRect(sx+o+8,sy+r*4,1,3)}tx.fillStyle='rgba(255,255,255,.06)';for(let r=0;r<4;r++)tx.fillRect(sx,sy+r*4,16,1)}
       if(C.topDet==='lava'&&h<.28){const cx=sx+(h*70|0)%10+2;Rr(tx,cx,sy+2,1,4,'#ff5a1a');Rr(tx,cx+1,sy+5,3,1,'#ff5a1a');Rr(tx,cx,sy+3,1,2,'#ffb04a')}
       if(e.u){Rr(tx,sx,sy,16,1,C.ol);for(let i=0;i<8;i++)Rr(tx,sx+i*2,sy+1,2,1,hsh(x*8+i,y)<.6?top[2]:top[0])}
       let lipMin=16;
@@ -959,7 +963,22 @@ function bakeNice(w,S){const C=niceCfg(w,S),m=WORLDS[w].map,W=MW*TS,H=MH*TS,mkc=
       if(P&&edge&&h<.3){palm(sx+7,sy+15,h);continue}
       const r=edge?10+h*1.5:10.5+h*2.5,cx=sx+8+(edge?0:(h2-.5)*5),cy=sy+(edge?4:6+(h-.5)*4),cn=C.can,base=h2<.3?cn[0]:h2<.65?mixc(cn[0],cn[1],.45):mixc(cn[0],cn[2],.4);crown(cx,cy,r,base,h)}}
   return{key:S.key,g:gc,t:tc}}
-function bakeWorld(w,S){if(niceCfg(w,S))return bakeNice(w,S);const m=WORLDS[w].map,W=MW*TS,H=MH*TS,mkc=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.imageSmoothingEnabled=false;return[c,x]},[gc,gx]=mkc(),[tc,tx]=mkc(),T=(x,y)=>x<0||y<0||x>=MW||y>=MH?WALL:m[ix(x,y)],isW=(x,y)=>T(x,y)===WALL;
+function bakeSky(){const m=WORLDS.sky.map,W=MW*TS,H=MH*TS,ph=dayPhase(),nt=ph==='night',dk=ph==='dusk',mkc=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.imageSmoothingEnabled=false;return[c,x]},[gc,gx]=mkc(),[tc]=mkc();
+  const T=(x,y)=>x<0||y<0||x>=MW||y>=MH?WALL:m[ix(x,y)],isC=(x,y)=>T(x,y)!==WALL?1:0,isP=(x,y)=>KPATHS.has(ix(x,y))?1:0,
+    field=(fn,px,py)=>{const fx=px/16-.5,fy=py/16-.5,x0=Math.floor(fx),y0=Math.floor(fy),u=fx-x0,v=fy-y0;return fn(x0,y0)*(1-u)*(1-v)+fn(x0+1,y0)*u*(1-v)+fn(x0,y0+1)*(1-u)*v+fn(x0+1,y0+1)*u*v};
+  const SKY=nt?['#1a2450','#202c5c','#151d44']:dk?['#f0a890','#f4bca0','#e0909a']:['#8fc8f0','#a4d4f6','#80bce8'],CL=nt?['#c8d0e8','#b8c0dc','#dde4f4','#9aa4c8','#7a84ac']:dk?['#fff0e8','#f4dcd8','#fffaf4','#e0bcc8','#c8a0b4']:['#f4f8ff','#e6eefa','#ffffff','#c8d4ea','#a8b4d4'];
+  const SC=2,NW=W/SC,NH=H/SC,inn=new Uint8Array(NW*NH);
+  for(let cy=0;cy<NH;cy++)for(let cx=0;cx<NW;cx++){const px=cx*SC+1,py=cy*SC+1,n=vn(cx,cy,5)-.5;if(field(isC,px,py)+n*.55>.5)inn[cy*NW+cx]=1}
+  for(let cy=0;cy<NH;cy++)for(let cx=0;cx<NW;cx++){const v=vn(cx+200,cy,30);Rr(gx,cx*SC,cy*SC,SC,SC,v<.4?SKY[2]:v>.62?SKY[1]:SKY[0])}
+  for(let i=0;i<90;i++){const x=hsh(i,7)*W,y=hsh(i,13)*H,r=10+hsh(i,3)*22;gx.fillStyle=nt?'rgba(120,140,200,.12)':'rgba(255,255,255,.25)';for(let k=0;k<4;k++){gx.beginPath();gx.ellipse(x+k*r*.5,y+(k&1)*3,r*.5,r*.22,0,0,7);gx.fill()}}
+  if(nt)for(let i=0;i<900;i++)Rr(gx,(hsh(i,5)*W)|0,(hsh(i,9)*H)|0,1,1,hsh(i,2)<.2?'#fff6c0':'#ffffff');
+  for(let cy=0;cy<NH;cy++)for(let cx=0;cx<NW;cx++){if(!inn[cy*NW+cx])continue;const below=cy+1<NH?inn[(cy+1)*NW+cx]:0;if(below)continue;const d=3+((vn(cx,cy+90,3)*3)|0);Rr(gx,cx*SC,cy*SC+2,SC,d*2,CL[3]);Rr(gx,cx*SC,cy*SC+2+d*2-3,SC,3,CL[4]);gx.fillStyle='rgba(0,0,0,.08)';gx.fillRect(cx*SC,cy*SC+2+d*2,SC,4)}
+  for(let cy=0;cy<NH;cy++)for(let cx=0;cx<NW;cx++){if(!inn[cy*NW+cx])continue;const v=vn(cx+700,cy,8),up=cy>0?inn[(cy-1)*NW+cx]:0,edge=!up||!inn[cy*NW+cx-1]||!inn[cy*NW+cx+1]||!inn[(cy+1)*NW+cx];Rr(gx,cx*SC,cy*SC,SC,SC,!up?CL[2]:edge?CL[1]:v<.35?CL[1]:v>.7?CL[2]:CL[0])}
+  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){if(!isC(x,y))continue;const sx=x*TS,sy=y*TS,h=hsh(x,y),h2=hsh(x*3,y+7);if(h<.35){E(gx,sx+(h2*10|0)+3,sy+(h*30|0)%9+4,3,1.6,CL[1]);E(gx,sx+(h2*10|0)+2,sy+(h*30|0)%9+3,2,1,CL[2])}if(h2<.12)Rr(gx,sx+(h*70|0)%13+1,sy+(h2*90|0)%13+1,1,1,'#ffe14a')}
+  const RB=['#ff8a8a','#ffc070','#ffe880','#9ae08a','#8ac8f0','#c0a0f0'];gx.globalAlpha=.85;
+  for(let cy=0;cy<NH;cy++)for(let cx=0;cx<NW;cx++){const px=cx*SC+1,py=cy*SC+1;if(field(isP,px,py)+(vn(cx,cy,4)-.5)*.3>.55)Rr(gx,cx*SC,cy*SC,SC,SC,RB[((px/3)|0)%6])}
+  gx.globalAlpha=1;return{key:'sky'+ph,g:gc,t:tc}}
+function bakeWorld(w,S){if(w==='sky')return bakeSky();if(niceCfg(w,S))return bakeNice(w,S);const m=WORLDS[w].map,W=MW*TS,H=MH*TS,mkc=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.imageSmoothingEnabled=false;return[c,x]},[gc,gx]=mkc(),[tc,tx]=mkc(),T=(x,y)=>x<0||y<0||x>=MW||y>=MH?WALL:m[ix(x,y)],isW=(x,y)=>T(x,y)===WALL;
   // ground
   for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const sx=x*TS,sy=y*TS,h=hsh(x,y);let gnd=S.gnd,pth=S.paths&&S.paths.has(ix(x,y));
     if(S.cave){const z=zoneOf(x,y);gnd=[['#3a2c26','#2a2230','#222636','#2e211e'][z],null,['#4a3a30','#352b3d','#2c3346','#3d2a24'][z]]}
